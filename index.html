@@ -59,7 +59,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 .sol li{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:baseline}
 .sol b{font:800 15px var(--display);text-transform:uppercase;color:var(--accent)}
 .hexn{font:800 12px var(--display);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
-.profile-current{display:flex;align-items:center;gap:12px;margin:10px 0}.profile-current small{display:block;color:var(--muted);margin-top:3px}.profile-avatar{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px}.profile-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.profile-panel select{width:100%;padding:10px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);margin:5px 0 10px}.home-install{font-size:13px;color:var(--muted);line-height:1.5}</style>
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -667,17 +667,7 @@ let hexTab=0,lastOpener=null;
 let undoStack=[],welcomeOpen=false,resetArmed=false,tutIntroSeen=false,tutOutroSeen=false,tutAcks=[],tutNotes={};
 let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false,chPrompt=false;
 let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=false, tutorialPath='';
-
-const PROFILE_KEY='wmtp.profiles.v1', ACTIVE_KEY='wmtp.activeProfile';
-function profileList(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'[]');return Array.isArray(p)&&p.length?p:[{id:'default',name:'Village Keeper',avatar:'🌲',color:'#315d3b'}]}catch(e){return[{id:'default',name:'Village Keeper',avatar:'🌲',color:'#315d3b'}]}}
-function activeProfileId(){let id='default';try{id=localStorage.getItem(ACTIVE_KEY)||'default'}catch(e){}return profileList().some(p=>p.id===id)?id:'default'}
-function profilePrefix(){return 'wmtp.p.'+activeProfileId()+'.'}
-function migrateLegacyProfile(){try{if(!localStorage.getItem(PROFILE_KEY))localStorage.setItem(PROFILE_KEY,JSON.stringify([{id:'default',name:'Village Keeper',avatar:'🌲',color:'#315d3b'}]));if(localStorage.getItem('wmtp.migrated.default.v1'))return;const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('wmtp.')&&!k.startsWith('wmtp.p.')&&!['wmtp.profiles.v1','wmtp.activeProfile','wmtp.migrated.default.v1'].includes(k))keys.push(k)}keys.forEach(k=>{const nk='wmtp.p.default.'+k.slice(5);if(localStorage.getItem(nk)==null)localStorage.setItem(nk,localStorage.getItem(k))});localStorage.setItem('wmtp.migrated.default.v1','1')}catch(e){}}
-migrateLegacyProfile();
-const LS={get(k){try{return localStorage.getItem(profilePrefix()+k.replace(/^wmtp\./,''))}catch(e){return null}},set(k,v){try{localStorage.setItem(profilePrefix()+k.replace(/^wmtp\./,''),v)}catch(e){}}};
-function escProfile(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function profilePanel(){const p=profileList().find(x=>x.id===activeProfileId())||profileList()[0],all=profileList();return `<section class="msec"><h3>Player profile</h3><div class="profile-current"><span class="profile-avatar" style="background:${p.color}">${p.avatar}</span><div><b>${escProfile(p.name)}</b><small>Local profile · this browser only</small></div></div><div class="profile-actions"><button class="chip" data-act="profile-name">Change name</button><button class="chip" data-act="profile-avatar">Change avatar</button><button class="chip" data-act="profile-color">Change banner</button></div><label class="lab" for="profile-switch">Switch player</label><select id="profile-switch" data-act="profile-switch">${all.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${escProfile(x.name)}</option>`).join('')}</select><button class="btn slim" data-act="profile-add"><b>Add player</b><small>Create another local profile on this device</small></button><p class="lab">Separate saves, stats, campaign records and achievements. No email or password.</p></section>`}
-
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const hot=window.claude&&window.claude.hot;
 const R=32, CX=140, CY=150;
 // Puzzles roll over at the player's local midnight.
@@ -699,7 +689,7 @@ const dayBefore=ds=>{const [y,m,d]=ds.split('-').map(Number);return dstr(new Dat
 function nextPuzzleText(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=m-n,h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);return h?`${h}h ${mi}m`:`${mi}m`;}
 function readStats(){
   const wins={},chd={};let camp=0;
-  try{for(let i=0;i<localStorage.length;i++){const raw=localStorage.key(i)||'';const k=raw.startsWith(profilePrefix())?'wmtp.'+raw.slice(profilePrefix().length):raw;let m;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';let m;
     if((m=k.match(/^wmtp\.bd\.tower-(\d{4}-\d{2}-\d{2})$/)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
     else if((m=k.match(/^wmtp\.chdone\.(\d{4}-\d{2}-\d{2})$/)))chd[m[1]]=1;}}catch(e){}
   camp=campaignBoard().reduce((a,x)=>Math.max(a,x.sites),0);
@@ -955,7 +945,7 @@ function tutBarHTML(s){
 function coachOverlay(){
   if(!tutorialMode||st.over||(st.ev&&st.ev.id>evSeen))return '';
   if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press “Next” after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
-  if(tutN(st)>=TUT.length&&!tutOutroSeen&&!(st.ev&&st.ev.id>evSeen))return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action:</p><ul class="tut-actions"><li><i>Clear forest</i></li><li><i>Plant field</i></li><li><i>Trading Post</i></li><li><i>Tend fields</i></li><li><i>Sell</i></li><li><i>Undo</i></li><li><i>Sell wood</i></li><li><i>Upgrade to Full Market</i></li><li><i>Stable</i></li><li><i>Tend this stable</i></li><li><i>Homestead</i></li><li><i>Scout</i></li><li><i>End day</i></li></ul><p>You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>the daily map</small></button></div></div></div>`;
+  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: “Clear forest”, “Plant field”, “Trading Post”, “Tend fields”, “Sell”, “Undo”, “Sell wood”, “Upgrade to Full Market”, “Stable”, “Tend this stable”, “Homestead”, “Scout” and “End day”. You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>the daily map</small></button></div></div></div>`;
   return '';
 }
 function welcomeOverlay(){
@@ -1020,10 +1010,10 @@ function menuOverlay(){
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
-    <section class="msec">${statsMenu()}</section>${profilePanel()}
+    <section class="msec">${statsMenu()}</section>
     ${campaignMode?`<section class="msec"><h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
-    <details class="acc"><summary>Overview</summary>
+    <details class="acc"><summary>How to play</summary>
       <p><b class="k">Story.</b> The land is being swallowed by a living blight. Keep the village fed, gather what you can, and move the tower to new ground before the creeping dark consumes your resources.</p>
       <p><b class="k">Goal.</b> Earn 60 gold (six scouts at 10 each) and move the tower. ${campaignMode?'In Campaign, each cleared site rolls a new map and carries your remaining gold forward. Continue until stranded.':'Win in as few days as you can. Best so far: <b>'+(bestD?bestD+' days':'none yet')+'</b>.'}</p>
       <p><b class="k">Turn.</b> Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower’s top die is the market number. Gold can be raided too.</p>
@@ -1057,12 +1047,12 @@ function menuOverlay(){
         <li>You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.</li>
       </ul></section>
     </details>
-    <details class="acc"><summary>Map key · hex types</summary><p>Terrain color reference for the map.</p><div class="legend">${key}</div></details>
-    <details class="acc"><summary>Save the game to your home screen</summary><div class="home-install"><p>Add the game to your phone or computer so it opens like an app.</p><ul><li><b>iPhone or iPad:</b> in Safari, tap Share, then <i>Add to Home Screen</i>.</li><li><b>Android:</b> open the browser menu and choose <i>Install app</i> or <i>Add to Home screen</i>.</li><li><b>Computer:</b> look for the install icon in your browser address bar or menu.</li></ul><p>Your progress stays in this browser on this device.</p></div></details><details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
+    <details class="acc"><summary>Map key</summary><div class="legend">${key}</div></details>
+    <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only. If the game ever misbehaves, resetting clears everything and starts fresh.</p>
     <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase everything':'erases saves, streaks and best scores'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v6 + local profiles</p>
+    <p class="lab ver">Small Numbers Playtest · v6</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1212,7 +1202,6 @@ function result(r){
   if(r&&r.fell)note='';else note=r&&r.msg?r.msg:'';
   if(r&&r.moved){sel=null;graze=null;}
 }
-app.addEventListener('change',e=>{const x=e.target.closest('[data-act="profile-switch"]');if(x){localStorage.setItem(ACTIVE_KEY,x.value);location.reload()}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'),g=e.target.closest('g[data-i]');
   if(b){doAct(b.dataset.act,b.dataset.i!=null?+b.dataset.i:null,b);return;}
@@ -1266,10 +1255,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()
 setInterval(rollover,30000);
 function doAct(a,i,el){
   note='';let r=null;if(a==='evok'){evSeen=st.ev?st.ev.id:evSeen;render();return;}
-  if(a==='profile-add'){const name=prompt('Choose a player name:','New Keeper');if(name&&name.trim()){const ps=profileList(),id='p'+Math.random().toString(36).slice(2,10);ps.push({id,name:name.trim().slice(0,24),avatar:'🌲',color:'#315d3b'});localStorage.setItem(PROFILE_KEY,JSON.stringify(ps));localStorage.setItem(ACTIVE_KEY,id);location.reload()}return;}
-  if(a==='profile-name'){const ps=profileList(),p=ps.find(x=>x.id===activeProfileId()),name=prompt('Player name:',p.name);if(name&&name.trim()){p.name=name.trim().slice(0,24);localStorage.setItem(PROFILE_KEY,JSON.stringify(ps));render()}return;}
-  if(a==='profile-avatar'){const ps=profileList(),p=ps.find(x=>x.id===activeProfileId()),v=['🌲','🏰','🦉','🦊','🪵','🌿','🦌','⛺'];p.avatar=v[(v.indexOf(p.avatar)+1)%v.length];localStorage.setItem(PROFILE_KEY,JSON.stringify(ps));render();return;}
-  if(a==='profile-color'){const ps=profileList(),p=ps.find(x=>x.id===activeProfileId()),v=['#315d3b','#b28b49','#496b8a','#805c72','#777b68'];p.color=v[(v.indexOf(p.color)+1)%v.length];localStorage.setItem(PROFILE_KEY,JSON.stringify(ps));render();return;}
   if(a==='undo'){doUndo();return;}
   if(a==='tutNext'){const i=tutIdx(st);if(TUT[i]&&TUT[i].kind==='tour')tutAcks.push(TUT[i].id);render();return;}
   if(a==='tutBack'){tutAcks.pop();render();return;}
