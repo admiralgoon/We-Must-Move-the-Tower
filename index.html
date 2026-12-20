@@ -430,6 +430,34 @@ g.coach-hl{animation:hexglow 1.4s ease-in-out infinite}
 .over.menu .ver{text-align:center;margin:0}
 .over.menu .ctx-h .chip{min-height:44px;min-width:64px}
 .evchip.held{color:var(--mute);border-color:var(--line)}
+.over.menu .modes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.over.menu .modes .chip[disabled]{opacity:.6}
+
+/* ---- v7: players, badges, scores ---- */
+.over.menu .btn.prof{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.over.menu .ach{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ach li{border:1px dashed var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+.ach li.on{border:1px solid var(--accent)}
+.ach li:not(.on) b{color:var(--mute)}
+.ach .ic{font-size:22px;line-height:1}
+.ach b{font:800 15px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.ach span{font-size:12px;color:var(--mute)}
+.ach .when{font-size:11px;color:var(--accent)}
+.ach li:not(.on) .when{color:var(--mute)}
+.over.menu .plist li b{font-size:22px}
+.over.menu .plist2{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.plist2 li{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.plist2 li span{flex:1;min-width:120px}
+.over.menu .plist2 .chip{min-height:44px}
+.avs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.over.menu .avs .chip{width:44px;height:44px;min-height:44px;padding:0;font-size:22px;letter-spacing:0}
+.over.menu .avs .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.tin{box-sizing:border-box;width:100%;font:500 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin:0 0 8px}
+.over.menu details.acc>.tin{width:calc(100% - 24px)}
+.over.menu .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.achtoast{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:20;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+.achtoast b{font:700 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.achtoast span{font:800 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 </style>
 <script id="core">
 
@@ -667,7 +695,22 @@ let hexTab=0,lastOpener=null;
 let undoStack=[],welcomeOpen=false,resetArmed=false,tutIntroSeen=false,tutOutroSeen=false,tutAcks=[],tutNotes={};
 let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false,chPrompt=false;
 let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=false, tutorialPath='';
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// Players share one device. Player 1 keeps the original storage keys; later players get their own prefix.
+const PROF_KEY='wmtp.profiles',ACT_KEY='wmtp.activeProfile';
+const AVATARS=['🌲','🏰','🎲','🐑','🌾','🐴','🦊','🐻','🔥','🛡️','🌙','⚔️'];
+const AVN={'🌲':'Pine','🏰':'Castle','🎲':'Die','🐑':'Sheep','🌾':'Wheat','🐴':'Horse','🦊':'Fox','🐻':'Bear','🔥':'Flame','🛡️':'Shield','🌙':'Moon','⚔️':'Swords'};
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function readProfiles(){try{const a=JSON.parse(localStorage.getItem(PROF_KEY)||'null');if(Array.isArray(a)&&a.length&&a.every(p=>p&&/^p\d+$/.test(p.id)))return a;}catch(e){}return [{id:'p1',name:'Player 1',av:AVATARS[0]}];}
+const writeProfiles=a=>{try{localStorage.setItem(PROF_KEY,JSON.stringify(a));}catch(e){}};
+let PROFILES=readProfiles();
+const PID=(()=>{let id='p1';try{id=localStorage.getItem(ACT_KEY)||'p1';}catch(e){}return PROFILES.some(p=>p.id===id)?id:'p1';})();
+const pfxOf=id=>id==='p1'?'wmtp.':'wmtp.'+id+'.';
+const PFX=pfxOf(PID);
+const GLOBAL_KEYS=[PROF_KEY,ACT_KEY];
+const K=k=>(k.startsWith('wmtp.')&&!GLOBAL_KEYS.includes(k))?PFX+k.slice(5):k;
+const ownRaw=(k,id)=>{if(!k.startsWith('wmtp.')||GLOBAL_KEYS.includes(k))return false;return id==='p1'?!/^wmtp\.p\d+\./.test(k):k.startsWith(pfxOf(id));};
+const LS={get(k){try{return localStorage.getItem(K(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(K(k),v)}catch(e){}},del(k){try{localStorage.removeItem(K(k))}catch(e){}}};
+const curProfile=()=>PROFILES.find(p=>p.id===PID)||PROFILES[0];
 const hot=window.claude&&window.claude.hot;
 const R=32, CX=140, CY=150;
 // Puzzles roll over at the player's local midnight.
@@ -687,23 +730,27 @@ const pad2=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const dayBefore=ds=>{const [y,m,d]=ds.split('-').map(Number);return dstr(new Date(y,m-1,d-1));};
 function nextPuzzleText(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=m-n,h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);return h?`${h}h ${mi}m`:`${mi}m`;}
-function readStats(){
-  const wins={},chd={};let camp=0;
+function readStatsFor(pfx){
+  const wins={},chd={};let camp=0;const esc=pfx.replace(/\./g,'\\.');
+  const re1=new RegExp('^'+esc+'bd\\.tower-(\\d{4}-\\d{2}-\\d{2})$'),re2=new RegExp('^'+esc+'chdone\\.(\\d{4}-\\d{2}-\\d{2})$');
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';let m;
-    if((m=k.match(/^wmtp\.bd\.tower-(\d{4}-\d{2}-\d{2})$/)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
-    else if((m=k.match(/^wmtp\.chdone\.(\d{4}-\d{2}-\d{2})$/)))chd[m[1]]=1;}}catch(e){}
-  camp=campaignBoard().reduce((a,x)=>Math.max(a,x.sites),0);
+    if((m=k.match(re1)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
+    else if((m=k.match(re2)))chd[m[1]]=1;}}catch(e){}
+  try{camp=JSON.parse(localStorage.getItem(pfx+'campaign.board')||'[]').reduce((a,x)=>Math.max(a,Number.isFinite(x.sites)?x.sites:0),0);}catch(e){}
   const streak=set=>{let t=today(),cur=0;if(!set[t])t=dayBefore(t);while(set[t]){cur++;t=dayBefore(t);}
     const ds=Object.keys(set).sort();let best=0,run=0,prev=null;for(const d of ds){run=(prev&&dayBefore(d)===prev)?run+1:1;best=Math.max(best,run);prev=d;}return{cur,best};};
   const dv=Object.values(wins).filter(x=>x>0);
   let atPar=0;for(const [d,x] of Object.entries(wins)){const p=parFor(d);if(p&&x>0&&x<=p.days)atPar++;}
-  return{wins:dv.length,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,atPar,bestPractice:parseInt(LS.get('wmtp.bestd')||'0',10)||0};
+  let ach={};try{ach=JSON.parse(localStorage.getItem(pfx+'ach')||'{}')||{};}catch(e){}
+  let bp=0;try{bp=parseInt(localStorage.getItem(pfx+'bestd')||'0',10)||0;}catch(e){}
+  return{wins:dv.length,winMap:wins,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,atPar,bestPractice:bp,ach};
 }
+const readStats=()=>readStatsFor(PFX);
 function statsMenu(){
   const t=readStats();
-  if(!t.wins&&!t.chn&&!t.camp&&!t.bestPractice)return `<h3>Your stats</h3><p>Win a daily puzzle to start your streak. Stats stay on this device.</p>`;
+  if(!t.wins&&!t.chn&&!t.camp&&!t.bestPractice)return `<h3>Your stats</h3><p>Win Daily Village to start your streak. Stats stay on this device.</p>`;
   const c=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
-  return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'daily streak')}${c(t.ds.best,'best streak')}${c(t.wins,'daily wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won the daily puzzle or challenge, by your local date.</p>`;
+  return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'village streak')}${c(t.ds.best,'best streak')}${c(t.wins,'village wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won Daily Village or its challenge, by your local date.</p>`;
 }
 const startedG=s=>!!s&&(s.totalDays>0||s.day>1||!!s.run);
 const dvKey=()=>'wmtp.dv.'+today();
@@ -717,13 +764,13 @@ function puzzleMenu(){
     const done=LS.get('wmtp.chdone.'+c.date)==='1',dn=done?'<span class="badge easy">Completed</span>':'';
     ch=challengeMode
       ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play Daily Village instead</button></div>`
-      :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as this Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
+      :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
   }
   return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily Village #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
 }
 const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.chbd.'+s.seed:s.seed?'wmtp.bd.'+s.seed:'wmtp.bestd';
  const campaignBoard=()=>{try{return JSON.parse(LS.get('wmtp.campaign.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
- const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0;
+ const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0||(campaignMode&&!!st&&(st.score||0)>=1);
  function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set('wmtp.campaign.board',JSON.stringify(board.slice(0,10)));LS.set('wmtp.reclamation.unlocked','1');}
  function campaignRanks(){const b=campaignBoard();if(!b.length)return '<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
 function loadSlot(k,seed){let v=null;try{v=JSON.parse(LS.get(k)||'null');}catch(e){}
@@ -898,7 +945,7 @@ const TUT=[
     need:s=>({gold:Core.scoutCost(s)}),view:s=>({lines:['Press “Scout” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="scout"]']})},
   {id:'end',kind:'do',t:'End the day',why:s=>'“End day” uses up your remaining actions and moves on. Tonight is the first event night, held back until now: Blight takes a hex, then Raiders may come for your goods.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
     view:s=>({lines:['Press “End day” at the very bottom.'],ph:0,hexes:[],sels:['.endday']})},
-  {id:'menu',kind:'tour',t:'Where to go next',x:'Open “Menu” for the Daily puzzle (new at your local midnight, with an optional challenge on the same map), Practice and Campaign, plus stats, rules and settings. You can replay this tutorial any time from “Menu”, then “Tutorial”.',sels:['.hdr-r']}
+  {id:'menu',kind:'tour',t:'Where to go next',x:'Open “Menu” for Daily Village (new at your local midnight, with an optional challenge on the same map), Practice and Campaign, plus stats, rules and settings. You can replay this tutorial any time from “Menu”, then “Tutorial”.',sels:['.hdr-r']}
 ];
 const tutIdx=s=>{for(let i=0;i<TUT.length;i++){const x=TUT[i];if(!(x.kind==='tour'?tutAcks.includes(x.id):x.done(s)))return i;}return TUT.length;};
 const tutN=tutIdx;
@@ -945,7 +992,7 @@ function tutBarHTML(s){
 function coachOverlay(){
   if(!tutorialMode||st.over||(st.ev&&st.ev.id>evSeen))return '';
   if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press “Next” after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
-  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: “Clear forest”, “Plant field”, “Trading Post”, “Tend fields”, “Sell”, “Undo”, “Sell wood”, “Upgrade to Full Market”, “Stable”, “Tend this stable”, “Homestead”, “Scout” and “End day”. You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>the daily map</small></button></div></div></div>`;
+  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: “Clear forest”, “Plant field”, “Trading Post”, “Tend fields”, “Sell”, “Undo”, “Sell wood”, “Upgrade to Full Market”, “Stable”, “Tend this stable”, “Homestead”, “Scout” and “End day”. You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>Daily Village</small></button></div></div></div>`;
   return '';
 }
 function welcomeOverlay(){
@@ -978,7 +1025,7 @@ function doUndo(){
   const u=(st.undos||0)+1;st=JSON.parse(snapJ);st.undos=u;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;note='Action undone.';deltas=null;render();
 }
-function wipeAll(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('wmtp.'))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
+function wipeAll(all){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(!k.startsWith('wmtp.'))continue;if(all||ownRaw(k,PID))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
 function hardReset(){
   wipeAll();menuOpen=false;challengeMode=false;campaignMode=false;tutorialMode=false;tutorialSaved=null;resetArmed=false;undoStack=[];solOpen=false;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;note='';start({});
@@ -991,10 +1038,97 @@ function solMenu(){
     <button class="btn" data-act="sol" aria-expanded="${solOpen}"><b>${solOpen?'Hide solution':'Show solution'}</b><small>${solOpen?'back to playing':'every step, in order'}</small></button>
     ${solOpen?`<ol class="sol">${days.map(g=>`<li><b>Day ${g.day}</b><span>${g.t.join(' · ')}</span></li>`).join('')}</ol>`:''}</details>`;
 }
+
+// ---- Achievements: unlocked from stats and finished games, stored per player on this device.
+const ACH=[
+ {id:'tutorial',ic:'🎓',n:'Learned the ropes',d:'Finish the tutorial.'},
+ {id:'win1',ic:'🏰',n:'Tower moved',d:'Win Daily Village.'},
+ {id:'win10',ic:'🌾',n:'Regular',d:'Win Daily Village 10 times.'},
+ {id:'win30',ic:'🛡️',n:'Veteran',d:'Win Daily Village 30 times.'},
+ {id:'st3',ic:'🔥',n:'Three in a row',d:'Win Daily Village 3 days running.'},
+ {id:'st7',ic:'📅',n:'Week of towers',d:'Win Daily Village 7 days running.'},
+ {id:'st30',ic:'🌙',n:'Unbroken',d:'Win Daily Village 30 days running.'},
+ {id:'par1',ic:'🎯',n:'Par for the course',d:'Win Daily Village at or under par.'},
+ {id:'par10',ic:'🏹',n:'Sharpshooter',d:'Win Daily Village at or under par 10 times.'},
+ {id:'under',ic:'⚡',n:'Better than par',d:'Win Daily Village in fewer days than par.'},
+ {id:'ch1',ic:'⚔️',n:'Challenger',d:'Complete a daily challenge.'},
+ {id:'ch10',ic:'🦊',n:'Challenge seeker',d:'Complete 10 daily challenges.'},
+ {id:'camp2',ic:'🐴',n:'Second site',d:'Clear 2 sites in one Campaign.'},
+ {id:'camp5',ic:'🧭',n:'Wanderer',d:'Clear 5 sites in one Campaign.'},
+ {id:'prac',ic:'🎲',n:'Practice makes progress',d:'Win a Practice game.'},
+ {id:'clean',ic:'🐑',n:'Untouched',d:'Win without Raiders taking anything.'},
+ {id:'home2',ic:'🏠',n:'Full house',d:'Win with 2 homesteads built.'},
+ {id:'famine',ic:'🌲',n:'Famine survivor',d:'Win after a Famine night.'},
+ {id:'raids',ic:'🐻',n:'Hard knocks',d:'Win after 2 or more Raids got through.'}
+];
+const achData=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
+let achToast=[],boardOpen=false,boardMsg='',delArmed=null,pendAv=null,boxText='';
+const announce=m=>{zw=!zw;live.textContent=m+(zw?'\u200b':'');};
+function checkAch(s){
+  if(!s)return [];
+  const have=achData(),got=[];
+  const give=id=>{if(!have[id]){have[id]=today();got.push(id);}};
+  if(tutorialMode){if(tutN(s)>=TUT.length)give('tutorial');}
+  else{
+    const T=readStats(),won=!!(s.over&&s.over.kind==='won'),R=s.run||{built:{}};
+    if(T.wins>=1)give('win1');if(T.wins>=10)give('win10');if(T.wins>=30)give('win30');
+    if(T.ds.best>=3)give('st3');if(T.ds.best>=7)give('st7');if(T.ds.best>=30)give('st30');
+    if(T.atPar>=1)give('par1');if(T.atPar>=10)give('par10');
+    if(T.chn>=1)give('ch1');if(T.chn>=10)give('ch10');
+    if(T.camp>=2)give('camp2');if(T.camp>=5)give('camp5');
+    if(T.bestPractice>0)give('prac');
+    if(won){
+      const p=s.seed&&!s.campaign?parFor(s.seed.slice(6)):null;
+      if(p&&s.totalDays<p.days)give('under');
+      if(!(R.lc||0)&&!(R.ll||0)&&!(R.lgold||0))give('clean');
+      if(((R.built&&R.built.H)||0)>=2)give('home2');
+      if((R.famine||0)>=1)give('famine');
+      if((R.raids||0)>=2)give('raids');
+    }
+  }
+  if(got.length)LS.set('wmtp.ach',JSON.stringify(have));
+  return got;
+}
+function achToastHTML(){
+  if(!achToast.length)return '';
+  const a=achToast.map(id=>ACH.find(x=>x.id===id)).filter(Boolean);
+  return `<div class="achtoast" aria-hidden="true"><b>Badge unlocked</b><span>${a.map(x=>x.ic+' '+x.n).join(' · ')}</span></div>`;
+}
+function boardOverlay(){
+  if(!boardOpen)return '';
+  const p=curProfile(),T=readStats(),have=achData(),n=ACH.filter(a=>have[a.id]).length;
+  const tile=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
+  const recent=Object.keys(T.winMap).filter(d=>T.winMap[d]>0).sort().reverse().slice(0,7).map(d=>{const pr=parFor(d),x=T.winMap[d],ok=pr&&x<=pr.days;
+    return `<li><b>#${dayNo(d)}</b><span>${x} days${pr?` · par ${pr.days}${ok?' ✓':''}`:''} · ${d}</span></li>`;}).join('');
+  const others=PROFILES.length>1?`<section class="msec"><h3>Players on this device</h3><ol class="sol plist">${PROFILES.map(q=>({q,s:readStatsFor(pfxOf(q.id))})).sort((a,b)=>b.s.wins-a.s.wins||b.s.ds.best-a.s.ds.best).map(({q,s})=>`<li><b>${q.av}</b><span>${escH(q.name)}${q.id===PID?' (you)':''} · ${s.wins} village wins · best streak ${s.ds.best} · ${Object.keys(s.ach).length} badges</span></li>`).join('')}</ol></section>`:'';
+  const curAv=pendAv||p.av;
+  const manage=`<details class="acc"><summary>Players and backup</summary>
+    ${boardMsg?`<p class="menunote" role="status">${escH(boardMsg)}</p>`:''}
+    <p><b class="k">You.</b> Name and icon for this player.</p>
+    <input id="pname" class="tin" maxlength="16" value="${escH(p.name)}" aria-label="Player name" autocomplete="off">
+    <div class="avs" role="group" aria-label="Player icon">${AVATARS.map(a=>`<button class="chip" data-act="avatar" data-av="${a}" aria-pressed="${a===curAv}" aria-label="Icon: ${AVN[a]}"><span aria-hidden="true">${a}</span></button>`).join('')}</div>
+    <button class="btn" data-act="profSave"><b>Save name and icon</b></button>
+    <p><b class="k">Players.</b> Each player has their own saves, stats and badges.</p>
+    <ul class="plist2">${PROFILES.map(q=>`<li><span>${q.av} ${escH(q.name)}${q.id===PID?' · playing':''}</span>${q.id===PID?'':`<button class="chip" data-act="profSwitch" data-id="${q.id}" aria-label="Switch to ${escH(q.name)}">Switch</button><button class="chip" data-act="profDel" data-id="${q.id}" aria-label="${delArmed===q.id?'Confirm: remove '+escH(q.name):'Remove '+escH(q.name)}">${delArmed===q.id?'Tap again':'Remove'}</button>`}</li>`).join('')}</ul>
+    <input id="pnew" class="tin" maxlength="16" placeholder="New player name" aria-label="New player name" autocomplete="off">
+    <button class="btn" data-act="profAdd"><b>Add player</b><small>switches to them</small></button>
+    <p><b class="k">Backup.</b> Copy this player’s data to move it to another device, or paste a backup to restore it.</p>
+    <textarea id="pbox" class="tin" rows="4" aria-label="Backup text" spellcheck="false">${escH(boxText)}</textarea>
+    <div class="row2"><button class="btn" data-act="exportP"><b>Copy backup</b></button><button class="btn" data-act="importP"><b>Restore</b><small>replaces this player</small></button></div>
+  </details>`;
+  return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-board-t" tabindex="-1" data-key="board"><div class="card">
+    <div class="ctx-h"><h2 id="dlg-board-t">Scores and badges</h2><button class="chip" data-act="board">Close</button></div>
+    <section class="msec"><h3>${p.av} ${escH(p.name)}</h3><div class="stats">${tile(T.wins,'village wins')}${tile(T.ds.best,'best streak')}${tile(T.atPar,'at or under par')}${tile(T.chn,'challenges')}${tile(T.camp||'–','best campaign')}${tile(n+'/'+ACH.length,'badges')}</div></section>
+    <section class="msec"><h3>Badges</h3><ul class="ach">${ACH.map(a=>`<li class="${have[a.id]?'on':''}"><span class="ic" aria-hidden="true">${have[a.id]?a.ic:'🔒'}</span><b>${a.n}</b><span>${a.d}</span><span class="when">${have[a.id]?'Unlocked '+have[a.id]:'Locked'}</span></li>`).join('')}</ul></section>
+    <section class="msec"><h3>Recent Daily Village wins</h3>${recent?`<ol class="sol">${recent}</ol>`:'<p>Win Daily Village to see it here.</p>'}</section>
+    ${others}
+    ${manage}
+  </div></div>`;
+}
 function chPromptOverlay(){
   if(!chPrompt||tutorialMode||welcomeOpen)return '';
   const c=todayChallenge();if(!c)return '';
-  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily Village #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as Daily Village. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Daily Village</b><small>the standard daily map</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
+  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily Village #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as Daily Village. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Daily Village</b><small>no extra rule</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
 }
 function menuOverlay(){
   if(!menuOpen)return '';
@@ -1005,8 +1139,9 @@ function menuOverlay(){
   const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
-    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily Village')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}${`<button class="chip" type="button" disabled aria-disabled="true" title="${reclamationUnlocked()?'Unlocked; experimental mode is being prepared':'Complete one Original Campaign to unlock'}">Reclamation ${reclamationUnlocked()?'· unlocked soon':'· locked'}</button>`}</div>
-    <p class="lab" style="margin:4px 0 10px">${reclamationUnlocked()?'Reclamation is unlocked for this browser and is being prepared as an experimental mode.':'Complete one Original Campaign to unlock Reclamation.'}</p>
+    <button class="btn slim prof" data-act="board"><b>${curProfile().av} ${escH(curProfile().name)}</b><small>${Object.keys(achData()).length} of ${ACH.length} badges · scores</small></button>
+    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily Village')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}${`<button class="chip" type="button" disabled aria-disabled="true" title="${reclamationUnlocked()?'Unlocked. This experimental mode is coming soon':'Clear one site in Campaign to unlock'}">Reclamation ${reclamationUnlocked()?'· coming soon':'· locked'}</button>`}</div>
+    <p class="sub" style="margin:0;font-size:12.5px;color:var(--mute)">${reclamationUnlocked()?'Reclamation is unlocked for this browser and is being prepared as an experimental mode.':'Clear one site in Campaign to unlock Reclamation.'}</p>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
@@ -1050,9 +1185,9 @@ function menuOverlay(){
     <details class="acc"><summary>Map key</summary><div class="legend">${key}</div></details>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
-    <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only. If the game ever misbehaves, resetting clears everything and starts fresh.</p>
-    <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase everything':'erases saves, streaks and best scores'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v6</p>
+    <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting clears the current player and starts fresh.</p>
+    <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase this player':'erases this player’s saves, streaks and badges'}</small></button></details>
+    <p class="lab ver">Small Numbers Playtest · v8</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1155,8 +1290,10 @@ function render(){
     ${btn('scout','Scout',s.scoutedToday?'once per day':'10 gold · move a die',{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)})}
   </div>
   <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}</small></button>
-  ${menuOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}${welcomeOverlay()}${chPromptOverlay()}`;
+  ${menuOverlay()}${boardOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}${welcomeOverlay()}${chPromptOverlay()}${achToastHTML()}`;
   morph(app,html);afterRender();
+  if(campaignMode&&(st.score||0)>=1&&LS.get('wmtp.reclamation.unlocked')!=='1'){LS.set('wmtp.reclamation.unlocked','1');announce('Reclamation unlocked.');}
+  if(!achToast.length){const nu=checkAch(st);if(nu.length){achToast=nu;announce('Badge unlocked: '+nu.map(id=>(ACH.find(x=>x.id===id)||{}).n).join(', '));setTimeout(()=>{achToast=[];render();},5200);render();}}
   deltas=null;
   save();
 }
@@ -1202,6 +1339,7 @@ function result(r){
   if(r&&r.fell)note='';else note=r&&r.msg?r.msg:'';
   if(r&&r.moved){sel=null;graze=null;}
 }
+app.addEventListener('input',e=>{if(e.target&&e.target.id==='pbox')boxText=e.target.value;});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'),g=e.target.closest('g[data-i]');
   if(b){doAct(b.dataset.act,b.dataset.i!=null?+b.dataset.i:null,b);return;}
@@ -1213,7 +1351,7 @@ function setHexTab(i){hexTab=i;app.querySelectorAll('g[data-i]').forEach(g=>g.se
 app.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('g[data-i]');if(g&&+g.dataset.i!==hexTab)setHexTab(+g.dataset.i);});
 app.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const d=Array.from(app.querySelectorAll('[role="dialog"]')).pop();if(d){const k=d.dataset.key||'';
-    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='chprompt'){e.preventDefault();doAct('chNo',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
+    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k==='board'){e.preventDefault();doAct('board',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='chprompt'){e.preventDefault();doAct('chNo',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
   if(!e.target.matches('g[data-i]'))return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();pickHex(+e.target.dataset.i);return;}
   const dir={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -1260,7 +1398,30 @@ function doAct(a,i,el){
   if(a==='tutBack'){tutAcks.pop();render();return;}
   if(a==='welcomeSkip'){welcomeOpen=false;LS.set('wmtp.welcomed','1');render();return;}
   if(a==='welcomeTutorial'){welcomeOpen=false;LS.set('wmtp.welcomed','1');menuOpen=false;startTutorial(true);render();return;}
-  if(a==='reset'){if(resetArmed){hardReset();return;}resetArmed=true;note='Choose Reset saved data again within 5 seconds to erase everything.';setTimeout(()=>{resetArmed=false;if(note.startsWith('Choose Reset saved data')){note='';}render();},5000);render();return;}
+  if(a==='reset'){if(resetArmed){hardReset();return;}resetArmed=true;note='Choose Reset saved data again within 5 seconds to erase this player’s data.';setTimeout(()=>{resetArmed=false;if(note.startsWith('Choose Reset saved data')){note='';}render();},5000);render();return;}
+  if(a!=='profDel')delArmed=null;
+  if(a==='board'){boardOpen=!boardOpen;menuOpen=false;boardMsg='';pendAv=null;render();return;}
+  if(a==='avatar'){pendAv=el.dataset.av;render();return;}
+  if(a==='profSave'){const nm=((document.getElementById('pname')||{}).value||'').trim().slice(0,16)||curProfile().name;
+    PROFILES=PROFILES.map(p=>p.id===PID?Object.assign({},p,{name:nm,av:pendAv||p.av}):p);writeProfiles(PROFILES);pendAv=null;boardMsg='Saved.';render();return;}
+  if(a==='profSwitch'){try{localStorage.setItem(ACT_KEY,el.dataset.id);}catch(e){}location.reload();return;}
+  if(a==='profAdd'){const nm=((document.getElementById('pnew')||{}).value||'').trim().slice(0,16);
+    if(PROFILES.length>=8){boardMsg='Up to 8 players on one device.';render();return;}
+    const id='p'+(Math.max(...PROFILES.map(p=>+p.id.slice(1)))+1),av=AVATARS.find(x=>!PROFILES.some(p=>p.av===x))||AVATARS[0];
+    PROFILES=PROFILES.concat([{id,name:nm||'Player '+id.slice(1),av}]);writeProfiles(PROFILES);try{localStorage.setItem(ACT_KEY,id);}catch(e){}location.reload();return;}
+  if(a==='profDel'){const id=el.dataset.id;if(id===PID)return;
+    if(delArmed!==id){delArmed=id;boardMsg='Tap Remove again to erase that player’s saves and badges.';render();return;}
+    try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,id))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}
+    PROFILES=PROFILES.filter(p=>p.id!==id);writeProfiles(PROFILES);delArmed=null;boardMsg='Player removed.';render();return;}
+  if(a==='exportP'){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,PID))data['wmtp.'+k.slice(PFX.length)]=localStorage.getItem(k);}}catch(e){}
+    const txt=JSON.stringify({game:'wmtt',v:1,name:curProfile().name,av:curProfile().av,data});boxText=txt;const box=document.getElementById('pbox');if(box){box.value=txt;box.select();}
+    let ok=false;try{navigator.clipboard.writeText(txt).then(()=>{boardMsg='Backup copied.';render();},()=>{boardMsg='Select and copy the text in the box.';render();});ok=true;}catch(e){}
+    if(!ok){boardMsg='Select and copy the text in the box.';render();}return;}
+  if(a==='importP'){let o=null;try{o=JSON.parse(((document.getElementById('pbox')||{}).value||'').trim());}catch(e){}
+    if(!o||o.game!=='wmtt'||!o.data||typeof o.data!=='object'){boardMsg='That does not look like a backup from this game.';render();return;}
+    try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,PID))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));
+      Object.keys(o.data).forEach(k=>{if(k.startsWith('wmtp.')&&!GLOBAL_KEYS.includes(k)&&typeof o.data[k]==='string')localStorage.setItem(PFX+k.slice(5),o.data[k]);});}catch(e){}
+    PROFILES=PROFILES.map(p=>p.id===PID?Object.assign({},p,{name:String(o.name||p.name).slice(0,16),av:AVATARS.includes(o.av)?o.av:p.av}):p);writeProfiles(PROFILES);location.reload();return;}
   const before=snap();
   if(a==='new'){if(tutorialMode){menuOpen=false;startTutorial(false);}else if(st.over||(!st.score&&st.totalDays===0&&st.day===1)||confirm_()){menuOpen=false;solOpen=false;campaignRecorded=false;challengeMode=challengeMode&&!!todayChallenge();st=Core.newGame(campaignMode?null:(st.seed?'tower-'+today():null));if(campaignMode)st.campaign=true;if(challengeMode)st.ch=todayChallenge();copyMsg='';copyBox=false;sel=null;graze=null;upgradePost=null;buildFootprint=null;evSeen=0;}render();return;}
   if(a==='menu'){menuOpen=!menuOpen;render();return;}
@@ -1345,7 +1506,7 @@ function showFatal(err){
   if(document.getElementById('fatal'))return;
   const f=document.createElement('div');f.id='fatal';f.setAttribute('role','alert');
   f.innerHTML='<p><b>Something went wrong.</b> Reloading usually fixes it. If it keeps happening, reset your saved data (this erases saves, streaks and best scores).</p><div class="row2"><button class="btn" data-fx="reload"><b>Reload</b></button><button class="btn" data-fx="reset"><b>Reset saved data and reload</b></button></div>';
-  f.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='reset')wipeAll();location.reload();});
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='reset')wipeAll(true);location.reload();});
   document.body.appendChild(f);try{console.error(err);}catch(e){}
 }
 window.addEventListener('error',ev=>{if(ev.target&&ev.target!==window)return;showFatal(ev.error||ev.message);});
@@ -1353,7 +1514,7 @@ window.addEventListener('unhandledrejection',ev=>showFatal(ev.reason));
 window.__game=()=>st;
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}
 if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
-const boot=d=>{try{start(d);}catch(e){try{['wmtp.daily','wmtp.challenge','wmtp.save','wmtp.campaign'].forEach(k=>localStorage.removeItem(k));start({});}catch(e2){showFatal(e2);}}};
+const boot=d=>{try{start(d);}catch(e){try{['wmtp.daily','wmtp.challenge','wmtp.save','wmtp.campaign'].forEach(k=>LS.del(k));start({});}catch(e2){showFatal(e2);}}};
 if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
 })();
 
