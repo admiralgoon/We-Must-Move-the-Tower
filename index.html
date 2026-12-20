@@ -153,6 +153,12 @@ h1{font:800 44px/.86 var(--display);margin:6px 0 0;text-transform:uppercase;lett
 details.card summary{cursor:pointer;font:800 20px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em;min-height:30px;display:flex;align-items:center}
 details ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
 details li{margin:4px 0}
+.rules-intro{margin:8px 0 12px;color:var(--mute);font-size:13px}
+.rule-group{padding:10px 0;border-top:1px solid var(--line)}
+.rule-group h3{margin:0 0 5px;font:800 16px/1.15 var(--display);letter-spacing:.035em;text-transform:uppercase;color:var(--ink)}
+.rule-group ul{margin:4px 0 0;padding-left:19px}
+.rule-group li{margin:6px 0;line-height:1.4}
+.rule-group li b{color:var(--ink)}
 .intro{border-left:4px solid var(--accent)}
 .intro p{margin:0 0 4px;font-size:13.5px}
 .over{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;padding:20px;z-index:5}
@@ -1013,13 +1019,34 @@ function menuOverlay(){
       <p><b class="k">Turn.</b> Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower’s top die is the market number. Gold can be raided too.</p>
       <p><b class="k">Daily Village.</b> A new map every day at your local midnight. Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. Most days also offer an optional challenge on the same map.</p>
     </details>
-    <details class="acc"><summary>Rules</summary><ul>
-    <li>2 actions a day, +1 per homestead (max 2, from the next day). Scout once a day.</li>
-    <li>Prices follow the market number, the top die of the new tower (4 at the start). Each scout moves the top die of the old tower, rolls it and places it on the new tower, so prices reset. Crops 3/2/1 gold, livestock 2/3/5 (low die, middle, high die). A 1-hex Trading Post pays 1 less per item (minimum 1); a 2-hex Full Market pays full prices. Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You may also build a Full Market directly. Each wood sells for the crop price at that market.</li>
-    <li>Tend fields gathers every field for 1 crop each. After 4 harvests a field is spent. A stable occupies 2 hexes (the stable plus an adjacent cleared hex) and grazes one other cleared neighbor per action for ${Core.STABLE_YIELD} livestock. Full Markets and homesteads need an adjacent cleared hex and occupy both hexes.</li>
-    <li>Every 3rd day ends in an event: Blight takes a random forest, cleared hex or active field (a lost field loses its crops), then flip 3 coins. Count heads, then subtract Tower Watch (dice left in your old tower divided by 3, rounded down). 1 left takes all crops and all livestock. 2 left takes all your gold. 3 left takes all three. All tails is Famine: 1 more Blight hex.</li>
-    <li>Moving the sixth die wins a standard game. In Campaign, it clears the current site, rolls a fresh map, and carries remaining gold forward. The campaign ends only when stranded. Campaign rank is sites cleared, then fewest total days. Starting Blight is 1d6−2 hexes (0 to 4).</li>
-    <li>You lose only if you are stranded: under 10 gold, no usable land, and nothing you can sell.</li></ul></details>
+    <details class="acc"><summary>Rules</summary>
+      <p class="rules-intro">A quick reference, grouped by the decisions you make during a run. Open a section when you need its details.</p>
+      <section class="rule-group"><h3>Daily actions</h3><ul>
+        <li>You get <b>2 actions each day</b>. Each homestead adds 1 action from the following day, up to a maximum of 2 bonus actions.</li>
+        <li>You may <b>scout once per day</b>. Scouting moves the top die from the old tower, rolls it, and places it on the new tower. The new top die sets the market number, so prices reset after every scout.</li>
+      </ul></section>
+      <section class="rule-group"><h3>Markets &amp; prices</h3><ul>
+        <li>The market number is the top die on the new tower (4 at the start). Crops sell for <b>3 / 2 / 1 gold</b>; livestock sells for <b>2 / 3 / 5 gold</b> (low, middle, high market number).</li>
+        <li>A <b>Trading Post</b> occupies 1 hex and pays 1 less per item (minimum 1). A <b>Full Market</b> occupies 2 hexes and pays full prices.</li>
+        <li>Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You can also build a Full Market directly. Each wood sells for the crop price at that market.</li>
+      </ul></section>
+      <section class="rule-group"><h3>Fields, stables &amp; homesteads</h3><ul>
+        <li><b>Tend fields</b> harvests every field for 1 crop each. After 4 harvests, a field becomes spent.</li>
+        <li>A <b>stable</b> occupies 2 hexes: the stable and an adjacent cleared hex. Each graze action uses one other cleared neighboring hex and produces ${Core.STABLE_YIELD} livestock.</li>
+        <li><b>Full Markets and homesteads</b> each need an adjacent cleared hex and occupy both hexes.</li>
+      </ul></section>
+      <section class="rule-group"><h3>Blight &amp; raids</h3><ul>
+        <li>Every 3rd day ends with an event. First, Blight takes a random forest, cleared hex, or active field; a field lost this way also loses its crops.</li>
+        <li>Then flip 3 coins and count heads. Subtract <b>Tower Watch</b>: the number of dice left in your old tower divided by 3, rounded down.</li>
+        <li>If 1 remains, lose all crops and livestock. If 2 remain, lose all gold. If 3 remain, lose all three. If all coins are tails, Famine adds 1 more Blight hex.</li>
+      </ul></section>
+      <section class="rule-group"><h3>Winning, campaigns &amp; getting stranded</h3><ul>
+        <li>Move the <b>sixth die</b> to win a standard game.</li>
+        <li>In <b>Campaign</b>, moving the sixth die clears the current site, generates a fresh map, and carries your remaining gold forward. The campaign ends when you become stranded. The leaderboard ranks most sites cleared, then fewest total days.</li>
+        <li>Starting Blight is <b>1d6 − 2 hexes</b> (0 to 4).</li>
+        <li>You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.</li>
+      </ul></section>
+    </details>
     <details class="acc"><summary>Map key</summary><div class="legend">${key}</div></details>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
