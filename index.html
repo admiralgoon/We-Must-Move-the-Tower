@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d1520" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e8eef2" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Move the Tower">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>We Must Move the Tower</title>
 <meta name="claude:search" content="A blighted land, a village that must feed itself, and a tower that has to keep moving. A one-player solo survival and economy game played on a 19-hex map. Clear forest, plant fields, build stables and a market, and earn 60 gold to move a wobbling dice tower before blight and raiders ruin the land. Night survey-map look, tap-to-play on a phone. Has a daily puzzle that is the same for everyone, plus a random practice mode and a daily challenge, each with a verified solution. Also called a solo tabletop playtest or a dice tower strategy game.">
 <style>
@@ -372,6 +381,49 @@ g.coach-hl .hex{stroke:var(--accent);stroke-width:5;stroke-opacity:1}
 .tgrant{color:var(--accent)!important;font-weight:600}
 .coach-hl:not(.btn):not(.endday):not(.chip):not(g){outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
 .chip.coach-hl{box-shadow:0 0 0 3px var(--accent)}
+
+/* ---- v6: organized menu, daily/challenge card, tutorial polish ---- */
+@keyframes hexglow{0%,100%{filter:drop-shadow(0 0 1px var(--accent))}50%{filter:drop-shadow(0 0 7px var(--accent))}}
+g.coach-hl{animation:hexglow 1.4s ease-in-out infinite}
+.over.menu .card{gap:12px}
+.over.menu .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.over.menu .modes .chip{min-height:42px;padding:6px 2px;text-align:center;letter-spacing:.05em}
+.over.menu .modes .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.over.menu .btn.slim{min-height:44px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}
+.over.menu .btn.slim b{font-size:17px}
+.over.menu .msec,.over.menu .tcard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));display:flex;flex-direction:column;gap:8px}
+.over.menu .msec>h3,.over.menu .tcard>h3{margin:0;font:700 11px/1 var(--body);letter-spacing:.16em;color:var(--accent)}
+.over.menu .msec>p,.over.menu .tcard p{margin:0}
+.over.menu .tcard{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.tcard .tp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tcard .tp-h b{font:800 26px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+.badge{font:700 10.5px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid currentColor}
+.badge.easy{color:var(--good)}.badge.medium{color:var(--accent)}.badge.hard{color:var(--danger)}
+.tfacts{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mute)}.tfacts b{color:var(--ink)}
+.chbox{border:1px dashed var(--accent);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.chbox.on{border-style:solid;box-shadow:inset 3px 0 0 var(--accent)}
+.chbox .chh{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.chbox .chh b{font:800 16px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.over.menu .chbox p{color:var(--ink)}
+.over.menu .chbox .sub{color:var(--mute);font-size:12.5px}
+.over.menu .chbox .chip{align-self:flex-start;min-height:40px}
+.tcard .tnext{font-size:12px;color:var(--mute)}.tcard .tnext b{color:var(--ink)}
+.over.menu .stat2 b{color:var(--accent)}
+.over.menu details.acc{border:1px solid var(--line);border-radius:8px;padding:0;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
+.over.menu details.acc summary{padding:6px 12px;min-height:44px;justify-content:space-between;list-style:none;gap:8px}
+.over.menu details.acc summary::-webkit-details-marker{display:none}
+.over.menu details.acc summary::after{content:'+';font:700 20px/1 var(--body);color:var(--accent)}
+.over.menu details.acc[open] summary::after{content:'\2212'}
+.over.menu details.acc[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.over.menu details.acc>*:not(summary){margin-left:12px;margin-right:12px}
+.over.menu details.acc>*:last-child{margin-bottom:12px}
+.over.menu details.acc ul:not(.log):not(.sol){padding-left:18px;margin-top:0;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.over.menu details.acc p{margin-top:0;margin-bottom:8px}
+.over.menu details.acc p b.k{color:var(--accent)}
+.over.menu details.acc .tag{font:700 10px/1 var(--body);letter-spacing:.12em;color:var(--mute);margin-left:auto;margin-right:8px}
+.over.menu .ver{text-align:center;margin:0}
+.over.menu .ctx-h .chip{min-height:44px;min-width:64px}
+.evchip.held{color:var(--mute);border-color:var(--line)}
 </style>
 <script id="core">
 
@@ -607,7 +659,7 @@ let copyMsg='',copyBox=false;
 let st=null, sel=null, graze=null, upgradePost=null, buildFootprint=null, note='', prev=null, evSeen=0, deltas=null;
 let hexTab=0,lastOpener=null;
 let undoStack=[],welcomeOpen=false,resetArmed=false,tutIntroSeen=false,tutOutroSeen=false,tutAcks=[],tutNotes={};
-let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false;
+let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false,chPrompt=false;
 let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=false, tutorialPath='';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const hot=window.claude&&window.claude.hot;
@@ -647,10 +699,21 @@ function statsMenu(){
   const c=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
   return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'daily streak')}${c(t.ds.best,'best streak')}${c(t.wins,'daily wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won the daily puzzle or challenge, by your local date.</p>`;
 }
+const startedG=s=>!!s&&(s.totalDays>0||s.day>1||!!s.run);
+const dvKey=()=>'wmtp.dv.'+today();
 function puzzleMenu(){
   if(tutorialMode||campaignMode||!st.seed)return '';
-  const d=st.seed.slice(6),pr=parFor(d),t=readStats();
-  return `<h3>Today’s puzzle</h3><p>${challengeMode?'Challenge':'Daily'} #${dayNo(d)}${pr?` · <b>${pr.label}</b> · par ${pr.days} days`:''}. ${pr?'Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. ':''}Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.${t.ds.cur?` Daily streak: <b>${t.ds.cur}</b>.`:''}</p>`;
+  const d=st.seed.slice(6),pr=parFor(d),t=readStats(),c=todayChallenge();
+  const bestD=parseInt(LS.get(bestKey(st))||'0',10);
+  const facts=[pr?`Par <b>${pr.days}</b> days`:'',bestD?`Best <b>${bestD}</b> days`:'',t.ds.cur?`Streak <b>${t.ds.cur}</b>`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+  let ch='';
+  if(c){
+    const done=LS.get('wmtp.chdone.'+c.date)==='1',dn=done?'<span class="badge easy">Completed</span>':'';
+    ch=challengeMode
+      ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as the plain Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play the plain Daily instead</button></div>`
+      :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as this Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
+  }
+  return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
 }
 const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.chbd.'+s.seed:s.seed?'wmtp.bd.'+s.seed:'wmtp.bestd';
  const campaignBoard=()=>{try{return JSON.parse(LS.get('wmtp.campaign.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
@@ -727,7 +790,7 @@ function sheet(){
   if(sel==null){
     const l=s.log&&s.log[0];
     const first=s.intro&&s.totalDays===0&&s.day===1;
-    return `<h2>Choose an action</h2><p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open Menu for the tutorial and today’s challenge.':' Open Menu for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
+    return `<h2>Choose an action</h2><p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open “Menu” for the tutorial and today’s challenge.':' Open “Menu” for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
   }
   const h=s.hex[sel];
   const head=(extra='')=>`<div class="ctx-h"><h2>Hex ${sel+1} · ${nm(h)}</h2><button class="chip" data-act="deselect">Close</button></div>${extra}`;
@@ -764,78 +827,90 @@ const nearCentre=(arr,n)=>arr.slice().sort((p,q)=>Math.hypot(Core.pos[p].x,Core.
 const tutPairs=s=>tutHexes(s,'C').filter(i=>Core.ADJ[i].some(k=>s.hex[k].t==='C'));
 const tutSelT=()=>sel!=null&&st.hex[sel]?st.hex[sel].t:null;
 const RUN=s=>s.run||{built:{}};
-const needClear=(s,why)=>{const onF=tutSelT()==='F';return{lines:[why,'Select a glowing forest hex, then press Clear forest.'],ph:1,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};};
+const needClear=(s,why)=>{const onF=tutSelT()==='F';return{lines:[why,'Select an outlined forest hex, then press “Clear forest”.'],ph:1,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};};
 const cleared1=(s,why,btn,label,cost)=>{
   if(!tutHexes(s,'C').length)return needClear(s,'You need cleared land first.');
   const on=tutSelT()==='C';
-  return{lines:['Select a cleared hex (the glowing tan ones).',`Press ${label}.`],ph:on?1:0,hexes:on?[]:tutHexes(s,'C'),sels:on?[`[data-act="${btn}"]`]:[]};
+  return{lines:['Select a cleared hex (the outlined tan ones).',`Press “${label}”.`],ph:on?1:0,hexes:on?[]:tutHexes(s,'C'),sels:on?[`[data-act="${btn}"]`]:[]};
 };
 const footprint=(s,t,name)=>{
   const pairs=tutPairs(s);
   if(!pairs.length){const adj=tutHexes(s,'F').filter(i=>Core.ADJ[i].some(k=>s.hex[k].t==='C'));const onF=tutSelT()==='F';
-    return{lines:[`A ${name} needs two touching cleared hexes. Clear a forest next to a cleared hex.`,'Select a glowing forest hex, then press Clear forest.'],ph:1,hexes:onF?[]:nearCentre(adj.length?adj:tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}
-  const L=['Select a cleared hex that touches another cleared hex.',`Press ${name}.`,'Select a dotted, adjacent cleared hex. The building takes both hexes.'];
+    return{lines:[`A ${name} needs two touching cleared hexes. Use “Clear forest” on a forest hex next to a cleared hex.`,'Select an outlined forest hex, then press “Clear forest”.'],ph:1,hexes:onF?[]:nearCentre(adj.length?adj:tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}
+  const L=['Select a cleared hex that touches another cleared hex.',`Press “${name}”.`,'Select a dotted, adjacent cleared hex. The building takes both hexes.'];
   if(buildFootprint&&buildFootprint.t===t)return{lines:L,ph:2,hexes:Core.ADJ[buildFootprint.i].filter(k=>s.hex[k].t==='C'),sels:[]};
   const on=sel!=null&&pairs.includes(sel);
   return{lines:L,ph:on?1:0,hexes:on?[]:pairs,sels:on?[`[data-act="${t}"]`]:[]};
 };
 const TUT=[
   {id:'res',kind:'tour',t:'Resources',x:'Gold buys scouts (10 each). Wood builds things. Crops and Stock (livestock) are goods you sell at a market. A number flashes when it changes.',sels:['.hud']},
-  {id:'day',kind:'tour',t:'Day and event night',x:'This is the day counter. The three dots show the 3-day cycle, and the red square is event night. The chip counts down to the next event: blight spreads, then Raiders may come.',sels:['.strip .cell:nth-child(1)']},
-  {id:'act',kind:'tour',t:'Actions',x:'Each diamond is one action. Clearing, planting, building, tending, selling and scouting each cost 1. When they run out, the day ends by itself and they refill.',sels:['.strip .cell:nth-child(2)']},
+  {id:'day',kind:'tour',t:'Day and event night',x:'This is the day counter. The three dots show the 3-day cycle, and the red square is event night, when Blight spreads and Raiders may come. The tutorial holds events back until its last practice step, so you can learn the actions first.',sels:['.strip .cell:nth-child(1)']},
+  {id:'act',kind:'tour',t:'Actions',x:'Each diamond is one action. “Clear forest”, “Plant field”, any build, “Tend fields”, “Sell”, “Sell wood” and “Scout” each cost 1. When they run out, the day ends by itself and they refill.',sels:['.strip .cell:nth-child(2)']},
   {id:'map',kind:'tour',t:'The map',x:'19 hexes. Green forest can be cleared. Tan cleared land holds fields, markets, stables and homesteads. Dark hexes are lost to blight. Select a hex to see its options in the panel under the map.',sels:['.mapwrap']},
   {id:'mkt',kind:'tour',t:'Market and prices',x:'The die is the market number. It sets what Crop, Stock and Wood sell for, in gold per item. With no market you cannot sell. Below, the wood each building costs. Every scout re-rolls the die.',sels:['.rail .card:nth-child(1)']},
   {id:'twr',kind:'tour',t:'Towers and Watch',x:'Moved counts your scouts out of 6. Each scout moves one die from the Old tower to the New one. Tower Watch is the old tower’s dice divided by 3, rounded down. It cancels that many Raiders, and it shrinks as you scout.',sels:['.rail .card:nth-child(2)']},
-  {id:'pnl',kind:'tour',t:'The hex panel',x:'This panel shows the hex you selected and what you can do there: clear it, plant, build, or tend a stable. Anything that uses a hex lives here.',sels:['.ctx']},
-  {id:'btn',kind:'tour',t:'Village actions',x:'These four act on the whole village, not one hex. Tend fields harvests every field. Sell and Sell wood trade at your market. Scout moves a die. A greyed button tells you why it is unavailable.',sels:['.acts']},
-  {id:'top',kind:'tour',t:'Undo, Menu and End day',x:'Undo (top) takes back your last action today. Menu (top) has rules, modes and stats. End day (bottom) skips the rest of the day. Now let’s practise every action.',sels:['.hdr-r','.endday']},
-  {id:'clear1',kind:'do',t:'Clear a forest',why:s=>'Clearing turns forest into cleared land and gives 1 wood. It costs 1 action.',done:s=>(RUN(s).ch||0)>=1,
-    view:s=>{const onF=tutSelT()==='F';return{lines:['Select a glowing forest hex on the map.','Press Clear forest in the panel under the map.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
+  {id:'pnl',kind:'tour',t:'The hex panel',x:'This panel shows the hex you selected and what you can do there: “Clear forest”, “Plant field”, build, or “Tend this stable”. Anything that uses a hex lives here.',sels:['.ctx']},
+  {id:'btn',kind:'tour',t:'Village actions',x:'These four act on the whole village, not one hex. “Tend fields” harvests every field. “Sell” and “Sell wood” trade at your market. “Scout” moves a die. A grayed-out button tells you why it is unavailable.',sels:['.acts']},
+  {id:'top',kind:'tour',t:'Undo, Menu and End day',x:'“Undo” (top) takes back your last action today. “Menu” (top) has rules, modes and stats. “End day” (bottom) skips the rest of the day. Now let’s practice every action.',sels:['.hdr-r','.endday']},
+  {id:'clear1',kind:'do',t:'Clear a forest',why:s=>'“Clear forest” turns forest into cleared land and gives 1 wood. It costs 1 action.',done:s=>(RUN(s).ch||0)>=1,
+    view:s=>{const onF=tutSelT()==='F';return{lines:['Select any forest hex on the map. The outlined, pulsing ones are good picks.','Press “Clear forest” in the panel under the map.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
   {id:'clear2',kind:'do',t:'Clear a second forest',why:s=>'Do it once more. This is your 2nd action, so the day ends by itself and a new day begins.',done:s=>(RUN(s).ch||0)>=2,
-    view:s=>{const onF=tutSelT()==='F';return{lines:['Select another glowing forest hex.','Press Clear forest.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
-  {id:'field',kind:'do',t:'Plant a field',why:s=>'A field is free. Each time you Tend fields it gives 1 crop, for 4 harvests, then it is spent.',done:s=>(RUN(s).fp||0)>=1,
+    view:s=>{const onF=tutSelT()==='F';return{lines:['Select another forest hex (an outlined one).','Press “Clear forest”.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
+  {id:'field',kind:'do',t:'Plant a field',why:s=>'A field is free. Each time you use “Tend fields” it gives 1 crop, for 4 harvests, then it is spent.',done:s=>(RUN(s).fp||0)>=1,
     view:s=>cleared1(s,'','field','Plant field')},
   {id:'post',kind:'do',t:'Build a Trading Post',why:s=>`A Trading Post uses 1 hex and ${Core.cost(s,'P')} wood. It lets you sell, at 1 gold less per item than a Full Market.`,done:s=>Core.hasMarket(s),
     need:s=>({wood:Core.cost(s,'P')}),view:s=>cleared1(s,'','P','Trading Post')},
-  {id:'tend',kind:'do',t:'Tend your fields',why:s=>'Tend fields collects 1 crop from every active field at once. It costs 1 action and needs no hex.',done:s=>(RUN(s).tf||0)>=1,
-    view:s=>tutHexes(s,'f').length?{lines:['Press Tend fields in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="tendF"]']}:Object.assign(cleared1(s,'','field','Plant field'),{})},
-  {id:'sell',kind:'do',t:'Sell crops and livestock',why:s=>'Sell trades all your crops and livestock for gold at today’s prices. The button shows how much you will get.',done:s=>(RUN(s).income||0)>0,
-    view:s=>(s.crops+s.live>0)?{lines:['Press Sell in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sell"]']}:{lines:['You have nothing to sell yet.','Press Tend fields to harvest a crop first.'],ph:1,hexes:[],sels:['[data-act="tendF"]']}},
-  {id:'undo',kind:'do',t:'Undo a mistake',why:s=>'Undo reverses your last action. It only works within the current day: a night event shows new information, so a finished day is final.',done:s=>(s.undos||0)>=1,
-    view:s=>{const onF=tutSelT()==='F',pushed=undoStack.length>0;return{lines:['Select any forest hex and press Clear forest.','Now press Undo at the top. The clear is taken back.'],ph:pushed?1:0,hexes:(!pushed&&!onF)?nearCentre(tutHexes(s,'F'),4):[],sels:pushed?['[data-act="undo"]']:(onF?['[data-act="clear"]']:[])};}},
+  {id:'tend',kind:'do',t:'Tend your fields',why:s=>'“Tend fields” collects 1 crop from every active field at once. It costs 1 action and needs no hex.',done:s=>(RUN(s).tf||0)>=1,
+    view:s=>tutHexes(s,'f').length?{lines:['Press “Tend fields” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="tendF"]']}:Object.assign(cleared1(s,'','field','Plant field'),{})},
+  {id:'sell',kind:'do',t:'Sell crops and livestock',why:s=>'“Sell” trades all your crops and livestock for gold at today’s prices. The button shows how much you will get.',done:s=>(RUN(s).income||0)>0,
+    view:s=>(s.crops+s.live>0)?{lines:['Press “Sell” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sell"]']}:{lines:['You have nothing to sell yet.','Press “Tend fields” to harvest a crop first.'],ph:1,hexes:[],sels:['[data-act="tendF"]']}},
+  {id:'undo',kind:'do',t:'Undo a mistake',why:s=>'“Undo” reverses your last action. It only works within the current day: a night event shows new information, so a finished day is final.',done:s=>(s.undos||0)>=1,
+    view:s=>{const onF=tutSelT()==='F',pushed=undoStack.length>0;return{lines:['Select any forest hex and press “Clear forest”.','Now press “Undo” at the top. The clear is taken back.'],ph:pushed?1:0,hexes:(!pushed&&!onF)?nearCentre(tutHexes(s,'F'),4):[],sels:pushed?['[data-act="undo"]']:(onF?['[data-act="clear"]']:[])};}},
   {id:'sellw',kind:'do',t:'Sell wood',why:s=>'Wood sells separately, at the crop price. Keep any wood you still need for building.',done:s=>(RUN(s).sw||0)>=1,
-    need:s=>({wood:2}),view:s=>({lines:['Press Sell wood in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sellW"]']})},
+    need:s=>({wood:2}),view:s=>({lines:['Press “Sell wood” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sellW"]']})},
   {id:'upg',kind:'do',t:'Upgrade to a Full Market',why:s=>'A Full Market uses 2 hexes and pays full prices. Upgrading costs the Post’s wood a second time.',done:s=>(RUN(s).fm||0)>=1||Core.hasFullMarket(s),
     need:s=>{const p=s.hex.findIndex(h=>h.t==='P');return p>=0?{wood:Core.upgradeCost(s,p)}:null;},
     view:s=>{const p=s.hex.findIndex(h=>h.t==='P');
       if(p<0)return{lines:['You need a Trading Post first.'],ph:0,hexes:[],sels:[]};
-      const nb=Core.ADJ[p].filter(k=>s.hex[k].t==='C'),L=['Select your Trading Post (the glowing hex).','Press Upgrade to Full Market.','Select a dotted, adjacent cleared hex to expand into.'];
+      const nb=Core.ADJ[p].filter(k=>s.hex[k].t==='C'),L=['Select your Trading Post (the outlined hex).','Press “Upgrade to Full Market”.','Select a dotted, adjacent cleared hex to expand into.'];
       if(upgradePost!=null)return{lines:L,ph:2,hexes:nb,sels:[]};
-      if(!nb.length){const onF=tutSelT()==='F';return{lines:['Your Trading Post needs an adjacent cleared hex to expand into.','Select a glowing forest hex next to it, then press Clear forest.'],ph:1,hexes:onF?[]:Core.ADJ[p].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
+      if(!nb.length){const onF=tutSelT()==='F';return{lines:['Your Trading Post needs an adjacent cleared hex to expand into.','Select an outlined forest hex next to it, then press “Clear forest”.'],ph:1,hexes:onF?[]:Core.ADJ[p].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
       return{lines:L,ph:sel===p?1:0,hexes:sel===p?[]:[p],sels:sel===p?['[data-act="upgrade"]']:[]};}},
   {id:'stable',kind:'do',t:'Build a stable',why:s=>`A stable uses 2 hexes and ${Core.cost(s,'S')} wood. You pick which neighbor it takes. It lets you graze livestock.`,done:s=>(RUN(s).built&&RUN(s).built.S||0)>=1,
     need:s=>({wood:Core.cost(s,'S')}),view:s=>footprint(s,'S','Stable')},
-  {id:'graze',kind:'do',t:'Graze your stable',why:s=>`Each graze gives ${Core.STABLE_YIELD} livestock for 1 action, but uses up one cleared neighbor. Sell the livestock with Sell.`,done:s=>(RUN(s).tg||0)>=1,
+  {id:'graze',kind:'do',t:'Graze your stable',why:s=>`Each time you “Tend this stable”, it gives ${Core.STABLE_YIELD} livestock for 1 action, but uses up one cleared neighbor. Sell the livestock with “Sell”.`,done:s=>(RUN(s).tg||0)>=1,
     view:s=>{const st_=s.hex.findIndex(h=>h.t==='S');
       if(st_<0)return{lines:['You need a stable first.'],ph:0,hexes:[],sels:[]};
-      const tg=Core.grazeTargets(s,st_),L=['Select your stable (the glowing hex).','Press Tend this stable.','If it asks, select a red dashed hex to graze. It becomes spent land.'];
+      const tg=Core.grazeTargets(s,st_),L=['Select your stable (the outlined hex).','Press “Tend this stable”.','If it asks, select a red dashed hex to graze. It becomes spent land.'];
       if(graze!=null)return{lines:L,ph:2,hexes:tg,sels:[]};
-      if(!tg.length){const onF=tutSelT()==='F';return{lines:['A stable grazes a cleared neighbor, and it has none free.','Select a glowing forest hex next to the stable, then press Clear forest.'],ph:1,hexes:onF?[]:Core.ADJ[st_].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
+      if(!tg.length){const onF=tutSelT()==='F';return{lines:['A stable grazes a cleared neighbor, and it has none free.','Select an outlined forest hex next to the stable, then press “Clear forest”.'],ph:1,hexes:onF?[]:Core.ADJ[st_].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
       return{lines:L,ph:sel===st_?1:0,hexes:sel===st_?[]:[st_],sels:sel===st_?['[data-act="tendS"]']:[]};}},
   {id:'home',kind:'do',t:'Build a homestead',why:s=>`A homestead uses 2 hexes and ${Core.cost(s,'H')} wood. It gives you +1 action every day from tomorrow, up to 2 homesteads.`,done:s=>(RUN(s).built&&RUN(s).built.H||0)>=1,
     need:s=>({wood:Core.cost(s,'H')}),view:s=>footprint(s,'H','Homestead')},
   {id:'scout',kind:'do',t:'Scout',why:s=>`Scouting costs ${Core.scoutCost(s)} gold and moves one die from the old tower to the new one, once a day. The die is re-rolled, so prices change. Six scouts win the game.`,done:s=>s.scouts>=1,
-    need:s=>({gold:Core.scoutCost(s)}),view:s=>({lines:['Press Scout in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="scout"]']})},
-  {id:'end',kind:'do',t:'End the day',why:s=>'End day uses up your remaining actions and moves on. Use it when nothing useful is left. Every 3rd night blight takes a hex and Raiders may come.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
-    view:s=>({lines:['Press End day at the very bottom.'],ph:0,hexes:[],sels:['.endday']})},
-  {id:'menu',kind:'tour',t:'Where to go next',x:'Open Menu for the Daily puzzle (new at your local midnight), Challenge, Practice and Campaign, plus stats, rules and settings. You can replay this tutorial any time from Menu, then Tutorial.',sels:['.hdr-r']}
+    need:s=>({gold:Core.scoutCost(s)}),view:s=>({lines:['Press “Scout” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="scout"]']})},
+  {id:'end',kind:'do',t:'End the day',why:s=>'“End day” uses up your remaining actions and moves on. Tonight is the first event night, held back until now: Blight takes a hex, then Raiders may come for your goods.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
+    view:s=>({lines:['Press “End day” at the very bottom.'],ph:0,hexes:[],sels:['.endday']})},
+  {id:'menu',kind:'tour',t:'Where to go next',x:'Open “Menu” for the Daily puzzle (new at your local midnight, with an optional challenge on the same map), Practice and Campaign, plus stats, rules and settings. You can replay this tutorial any time from “Menu”, then “Tutorial”.',sels:['.hdr-r']}
 ];
 const tutIdx=s=>{for(let i=0;i<TUT.length;i++){const x=TUT[i];if(!(x.kind==='tour'?tutAcks.includes(x.id):x.done(s)))return i;}return TUT.length;};
 const tutN=tutIdx;
 // Keep every practice step possible: top up wood or gold when a step needs it, and say so.
+// Events stay out of the tutorial until the "End the day" step, then one is staged so Blight and Raiders visibly take something.
+const tutEndIdx=()=>TUT.findIndex(x=>x.id==='end');
+const tutHeld=s=>tutorialMode&&tutIdx(s)<tutEndIdx();
+function tutRig(s){
+  const w=Core.watch(Core.standing(s)),want=Math.min(3,w+1),c0=s.ctr.coin||0;
+  for(let c=c0;c<c0+500;c++){let h=0;for(let k=1;k<=3;k++)h+=Math.floor(Core.hash01(s.seed+'|coin|'+(c+k))*2);if(h===want){s.ctr.coin=c;return;}}
+}
 function tutPrepare(s){
+  if(tutHeld(s)&&s.day%3===0)s.day++;
   const i=tutIdx(s),x=TUT[i];if(!x||x.kind!=='do')return;
-  if(x.id==='end'&&s.tutEndFrom==null)s.tutEndFrom=s.day;
+  if(x.id==='end'&&s.tutEndFrom==null){
+    while(s.day%3!==0)s.day++;
+    s.tutEndFrom=s.day;tutRig(s);
+    if(s.crops+s.live<=0){s.crops=3;tutNotes.end='Practice supplies added: +3 crops, so the Raiders have something to take.';}
+  }
   const n=x.need&&x.need(s);if(!n)return;const add=[];
   if(n.wood&&s.wood<n.wood){add.push(`+${n.wood-s.wood} wood`);s.wood=n.wood;}
   if(n.gold&&s.gold<n.gold){add.push(`+${n.gold-s.gold} gold`);s.gold=n.gold;}
@@ -858,12 +933,12 @@ function tutBarHTML(s){
   }
   const v=x.view(s),grant=tutNotes[x.id]?`<p class="tgrant">${tutNotes[x.id]}</p>`:'';
   const free=s.hex.filter(h=>h.t==='F'||h.t==='C').length,stuck=free<3&&x.id!=='tend'&&x.id!=='sell'&&x.id!=='sellw'&&x.id!=='scout'&&x.id!=='end';
-  return `<div class="tutbar" role="status">${head}<p>${x.why(s)}</p><ol class="tutlist">${v.lines.map((l,k)=>`<li class="${k===v.ph?'cur':''}">${l}</li>`).join('')}</ol>${grant}${stuck?'<p class="tgrant">Running low on land? Restart the tutorial from Menu.</p>':''}${prog}</div>`;
+  return `<div class="tutbar" role="status">${head}<p>${x.why(s)}</p><ol class="tutlist">${v.lines.map((l,k)=>`<li class="${k===v.ph?'cur':''}">${l}</li>`).join('')}</ol>${grant}${stuck?'<p class="tgrant">Running low on land? Restart the tutorial from “Menu”.</p>':''}${prog}</div>`;
 }
 function coachOverlay(){
   if(!tutorialMode||st.over||(st.ev&&st.ev.id>evSeen))return '';
-  if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press Next after each. Then you will practise every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
-  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: clear, plant, build a market, tend fields, sell, undo, upgrade, build a stable, graze, build a homestead, scout and end the day. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>the daily map</small></button></div></div></div>`;
+  if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press “Next” after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
+  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: “Clear forest”, “Plant field”, “Trading Post”, “Tend fields”, “Sell”, “Undo”, “Sell wood”, “Upgrade to Full Market”, “Stable”, “Tend this stable”, “Homestead”, “Scout” and “End day”. You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>the daily map</small></button></div></div></div>`;
   return '';
 }
 function welcomeOverlay(){
@@ -901,52 +976,54 @@ function hardReset(){
   wipeAll();menuOpen=false;challengeMode=false;campaignMode=false;tutorialMode=false;tutorialSaved=null;resetArmed=false;undoStack=[];solOpen=false;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;note='';start({});
 }
-function chMenu(){
-  const c=todayChallenge();
-  if(!c)return `<h3>Daily challenge</h3><p>No challenge is scheduled for today.</p>`;
-  const done=LS.get('wmtp.chdone.'+c.date)==='1';
-  return `<h3>Today's challenge</h3><p>${Challenges.text(c)}</p><p>${done?'<b>Completed today.</b> ':''}It uses today's daily map. Every challenge has a winning line that was checked against the game rules, so it can be done. Switch to Challenge above to play it.</p>`;
-}
 function solMenu(){
   if(tutorialMode||!st.seed)return '';
   const steps=solFor(st.seed.slice(6));if(!steps)return '';
   const days=[];steps.forEach(x=>{const g=days[days.length-1];if(g&&g.day===x.day)g.t.push(x.t);else days.push({day:x.day,t:[x.t]});});
-  return `<h3>Solution</h3><p>${challengeMode?'A line that wins this challenge on today’s map.':'A winning line for today’s map. It was built for the challenge, so a faster win may exist.'} Numbers are drawn on the map while it is open.</p>
-    <button class="btn" data-act="sol" aria-expanded="${solOpen}"><b>${solOpen?'Hide solution':'Show solution'}</b><small>${solOpen?'back to playing':'spoiler: every step, in order'}</small></button>
-    ${solOpen?`<ol class="sol">${days.map(g=>`<li><b>Day ${g.day}</b><span>${g.t.join(' · ')}</span></li>`).join('')}</ol>`:''}`;
+  return `<details class="acc"${solOpen?' open':''}><summary>Solution <span class="tag">SPOILER</span></summary><p>${challengeMode?'A line that wins this challenge on today’s map.':'A winning line for today’s map. It was built for the challenge, so a faster win may exist.'} Numbers are drawn on the map while it is open.</p>
+    <button class="btn" data-act="sol" aria-expanded="${solOpen}"><b>${solOpen?'Hide solution':'Show solution'}</b><small>${solOpen?'back to playing':'every step, in order'}</small></button>
+    ${solOpen?`<ol class="sol">${days.map(g=>`<li><b>Day ${g.day}</b><span>${g.t.join(' · ')}</span></li>`).join('')}</ol>`:''}</details>`;
+}
+function chPromptOverlay(){
+  if(!chPrompt||tutorialMode||welcomeOpen)return '';
+  const c=todayChallenge();if(!c)return '';
+  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as today’s Daily. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Just the Daily</b><small>no extra rule</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
 }
 function menuOverlay(){
   if(!menuOpen)return '';
   const s=st,bestD=parseInt(LS.get(bestKey(s))||'0',10);
   const key=[['var(--forest)','Forest'],['var(--clear)','Cleared'],['var(--field)','Field'],['var(--spent)','Spent'],['var(--blight)','Blight']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
+  const mb=(m,on,l)=>`<button class="chip" data-act="mode" data-m="${m}" aria-pressed="${on}">${l}</button>`;
+  const rs=tutorialMode?'Restart tutorial':(campaignMode||s.seed)?'Restart':'New game';
+  const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
-    <div class="modes" role="group" aria-label="Game mode"><button class="chip" data-act="mode" data-m="daily" aria-pressed="${!tutorialMode&&!!s.seed&&!challengeMode}">Daily</button><button class="chip" data-act="mode" data-m="challenge" aria-pressed="${!tutorialMode&&challengeMode}" ${todayChallenge()?'':'disabled'}>Challenge</button><button class="chip" data-act="mode" data-m="practice" aria-pressed="${!tutorialMode&&!campaignMode&&!challengeMode&&!s.seed}">Practice</button><button class="chip" data-act="mode" data-m="campaign" aria-pressed="${!tutorialMode&&campaignMode}">Campaign</button><button class="chip" data-act="mode" data-m="tutorial" aria-pressed="${tutorialMode}">Tutorial</button></div>
-    <button class="btn" data-act="new"><b>${tutorialMode?'Restart tutorial':(campaignMode||s.seed)?'Restart':'New game'}</b><small>${tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight'}</small></button>
+    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}</div>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
-    <div class="w">${chMenu()}</div>
+    <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
+    <section class="msec">${statsMenu()}</section>
+    ${campaignMode?`<section class="msec"><h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
-    <div class="w">${statsMenu()}</div>
-    <h3>The story</h3>
-    <p>The land is being swallowed by a living blight. Keep the village fed, gather what you can, and move the tower to new ground before the creeping dark consumes your resources.</p>
-    <h3>Goal</h3>
-    <p>Earn 60 gold (six scouts at 10 each) and move the tower. ${campaignMode?'In Campaign, each cleared site rolls a new map and carries your remaining gold forward. Continue until stranded.':'Win in as few days as you can. Best so far: <b>'+ (bestD?bestD+' days':'none yet')+'</b>.'}</p>
-    ${campaignMode?`<h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}`:''}
-    <p>Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower's top die is the market number. Gold can be raided too.</p>
-    <h3>Map key</h3><div class="legend">${key}</div>
-    <h3>Field log</h3><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul>
-    <details><summary>Rules</summary><ul>
+    <details class="acc"><summary>How to play</summary>
+      <p><b class="k">Story.</b> The land is being swallowed by a living blight. Keep the village fed, gather what you can, and move the tower to new ground before the creeping dark consumes your resources.</p>
+      <p><b class="k">Goal.</b> Earn 60 gold (six scouts at 10 each) and move the tower. ${campaignMode?'In Campaign, each cleared site rolls a new map and carries your remaining gold forward. Continue until stranded.':'Win in as few days as you can. Best so far: <b>'+(bestD?bestD+' days':'none yet')+'</b>.'}</p>
+      <p><b class="k">Turn.</b> Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower’s top die is the market number. Gold can be raided too.</p>
+      <p><b class="k">Daily.</b> A new map every day at your local midnight. Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. Most days also offer an optional challenge on the same map.</p>
+    </details>
+    <details class="acc"><summary>Rules</summary><ul>
     <li>2 actions a day, +1 per homestead (max 2, from the next day). Scout once a day.</li>
     <li>Prices follow the market number, the top die of the new tower (4 at the start). Each scout moves the top die of the old tower, rolls it and places it on the new tower, so prices reset. Crops 3/2/1 gold, livestock 2/3/5 (low die, middle, high die). A 1-hex Trading Post pays 1 less per item (minimum 1); a 2-hex Full Market pays full prices. Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You may also build a Full Market directly. Each wood sells for the crop price at that market.</li>
     <li>Tend fields gathers every field for 1 crop each. After 4 harvests a field is spent. A stable occupies 2 hexes (the stable plus an adjacent cleared hex) and grazes one other cleared neighbor per action for ${Core.STABLE_YIELD} livestock. Full Markets and homesteads need an adjacent cleared hex and occupy both hexes.</li>
     <li>Every 3rd day ends in an event: Blight takes a random forest, cleared hex or active field (a lost field loses its crops), then flip 3 coins. Count heads, then subtract Tower Watch (dice left in your old tower divided by 3, rounded down). 1 left takes all crops and all livestock. 2 left takes all your gold. 3 left takes all three. All tails is Famine: 1 more Blight hex.</li>
     <li>Moving the sixth die wins a standard game. In Campaign, it clears the current site, rolls a fresh map, and carries remaining gold forward. The campaign ends only when stranded. Campaign rank is sites cleared, then fewest total days. Starting Blight is 1d6−2 hexes (0 to 4).</li>
     <li>You lose only if you are stranded: under 10 gold, no usable land, and nothing you can sell.</li></ul></details>
-    <details><summary>Run so far</summary><div style="margin-top:8px">${summary(s)}</div></details>
-    <h3>Saved data</h3><p>Progress and stats live in this browser only. If the game ever misbehaves, resetting clears everything and starts fresh.</p>
-    <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase everything':'erases saves, streaks and best scores'}</small></button>
-    <p class="lab" style="text-align:center;margin:0">Small Numbers Playtest · v5</p>
+    <details class="acc"><summary>Map key</summary><div class="legend">${key}</div></details>
+    <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
+    <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
+    <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only. If the game ever misbehaves, resetting clears everything and starts fresh.</p>
+    <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase everything':'erases saves, streaks and best scores'}</small></button></details>
+    <p class="lab ver">Small Numbers Playtest · v6</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -996,7 +1073,7 @@ function render(){
   let bestD=parseInt(LS.get(bestKey(s))||'0',10);
   if(s.over&&s.over.kind==='won'&&(!bestD||s.totalDays<bestD)&&(!(challengeMode&&s.ch)||Challenges.status(s,s.ch).state==='complete')){bestD=s.totalDays;LS.set(bestKey(s),String(bestD));}
   const pips=[];for(let k=0;k<2+s.homesActive;k++)pips.push(`<span class="pip ${k<s.actions?'on':''} ${k>=2?'home':''}"></span>`);
-  const evt=Core.nextEventIn(s),evtTxt=evt===0?'Blight tonight':`Blight in ${evt} day${evt>1?'s':''}`;
+  const evt=Core.nextEventIn(s),held=tutHeld(s),evtTxt=held?'Blight held back':evt===0?'Blight tonight':`Blight in ${evt} day${evt>1?'s':''}`;
   const noAct=s.actions<=0||!!s.over,sw=Core.woodValue(s);
   const chs=!tutorialMode&&challengeMode&&s.ch?Challenges.status(s,s.ch):null;
   if(chs&&chs.state==='complete')LS.set('wmtp.chdone.'+s.seed.slice(6),'1');
@@ -1004,7 +1081,7 @@ function render(){
   const chBar=chs?`<div class="chbar ${chs.state}" role="status"><span class="cht">${Challenges.text(s.ch)}</span><span class="chs"><b>${chLab[chs.state]}</b>${chs.note?' · '+chs.note:''}</span></div>`:'';
   const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`${prFor.label} · par ${prFor.days}`:'Outrun the blight';
   const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily #${dayNo(s.seed.slice(6))}`:'Practice';
-  const evShort=evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
+  const evShort=held?'Events held back':evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
   const maxAct=2+s.homesActive,mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
     mRule=Core.hasFullMarket(s)?'full prices':Core.hasTradingPost(s)?'1 less per item':'build one to sell';
   const cp=Core.priceForKind(mk,Core.CROP[t]),lp=Core.priceForKind(mk,Core.LIVE[t]);
@@ -1012,14 +1089,14 @@ function render(){
   document.documentElement.style.setProperty('--creep',(bl/19).toFixed(2));
   const html=`
   <div class="top"><header class="hdr"><div class="ttl"><h1>We Must Move the Tower</h1><div class="sub">${modeLab}${subTail?' · '+subTail:''}</div></div>
-    <div class="hdr-r"><button class="chip" data-act="undo" aria-label="Undo last action" ${undoStack.length&&!s.over?'':'disabled'}>Undo</button><button class="chip" data-act="menu" aria-haspopup="dialog">Menu</button></div></header>${tutorialMode?tutBarHTML(s):''}${chBar}${evWarnHTML(s,w,evt)}${stale(s)&&!tutorialMode?'<div class="chbar missed" role="status"><span class="cht">A new puzzle is live.</span><span class="chs">Finish this run, or choose Restart in the Menu to play today’s.</span></div>':''}</div>
+    <div class="hdr-r"><button class="chip" data-act="undo" aria-label="Undo last action" ${undoStack.length&&!s.over?'':'disabled'}>Undo</button><button class="chip" data-act="menu" aria-haspopup="dialog">Menu</button></div></header>${tutorialMode?tutBarHTML(s):''}${chBar}${held?'':evWarnHTML(s,w,evt)}${stale(s)&&!tutorialMode?'<div class="chbar missed" role="status"><span class="cht">A new puzzle is live.</span><span class="chs">Finish this run, or choose Restart in the Menu to play today’s.</span></div>':''}</div>
   <div class="hud">
     ${[['gold','gold','Gold'],['wood','wood','Wood'],['crop','crops','Crops'],['live','live','Stock']].map(([ic,k,lb])=>{const d=deltas&&deltas[k];return `<div class="card stat res ${d?(d>0?'up':'down'):''}"${d?' data-fresh="1"':''}>${icon(ic,20)}<b>${s[k]}</b><span class="lab">${lb}</span>${d?`<i class="delta">${d>0?'+':'−'}${Math.abs(d)}</i>`:''}</div>`;}).join('')}
   </div>
   <div class="strip">
     <div class="card cell"><div class="l1"><span class="lab">Day</span><span class="big">${s.day}</span>
       <div class="cycle" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n===3?'evd':''} ${n===((s.day-1)%3)+1?'now':''}"></i>`).join('')}</div></div>
-      <span class="evchip ${evt===0?'tonight':''}">${evShort}</span></div>
+      <span class="evchip ${evt===0&&!held?'tonight':''} ${held?'held':''}">${evShort}</span></div>
     <div class="card cell"><div class="l1"><span class="lab">Actions</span><span class="big">${s.actions}<small>/${maxAct}</small></span></div>
       ${s.actions<=0&&!s.over?'<span class="hint alert">End the day</span>':`<div class="pips" role="img" aria-label="${s.actions} of ${maxAct} actions left">${pips.join('')}</div>`}</div>
   </div>
@@ -1049,7 +1126,7 @@ function render(){
     ${btn('scout','Scout',s.scoutedToday?'once per day':'10 gold · move a die',{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)})}
   </div>
   <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}</small></button>
-  ${menuOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}${welcomeOverlay()}`;
+  ${menuOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}${welcomeOverlay()}${chPromptOverlay()}`;
   morph(app,html);afterRender();
   deltas=null;
   save();
@@ -1067,7 +1144,7 @@ function evOverlay(){
    <div class="coins">${coins}</div>
    <div class="calc"><span>${e.heads} heads</span><span>−</span><span>Watch ${e.watch}</span><span>=</span><b>${e.net>0?e.net:0}</b></div>
    <p class="verdict" id="ev-v">${verdict}</p><ul class="losses" id="ev-l">${lost}${bl}${e.lost.length||e.blight.length?'':'<li>Nothing lost tonight.</li>'}</ul>
-   ${tutorialMode?'<p class="tutnote">Every third night: blight takes a hex, then three coins are flipped. Each head is a Raider, and Tower Watch cancels as many as it has. Watch falls as you move dice, so sell or spend goods before a risky night.</p>':''}<button class="btn prim full" data-act="evok"><b>Continue</b><small>tap to go on</small></button></div></div>`;
+   ${tutorialMode?'<p class="tutnote">This is an event night, held back until now. Blight takes a hex, then three coins are flipped. Each head is a Raider, and Tower Watch cancels as many as it has. Any left over steal your goods, so sell or spend them before an event night. Watch falls as you move dice.</p>':''}<button class="btn prim full" data-act="evok"><b>Continue</b><small>tap to go on</small></button></div></div>`;
 }
 function save(){if(tutorialMode)return;try{const c=JSON.parse(JSON.stringify(st));c.log=(c.log||[]).slice(0,30);LS.set(campaignMode?'wmtp.campaign':challengeMode?'wmtp.challenge':st.seed?'wmtp.daily':'wmtp.save',JSON.stringify({st:c,evSeen,fp:FP}));LS.set('wmtp.mode',campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice');}catch(e){}}
 function summary(s){
@@ -1107,7 +1184,7 @@ function setHexTab(i){hexTab=i;app.querySelectorAll('g[data-i]').forEach(g=>g.se
 app.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('g[data-i]');if(g&&+g.dataset.i!==hexTab)setHexTab(+g.dataset.i);});
 app.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const d=Array.from(app.querySelectorAll('[role="dialog"]')).pop();if(d){const k=d.dataset.key||'';
-    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
+    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='chprompt'){e.preventDefault();doAct('chNo',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
   if(!e.target.matches('g[data-i]'))return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();pickHex(+e.target.dataset.i);return;}
   const dir={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -1142,7 +1219,7 @@ function loadMode(m){
 // Midnight rollover: an untouched or finished puzzle swaps to the new day; a run in progress stays and shows a notice.
 function rollover(){
   if(!st||tutorialMode||!stale(st))return;
-  if(st.over||(st.totalDays===0&&st.day===1&&!st.run)){const m=challengeMode&&todayChallenge()?'challenge':st.seed?'daily':'practice';menuOpen=false;loadMode(m);}
+  if(st.over||(st.totalDays===0&&st.day===1&&!st.run)){const m=st.seed?'daily':'practice';menuOpen=false;loadMode(m);if(st.seed&&todayChallenge()&&!LS.get(dvKey()))chPrompt=true;}
   render();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});
@@ -1170,11 +1247,18 @@ function doAct(a,i,el){
       if(!tutorialMode){startTutorial(true);}
       sel=null;graze=null;upgradePost=null;buildFootprint=null;copyMsg='';copyBox=false;render();return;
     }
+    const wasTut=tutorialMode;
     if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}
-    const cur=campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice';
-    if(m===cur){render();return;}
-    if(m==='challenge'&&!todayChallenge()){render();return;}
+    const cur=campaignMode?'campaign':st.seed?'daily':'practice';
+    if(m===cur&&!wasTut){render();return;}
+    if(m==='daily'){
+      const c=todayChallenge();let v=LS.get(dvKey());
+      if(c&&!v){const sv=loadSlot('wmtp.daily','tower-'+today());
+        if(sv&&startedG(sv.st)){v='plain';LS.set(dvKey(),v);}else{chPrompt=true;render();return;}}
+      loadMode(v==='ch'&&c?'challenge':'daily');render();return;}
     loadMode(m);render();return;}
+  if(a==='dvar'){const v=el.dataset.v;if(v==='ch'&&!todayChallenge()){render();return;}LS.set(dvKey(),v==='ch'?'ch':'plain');menuOpen=false;loadMode(v==='ch'?'challenge':'daily');render();return;}
+  if(a==='chYes'||a==='chNo'){chPrompt=false;const c=todayChallenge(),v=(a==='chYes'&&c)?'ch':'plain';LS.set(dvKey(),v);loadMode(v==='ch'?'challenge':'daily');render();return;}
   if(a==='cancel'){graze=null;render();return;}
   if(a==='cancelBuild'){buildFootprint=null;render();return;}
   if(a==='upgrade'){upgradePost=i;render();return;}
@@ -1207,6 +1291,12 @@ function start(data){
   if(challengeMode)st.ch=todayChallenge();else delete st.ch;
   const prog=st.totalDays>0||st.day>1||!!st.run,hist=readStats();
   welcomeOpen=!LS.get('wmtp.welcomed')&&!prog&&!hist.wins&&!hist.chn&&!hist.camp;
+  chPrompt=false;
+  if(st.seed&&st.seed==='tower-'+today()&&!campaignMode&&!LS.get(dvKey())){
+    if(challengeMode)LS.set(dvKey(),'ch');
+    else if(startedG(st))LS.set(dvKey(),'plain');
+    else if(!welcomeOpen&&todayChallenge())chPrompt=true;
+  }
   render();
 }
 // Undo: snapshots are kept for the current day only (the night event reveals new information, so a finished day is final).
@@ -1232,6 +1322,7 @@ function showFatal(err){
 window.addEventListener('error',ev=>{if(ev.target&&ev.target!==window)return;showFatal(ev.error||ev.message);});
 window.addEventListener('unhandledrejection',ev=>showFatal(ev.reason));
 window.__game=()=>st;
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}
 if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
 const boot=d=>{try{start(d);}catch(e){try{['wmtp.daily','wmtp.challenge','wmtp.save','wmtp.campaign'].forEach(k=>localStorage.removeItem(k));start({});}catch(e2){showFatal(e2);}}};
 if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});

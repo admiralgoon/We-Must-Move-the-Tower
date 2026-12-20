@@ -1,0 +1,16 @@
+{
+  "name": "We Must Move the Tower",
+  "short_name": "Move the Tower",
+  "description": "A one-player survival and economy game on a 19-hex map. Clear forest, plant fields, and move the tower before the blight takes the land.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1520",
+  "theme_color": "#0d1520",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
