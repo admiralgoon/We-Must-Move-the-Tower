@@ -710,14 +710,15 @@ function puzzleMenu(){
   if(c){
     const done=LS.get('wmtp.chdone.'+c.date)==='1',dn=done?'<span class="badge easy">Completed</span>':'';
     ch=challengeMode
-      ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as the plain Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play the plain Daily instead</button></div>`
+      ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play Daily Village instead</button></div>`
       :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as this Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
   }
-  return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
+  return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily Village #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
 }
 const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.chbd.'+s.seed:s.seed?'wmtp.bd.'+s.seed:'wmtp.bestd';
  const campaignBoard=()=>{try{return JSON.parse(LS.get('wmtp.campaign.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
- function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set('wmtp.campaign.board',JSON.stringify(board.slice(0,10)));}
+ const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0;
+ function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set('wmtp.campaign.board',JSON.stringify(board.slice(0,10)));LS.set('wmtp.reclamation.unlocked','1');}
  function campaignRanks(){const b=campaignBoard();if(!b.length)return '<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
 function loadSlot(k,seed){let v=null;try{v=JSON.parse(LS.get(k)||'null');}catch(e){}
   if(!v||v.fp!==FP||!v.st||v.st.v!==2||!Array.isArray(v.st.hex)||v.st.hex.length!==19)return null;
@@ -987,7 +988,7 @@ function solMenu(){
 function chPromptOverlay(){
   if(!chPrompt||tutorialMode||welcomeOpen)return '';
   const c=todayChallenge();if(!c)return '';
-  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as today’s Daily. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Just the Daily</b><small>no extra rule</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
+  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily Village #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as Daily Village. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Daily Village</b><small>the standard daily map</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
 }
 function menuOverlay(){
   if(!menuOpen)return '';
@@ -998,7 +999,8 @@ function menuOverlay(){
   const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
-    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}</div>
+    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily Village')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}${`<button class="chip" type="button" disabled aria-disabled="true" title="${reclamationUnlocked()?'Unlocked; experimental mode is being prepared':'Complete one Original Campaign to unlock'}">Reclamation ${reclamationUnlocked()?'· unlocked soon':'· locked'}</button>`}</div>
+    <p class="lab" style="margin:4px 0 10px">${reclamationUnlocked()?'Reclamation is unlocked for this browser and is being prepared as an experimental mode.':'Complete one Original Campaign to unlock Reclamation.'}</p>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
@@ -1009,7 +1011,7 @@ function menuOverlay(){
       <p><b class="k">Story.</b> The land is being swallowed by a living blight. Keep the village fed, gather what you can, and move the tower to new ground before the creeping dark consumes your resources.</p>
       <p><b class="k">Goal.</b> Earn 60 gold (six scouts at 10 each) and move the tower. ${campaignMode?'In Campaign, each cleared site rolls a new map and carries your remaining gold forward. Continue until stranded.':'Win in as few days as you can. Best so far: <b>'+(bestD?bestD+' days':'none yet')+'</b>.'}</p>
       <p><b class="k">Turn.</b> Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower’s top die is the market number. Gold can be raided too.</p>
-      <p><b class="k">Daily.</b> A new map every day at your local midnight. Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. Most days also offer an optional challenge on the same map.</p>
+      <p><b class="k">Daily Village.</b> A new map every day at your local midnight. Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. Most days also offer an optional challenge on the same map.</p>
     </details>
     <details class="acc"><summary>Rules</summary><ul>
     <li>2 actions a day, +1 per homestead (max 2, from the next day). Scout once a day.</li>
@@ -1080,7 +1082,7 @@ function render(){
   const chLab={active:'On track',failed:'Failed',complete:'Complete',missed:'Missed'};
   const chBar=chs?`<div class="chbar ${chs.state}" role="status"><span class="cht">${Challenges.text(s.ch)}</span><span class="chs"><b>${chLab[chs.state]}</b>${chs.note?' · '+chs.note:''}</span></div>`:'';
   const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`${prFor.label} · par ${prFor.days}`:'Outrun the blight';
-  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily #${dayNo(s.seed.slice(6))}`:'Practice';
+  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
   const evShort=held?'Events held back':evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
   const maxAct=2+s.homesActive,mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
     mRule=Core.hasFullMarket(s)?'full prices':Core.hasTradingPost(s)?'1 less per item':'build one to sell';
