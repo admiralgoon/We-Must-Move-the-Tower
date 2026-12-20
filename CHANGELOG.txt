@@ -1,0 +1,22 @@
+WE MUST MOVE THE TOWER — CONSERVATIVE UX/PROFILE TEST BUILD
+Baseline: latest attached index(1).html plus attached manifest, service worker, icon assets, art and repo-files.zip.
+Core mechanics are intentionally unchanged. The Core engine, action costs, yields, dice/scouting, event cadence, blight/raider resolution, victory and stranded conditions were not edited.
+
+Implemented:
+- Local player profiles: create, switch, rename, choose avatar and banner color.
+- Profile-scoped browser storage for saves, stats, daily progress, campaign records and unlock flags.
+- One-time migration copies existing unprofiled wmtp.* values into the default Village Keeper profile; original keys are retained as a safety copy.
+- “How to play” renamed “Overview”.
+- Friendly instructions for adding the PWA to a home screen.
+- Map key retained as a contextual, collapsible reference.
+- Tutorial completion copy uses a bulleted list with italic action names.
+- Tutorial completion overlay waits until a pending Blight/event dialog has been dismissed.
+- Original manifest and app identity retained.
+- Supplied forest/stacked-dice-tower art and PWA icons retained; service-worker cache version bumped.
+
+Not implemented in this conservative pass:
+- Reclamation's new reverse-gameplay loop.
+- Friend-code synchronization. No backend, network sharing or personal-information collection is included.
+- Full replacement home screen.
+- Sequential multi-achievement celebration pipeline.
+- Complete historical changelog for unavailable intermediate ZIPs.
