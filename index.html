@@ -430,34 +430,87 @@ g.coach-hl{animation:hexglow 1.4s ease-in-out infinite}
 .over.menu .ver{text-align:center;margin:0}
 .over.menu .ctx-h .chip{min-height:44px;min-width:64px}
 .evchip.held{color:var(--mute);border-color:var(--line)}
-.over.menu .modes{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
-.over.menu .modes .chip[disabled]{opacity:.6}
 
-/* ---- v7: players, badges, scores ---- */
-.over.menu .btn.prof{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
-.over.menu .ach{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.ach li{border:1px dashed var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
-.ach li.on{border:1px solid var(--accent)}
-.ach li:not(.on) b{color:var(--mute)}
-.ach .ic{font-size:22px;line-height:1}
-.ach b{font:800 15px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
-.ach span{font-size:12px;color:var(--mute)}
-.ach .when{font-size:11px;color:var(--accent)}
-.ach li:not(.on) .when{color:var(--mute)}
-.over.menu .plist li b{font-size:22px}
-.over.menu .plist2{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
-.plist2 li{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
-.plist2 li span{flex:1;min-width:120px}
-.over.menu .plist2 .chip{min-height:44px}
-.avs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.over.menu .avs .chip{width:44px;height:44px;min-height:44px;padding:0;font-size:22px;letter-spacing:0}
-.over.menu .avs .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
-.tin{box-sizing:border-box;width:100%;font:500 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin:0 0 8px}
-.over.menu details.acc>.tin{width:calc(100% - 24px)}
-.over.menu .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.achtoast{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:20;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center}
-.achtoast b{font:700 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
-.achtoast span{font:800 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+/* ---- v7: screens, home, profiles, trophies, friends, banners ---- */
+.over{z-index:40}.coach{z-index:41}#fatal{z-index:80}
+em{font-style:italic}
+.tutbar em,.mcard em,.ctx em,.coach em,.tr em{font-weight:600}
+body.onscreen #app{display:block;min-height:0;max-width:520px}
+.scr{display:flex;flex-direction:column;gap:12px;padding:4px 0 calc(28px + env(safe-area-inset-bottom))}
+.shdr{display:flex;align-items:center;gap:10px;min-height:44px}
+.shdr h1,.hero h1{font:800 30px/1 var(--display);text-transform:uppercase;margin:0}
+.scr h1:focus{outline:none}
+.phead{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;min-height:58px}
+.phead>span{display:flex;flex-direction:column;min-width:0}.phead b{font:700 16px var(--body)}.phead small{color:var(--mute);font-size:12.5px}
+.phead .chev{margin-left:auto;font-size:26px;color:var(--mute);font-style:normal}
+.avatar,.medal{display:block;flex:none}
+.hero{display:flex;gap:14px;align-items:center}
+.hero img{border-radius:18px;flex:none;border:1px solid var(--line);background:var(--panel)}
+.hero p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.35}
+.bigplay{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--ink);cursor:pointer;min-height:86px}
+.bigplay .k{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.bigplay b{font:800 26px/1.05 var(--display);text-transform:uppercase}.bigplay small{color:var(--mute);font-size:13.5px}
+.bigplay.learn{background:var(--accent);border-color:var(--accent)}.bigplay.learn,.bigplay.learn .k,.bigplay.learn small{color:var(--accent-ink)}
+.row2b{display:flex;gap:8px;flex-wrap:wrap}.row2b>.btn{flex:1 1 150px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles.three{grid-template-columns:repeat(3,1fr)}.tile.wide{grid-column:1/-1}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);min-height:76px;cursor:pointer}
+.tile b{font:800 19px/1.1 var(--display);text-transform:uppercase}.tile small{color:var(--mute);font-size:12.5px;line-height:1.25}
+.tile:disabled{opacity:.6;cursor:not-allowed}.tiles.three .tile small{font-size:12px}
+.tp-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tp-h b{font:800 26px/1 var(--display);text-transform:uppercase}
+.tfacts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:14px}.tfacts b{color:var(--ink)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pill.easy{color:var(--good);border-color:var(--good)}.pill.medium{color:var(--accent);border-color:var(--accent)}.pill.hard{color:var(--danger);border-color:var(--danger)}
+.mcard{background:color-mix(in srgb,var(--ink) 4%,var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.mcard h3{margin:0;font:800 14px/1.1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.mcard p{margin:0}.mute{color:var(--mute);font-size:13.5px;line-height:1.4}.mute b{color:var(--ink)}.story{font-style:italic}
+.goal{display:flex;gap:12px;align-items:center}.goal>b{font:800 46px/1 var(--display);color:var(--accent)}.goal span{font-size:14.5px;line-height:1.35}
+.pcard{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.pcard>div{display:flex;flex-direction:column;gap:2px;min-width:0}.pn{font:800 26px/1 var(--display);text-transform:uppercase}.pcard small{color:var(--mute);font-size:13px}
+.fld{display:flex;flex-direction:column;gap:4px}
+input[type=text],textarea{font:600 16px var(--body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box}
+textarea{resize:vertical;min-height:72px}.copybox{font:500 12px ui-monospace,Menlo,monospace;resize:none;word-break:break-all}
+.pick,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pk{min-width:48px;min-height:48px;display:grid;place-items:center;border:2.5px solid transparent;border-radius:50%;padding:2px;background:none;cursor:pointer}
+.pk[aria-pressed="true"]{border-color:var(--ink)}.sw2 i{display:block;width:34px;height:34px;border-radius:50%}
+.chips .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip.sm{min-height:34px;padding:2px 10px}
+.plist,.trlist,.vlist,.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;align-items:center;gap:10px}.plist li>span:first-of-type{flex:1;min-width:0}.plist b,.plist small{display:block}.plist small{color:var(--mute);font-size:12.5px}
+.board li{display:grid;grid-template-columns:22px 34px 1fr auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.board li.me{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.rk{font:800 18px var(--display);text-align:center;color:var(--mute)}.nm{min-width:0}.nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{color:var(--mute);font-size:12px}.val{font:800 17px var(--display)}
+.tr{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tr b{display:block}.tr small{display:block;color:var(--mute);font-size:13px}.tr em{display:block;font-size:12px;color:var(--mute)}
+.medal{color:var(--accent)}.medal .m-ring{fill:var(--accent)}.medal .m-in{fill:var(--panel)}
+.tr.off .medal{opacity:.45;filter:grayscale(1)}
+.vlist li{display:flex;gap:10px;align-items:flex-start}.vlist b{display:block}.vlist small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.sw{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);display:grid;place-items:center;font:800 12px var(--body);font-style:normal;color:var(--ink)}
+.cnt{font-style:normal;color:var(--accent);margin-left:4px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.scr .acc{border-top:1px solid var(--line);padding:2px 0}.scr .acc:first-of-type{border-top:0}
+.scr .acc summary{min-height:44px;display:flex;align-items:center;font:800 17px/1.2 var(--display);text-transform:uppercase;cursor:pointer}
+.scr .acc ul{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:6px}
+.tag{font:700 10.5px var(--body);letter-spacing:.08em;color:var(--accent);margin-left:8px}
+.vh{font:800 17px var(--display);margin:12px 0 2px;text-transform:uppercase}.vh small{font:600 12px var(--body);color:var(--mute);margin-left:6px}.vt{margin:0 0 4px;color:var(--mute);font-size:13px}
+.alist{columns:2;column-gap:18px;margin:6px 0;padding-left:18px;font-size:14px;text-align:left}.alist li{break-inside:avoid;margin:2px 0}
+.menutop{margin:2px 0}
+.msec{border-top:1px solid var(--line);padding-top:8px}
+.btn.danger{border-color:var(--danger)}.btn.danger b{color:var(--danger)}
+.hex.rec{stroke:var(--accent);stroke-width:3.5;stroke-dasharray:5 3}
+#banners{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));z-index:70;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
+.banner{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;max-width:470px;width:100%;padding:12px 14px;border-radius:16px;background:var(--ink);color:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:bnIn .45s cubic-bezier(.2,1.2,.3,1) both}
+.banner.out{animation:bnOut .28s ease-in both}
+.banner .medal{color:#ffd35a;filter:drop-shadow(0 0 8px rgba(255,211,90,.65))}.banner .medal .m-ring{fill:#ffd35a}.banner .medal .m-in{fill:var(--ink)}
+.bn-txt{display:flex;flex-direction:column;gap:1px;min-width:0}.bn-k{font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#ffd35a}
+.bn-txt b{font:800 22px/1.05 var(--display);text-transform:uppercase}.bn-txt span:last-child{font-size:13px;opacity:.92}
+.bn-x{margin-left:auto;flex:none;border:1px solid color-mix(in srgb,var(--panel) 55%,transparent);background:transparent;color:var(--panel);border-radius:10px;padding:8px 12px;min-height:40px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;left:var(--x);width:7px;height:12px;border-radius:2px;background:#ffd35a;animation:conf 1.6s var(--d) ease-out both}
+.confetti i:nth-child(4n+1){background:#ff6b57}.confetti i:nth-child(4n+2){background:#5fd08a}.confetti i:nth-child(4n+3){background:#6ab7ff}
+@keyframes conf{0%{opacity:1;transform:translateY(0) rotate(var(--r))}100%{opacity:0;transform:translateY(130px) rotate(calc(var(--r) + 420deg))}}
+@keyframes bnIn{from{transform:translateY(-140%);opacity:0}to{transform:none;opacity:1}}
+@keyframes bnOut{to{transform:translateY(-140%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
 </style>
 <script id="core">
 
@@ -686,6 +739,198 @@ const Challenges=(()=>{
 // Par = fewest days a solver has found for each daily map. tower-tools/par.json holds a winning line for every date; par-check.js replays them.
 const PAR_RANGE=['2026-12-17','2027-12-31'],PAR_BASE=11,PAR_EXC={"2026-12-22":12,"2026-12-23":12,"2026-12-24":12,"2026-12-25":12,"2026-12-26":12,"2026-12-27":12,"2026-12-28":14,"2026-12-30":12,"2026-12-31":12,"2027-01-01":12,"2027-01-03":12,"2027-01-04":12,"2027-01-05":12,"2027-01-06":12,"2027-01-07":12,"2027-01-08":12,"2027-01-11":12,"2027-01-16":12,"2027-01-17":12,"2027-01-18":12,"2027-01-19":12,"2027-01-20":12,"2027-01-22":12,"2027-01-24":14,"2027-01-26":12,"2027-01-27":12,"2027-01-28":12,"2027-01-30":12,"2027-01-31":12,"2027-02-01":12,"2027-02-02":12,"2027-02-04":12,"2027-02-07":12,"2027-02-09":12,"2027-02-10":12,"2027-02-12":12,"2027-02-14":13,"2027-02-16":12,"2027-02-17":12,"2027-02-20":12,"2027-02-23":12,"2027-02-24":13,"2027-02-28":12,"2027-03-02":12,"2027-03-05":12,"2027-03-07":12,"2027-03-08":12,"2027-03-09":12,"2027-03-10":12,"2027-03-11":12,"2027-03-12":12,"2027-03-13":12,"2027-03-14":12,"2027-03-16":12,"2027-03-18":12,"2027-03-19":12,"2027-03-21":12,"2027-03-22":12,"2027-03-26":12,"2027-03-28":12,"2027-03-29":12,"2027-04-01":12,"2027-04-02":12,"2027-04-05":12,"2027-04-07":12,"2027-04-10":12,"2027-04-14":12,"2027-04-15":12,"2027-04-17":12,"2027-04-20":12,"2027-04-21":12,"2027-04-22":12,"2027-04-25":12,"2027-05-03":12,"2027-05-05":12,"2027-05-06":12,"2027-05-07":13,"2027-05-10":12,"2027-05-13":12,"2027-05-16":12,"2027-05-19":12,"2027-05-21":12,"2027-05-25":12,"2027-05-26":12,"2027-05-27":13,"2027-05-30":12,"2027-05-31":12,"2027-06-01":12,"2027-06-03":12,"2027-06-04":12,"2027-06-07":12,"2027-06-12":12,"2027-06-15":12,"2027-06-18":12,"2027-06-19":12,"2027-06-26":12,"2027-06-30":12,"2027-07-01":12,"2027-07-04":12,"2027-07-07":12,"2027-07-09":12,"2027-07-10":12,"2027-07-13":12,"2027-07-18":12,"2027-07-21":12,"2027-07-24":12,"2027-07-28":12,"2027-08-07":12,"2027-08-08":12,"2027-08-09":12,"2027-08-11":12,"2027-08-13":12,"2027-08-14":12,"2027-08-17":12,"2027-08-21":12,"2027-08-26":13,"2027-08-27":12,"2027-08-28":12,"2027-08-29":12,"2027-08-30":12,"2027-09-02":12,"2027-09-08":12,"2027-09-11":12,"2027-09-13":12,"2027-09-14":12,"2027-09-15":12,"2027-09-21":12,"2027-09-22":12,"2027-09-23":12,"2027-09-24":12,"2027-09-26":13,"2027-09-27":12,"2027-09-28":12,"2027-10-03":12,"2027-10-06":12,"2027-10-07":12,"2027-10-11":12,"2027-10-12":12,"2027-10-13":12,"2027-10-16":12,"2027-10-17":12,"2027-10-22":12,"2027-10-26":12,"2027-10-29":13,"2027-10-30":12,"2027-11-01":12,"2027-11-02":12,"2027-11-04":12,"2027-11-05":13,"2027-11-07":13,"2027-11-15":12,"2027-11-16":12,"2027-11-25":12,"2027-11-26":12,"2027-11-28":13,"2027-12-07":13,"2027-12-08":12,"2027-12-09":12,"2027-12-10":12,"2027-12-12":12,"2027-12-15":12,"2027-12-17":12,"2027-12-20":12,"2027-12-22":12,"2027-12-24":12,"2027-12-26":12,"2027-12-27":12};
 </script>
+<script id="meta">
+// Meta: profiles, badges, friend codes, install help and the version history. Pure data and functions (no DOM and
+// no network), so the same code is tested in Node.
+const Meta=(()=>{
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICONS={
+    pine:'<path d="M12 3l5 6.5h-3l4 6H6l4-6H7z"/><path d="M12 15.5V21"/>',
+    tower:'<rect x="8" y="3" width="8" height="4" rx="1"/><rect x="8" y="8" width="8" height="4" rx="1"/><rect x="8" y="13" width="8" height="4" rx="1"/><path d="M6 21h12"/>',
+    wheat:'<path d="M12 21V4M12 10c-3.2 0-4.4-2.2-4.4-4.4 3.2 0 4.4 2.2 4.4 4.4ZM12 10c3.2 0 4.4-2.2 4.4-4.4-3.2 0-4.4 2.2-4.4 4.4ZM12 16c-3.2 0-4.4-2.2-4.4-4.4 3.2 0 4.4 2.2 4.4 4.4ZM12 16c3.2 0 4.4-2.2 4.4-4.4-3.2 0-4.4 2.2-4.4 4.4Z"/>',
+    sheep:'<ellipse cx="11" cy="12" rx="7" ry="4.6"/><circle cx="19" cy="10" r="2.6"/><path d="M7 16.6V20M11 16.8V20M15 16.4V20"/>',
+    coin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+    flag:'<path d="M6 21V4"/><path d="M6 5h11l-3 3.5L17 12H6"/>',
+    rock:'<path d="M4 19l3-8 5-4 6 5 2 7z"/><path d="M9 19l2-6 4 3"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+    star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>',
+    cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+    flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/>',
+    shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+    leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19c3-4 6-7 10-9"/>',
+    people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 20c.4-3.6 2.6-5.5 5.5-5.5s5.1 1.9 5.5 5.5M15 15c2.7-.3 4.9 1 5.5 4.5"/>',
+    hammer:'<path d="M14 4l6 6-3 3-6-6zM12.5 9.5L4 18l2 2 8.5-8.5"/>',
+    hex:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>',
+    book:'<path d="M4 5.5C7 4 9.5 4 12 5.5c2.5-1.5 5-1.5 8 0V19c-3-1.5-5.5-1.5-8 0-2.5-1.5-5-1.5-8 0z"/><path d="M12 5.5V19"/>'
+  };
+  const AVATARS=['pine','tower','wheat','sheep','coin','flag','rock','sun'];
+  const COLORS=[['Forest','#2f7d4f'],['Amber','#8f5b00'],['Rust','#b04d09'],['Lake','#2a6496'],['Violet','#7a4fa3'],['Rose','#b0345f']];
+  const BASE_TITLES=['Settler','Scout','Warden','Wanderer','Tower Keeper'];
+  const cleanName=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+  const newId=()=>{try{const a=new Uint8Array(6);crypto.getRandomValues(a);return Array.from(a,x=>(x%36).toString(36)).join('');}catch(e){return Math.random().toString(36).slice(2,8);}};
+  const avatarSVG=(icon,color,size)=>`<svg class="avatar" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="${esc(color)}"/><g transform="translate(10 10)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]||ICONS.pine}</g></svg>`;
+  const real=c=>c.mode!=='tutorial';
+  const ACH=[
+    ['tutorial','🎓','Learned the ropes','Finish the tutorial.','Apprentice',c=>!!c.tutorialDone],
+    ['win1','🏰','Tower moved','Win Daily Village.','Tower Mover',c=>c.T.wins>=1],
+    ['win10','🌾','Regular','Win Daily Village 10 times.',0,c=>c.T.wins>=10],
+    ['win30','🛡️','Veteran','Win Daily Village 30 times.',0,c=>c.T.wins>=30],
+    ['st3','🔥','Three in a row','Win Daily Village 3 days running.',0,c=>c.T.ds.best>=3],
+    ['st7','📅','Week of towers','Win Daily Village 7 days running.','Warden',c=>c.T.ds.best>=7],
+    ['st30','🌙','Unbroken','Win Daily Village 30 days running.',0,c=>c.T.ds.best>=30],
+    ['par1','🎯','Par for the course','Win Daily Village at or under par.',0,c=>c.T.atPar>=1],
+    ['par10','🏹','Sharpshooter','Win Daily Village at or under par 10 times.',0,c=>c.T.atPar>=10],
+    ['under','⚡','Better than par','Win Daily Village in fewer days than par.','Pathfinder',c=>real(c)&&c.won&&c.par!=null&&c.days<c.par],
+    ['ch1','⚔️','Challenger','Complete a daily challenge.',0,c=>c.T.chn>=1],
+    ['ch10','🦊','Challenge seeker','Complete 10 daily challenges.',0,c=>c.T.chn>=10],
+    ['camp2','🐴','Second site','Clear 2 sites in one Campaign.',0,c=>c.T.camp>=2],
+    ['camp5','🧭','Wanderer','Clear 5 sites in one Campaign.',0,c=>c.T.camp>=5],
+    ['prac','🎲','Practice makes progress','Win a Practice game.',0,c=>c.T.bestPractice>0],
+    ['clean','🐑','Untouched','Win without Raiders taking anything.',0,c=>real(c)&&c.won&&!c.lost],
+    ['home2','🏠','Full house','Win with 2 homesteads built.',0,c=>real(c)&&c.won&&(c.built.H||0)>=2],
+    ['famine','🌲','Famine survivor','Win after a Famine night.',0,c=>real(c)&&c.won&&c.famine>=1],
+    ['raids','🐻','Hard knocks','Win after 2 or more Raids got through.',0,c=>real(c)&&c.won&&c.raids>=2],
+    // New in v7, for the features added in this version
+    ['first_light','🌱','First Light','Reclaim your first blighted hex.',0,c=>real(c)&&c.rcTotal>=1],
+    ['clean_slate','☀️','Clean Slate','Clear a whole Reclamation site and move on.','Reclaimer',c=>real(c)&&c.mode==='reclaim'&&c.siteCleared>=1],
+    ['good_company','🤝','Good Company','Add your first friend.',0,c=>c.friends>=1]
+  ];
+  const BADGES=ACH.map(([id,em,n,d,title,test])=>({id,em,n,d,title:title||undefined,test}));
+  const BADGE=Object.fromEntries(BADGES.map(b=>[b.id,b]));
+  const badgeSVG=(id,size)=>{const b=BADGE[id];return `<svg class="medal" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" class="m-ring"/><circle cx="22" cy="22" r="16" class="m-in"/><text x="22" y="29" text-anchor="middle" font-size="19">${b?b.em:'⭐'}</text></svg>`;};
+  const newlyEarned=(ctx,have)=>BADGES.filter(b=>!have[b.id]&&b.test(ctx)).map(b=>b.id);
+  const titlesFor=have=>BASE_TITLES.concat(BADGES.filter(b=>b.title&&have[b.id]).map(b=>b.title));
+  // ---------- friend codes: no server, no accounts. A code is plain text you choose to share. ----------
+  const clampInt=(v,lo,hi)=>{v=Math.round(Number(v));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):lo;};
+  const fnv=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
+  const toB64u=s=>{const bytes=new TextEncoder().encode(s);let b='';bytes.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+  const fromB64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);};
+  const snapshot=(p,s,day)=>({v:1,i:p.id,n:cleanName(p.name),a:clampInt(AVATARS.indexOf(p.icon),0,7),c:clampInt(p.color,0,COLORS.length-1),u:day,
+    s:{st:clampInt(s.streak,0,9999),bs:clampInt(s.bestStreak,0,9999),w:clampInt(s.wins,0,99999),av:clampInt((s.avg||0)*10,0,9999),cs:clampInt(s.campSites,0,999),rs:clampInt(s.reclaimSites,0,999),b:clampInt(s.badges,0,99),
+       td:s.todayDays?clampInt(s.todayDays,1,999):0,tdd:s.todayDate||''}});
+  const encodeFriend=o=>{const j=JSON.stringify(o);return 'WMTT1.'+toB64u(j)+'.'+fnv(j);};
+  function decodeFriend(code){
+    try{
+      code=String(code||'').trim().replace(/^.*#friend=/,'').replace(/\s+/g,'');
+      const m=code.match(/^WMTT1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/);if(!m)return{ok:false,err:'That does not look like a friend code.'};
+      const j=fromB64u(m[1]);if(fnv(j)!==m[2])return{ok:false,err:'The code looks damaged. Ask your friend to copy it again.'};
+      const o=JSON.parse(j);if(!o||o.v!==1||!/^[a-z0-9]{4,16}$/.test(String(o.i)))return{ok:false,err:'This code is not from a version I understand.'};
+      const s=o.s||{};
+      return{ok:true,f:{i:String(o.i),n:cleanName(o.n)||'Friend',a:clampInt(o.a,0,7),c:clampInt(o.c,0,COLORS.length-1),u:clampInt(o.u,0,99999),
+        s:{st:clampInt(s.st,0,9999),bs:clampInt(s.bs,0,9999),w:clampInt(s.w,0,99999),av:clampInt(s.av,0,9999),cs:clampInt(s.cs,0,999),rs:clampInt(s.rs,0,999),b:clampInt(s.b,0,99),td:clampInt(s.td,0,999),tdd:/^\d{4}-\d{2}-\d{2}$/.test(s.tdd||'')?s.tdd:''}}};
+    }catch(e){return{ok:false,err:'That code could not be read.'};}
+  }
+  const epochDay=d=>Math.floor((d||new Date()).getTime()/864e5);
+  const ageText=u=>{const n=epochDay()-u;return n<=0?'today':n===1?'yesterday':n+' days ago';};
+  function platform(ua,touch){ua=ua||'';if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch>1))return 'ios';if(/Android/.test(ua))return 'android';return 'desktop';}
+  const INSTALL={
+    ios:{name:'iPhone or iPad (Safari)',steps:['Open this page in <em>Safari</em>.','Tap the <em>Share</em> button (the square with an arrow pointing up).','Scroll down and tap <em>Add to Home Screen</em>.','Tap <em>Add</em>. The game now has its own icon.']},
+    android:{name:'Android (Chrome)',steps:['Open this page in <em>Chrome</em>.','Tap the menu button (the three dots).','Tap <em>Install app</em>. If you see <em>Add to Home screen</em> instead, tap that.','Confirm. The game now has its own icon.']},
+    desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
+  };
+  const CHANGELOG=[
+    {v:'v7',date:'Dec 21, 2026',by:'built',title:'Home screen, profiles, trophies, friend boards, Reclamation',notes:[
+      'New home screen when the app opens. Daily Village, the optional challenge, Practice, Campaign, Reclamation and the Tutorial are all one tap away, so the opening pop-ups are gone.',
+      'Local player profiles: pick a name, avatar, colour and title. Each profile keeps its own saves, streaks and trophies. Your existing progress became the first profile.',
+      'Trophies: 22 badges: your 19 achievements plus 3 for the new features (First Light, Clean Slate, Good Company). Each badge you earn gets its own banner and celebration, one after another.',
+      'Friend boards with friend codes. No accounts, no server and no personal details: a code is text you choose to share.',
+      'Reclamation mode: arrive at a site covered in blight, reclaim every blighted hex, then move the tower.',
+      'Overview screen replaces How to play, Rules and the static Map key. It adds a live view of your own village and install help.',
+      'Tutorial: the night event now shows on its own, the final step is folded into the finish screen, the action list is bulleted, and button names are in italics instead of quotes.',
+      'Add to Home Screen instructions for iPhone, Android and computers.']},
+    {v:'v6',date:'Dec 20, 2026',by:'received',title:'Test build with PWA files, Daily Village naming and a locked Reclamation button',notes:[
+      'Install files: web app manifest, service worker, icons and updated forest and dice-tower artwork.',
+      'Daily puzzle renamed Daily Village, with an optional challenge on the same map and a prompt to choose.',
+      'Menu reorganized into accordions, with rules grouped by decision.',
+      'Reclamation button added, locked until one Original Campaign is finished.',
+      'Tutorial polish: events held back until the final step, a staged first event night, outlined highlights and quoted button names.']},
+    {v:'v5.3',date:'Dec 20, 2026',by:'built',title:'Tabbed menu (not carried into v6)',notes:['An experimental Play / Stats / Learn tabbed menu with mode cards. Superseded by the v6 accordion menu.']},
+    {v:'v5.2',date:'Dec 20, 2026',by:'built',title:'Undo, stats, par, procedural tutorial',notes:[
+      'Undo for the current day, with undos shown in results and share text.','Daily streak and stats panel.','Par and Easy / Medium / Hard rating for every daily map, verified by replay.',
+      'Event-night warning banner with Raider odds and what is at risk.','First-launch welcome, two-step Reset saved data and a crash banner.',
+      'Tutorial rebuilt as a 24-step tour and practice of every action, with highlights, numbered instructions and practice supplies.']},
+    {v:'v5.1',date:'Dec 19, 2026',by:'built',title:'Accessibility pass',notes:[
+      'Page scrolls instead of clipping at large zoom or short screens.','Dialogs trap focus, close with Escape, return focus and have names and descriptions.',
+      'Hex map is one tab stop with arrow-key movement and announces selection and valid targets.','Contrast, small text and high-contrast mode fixes; fixed invisible Run so far rows.']},
+    {v:'campaign',date:'Dec 19, 2026',by:'received',title:'Campaign build',notes:[
+      'Campaign mode: clear a site, carry gold forward, continue until stranded, with a leaderboard.',
+      'Daily and challenge schedule extended to 2027-12-31 (380 dates).','Show solution, with step numbers drawn on the map.',
+      'Engine fingerprint so a rules change can never resume an old save; verification tools (check, smoke, gen, build) and pinned golden outcomes.','Puzzles roll over at local midnight with a notice for runs in progress.']},
+    {v:'v5.0c',date:'Dec 19, 2026',by:'built',title:'Daily challenges',notes:[
+      'Challenge mode on the daily map with 105 verified challenges: day limits, leftover gold, no stable, no field, no homestead, two homesteads, fields planted, stable plus field, market type, no wood sales, fewer clears, no lost gold, no raids.',
+      'Live status bar (on track, failed, complete) and a result line. Every solution replayed on the real rules.',
+      'Added run counters to the engine: clears, wood sold, post versus full market.']},
+    {v:'v5.0b',date:'Dec 19, 2026',by:'built',title:'One-screen layout',notes:[
+      'Everything a player needs fits one phone screen: resources, day and actions, map with a side panel (market, towers, Watch), hex panel and action buttons.',
+      'Secondary material moved into a Menu: modes, rules, log and run summary. Disabled buttons say why.']},
+    {v:'v5',date:'Dec 19, 2026',by:'received',title:'Small Numbers Playtest v5 (Tutorial Test)',notes:[
+      'Original build: Daily (UTC), Practice and an 8-step tutorial in one scrolling column.',
+      'Hex map with terrain art, market die and prices, Old and New towers with Tower Watch, event nights, field log, rules, run summary, share text and best days.']}
+  ];
+  return{esc,ICONS,AVATARS,COLORS,BASE_TITLES,cleanName,newId,avatarSVG,BADGES,BADGE,badgeSVG,newlyEarned,titlesFor,snapshot,encodeFriend,decodeFriend,epochDay,ageText,platform,INSTALL,CHANGELOG};
+})();
+</script>
+<script id="reclaim">
+// Reclamation: a rules extension on top of Core (the engine is untouched, so saves and the verified daily puzzles
+// are unaffected). You arrive at a site already covered in blight. Reclaim every blighted hex, then you may make
+// the sixth scout that moves the tower to the next site.
+const Reclaim=(()=>{
+  const ADJ=Core.ADJ,GAIN=1; // reclaiming costs 1 action and returns 1 wood, like clearing a forest
+  const startBlight=site=>Math.min(11,5+site);
+  const left=s=>s.hex.reduce((n,h)=>n+(h.t==='B'?1:0),0);
+  const frontier=(s,i)=>!!s.hex[i]&&s.hex[i].t==='B'&&ADJ[i].some(k=>s.hex[k].t!=='B');
+  const log=(s,m,k)=>{s.log.unshift({m,k:k||'',d:s.day,t:s.site});if(s.log.length>60)s.log.length=60;};
+  const tidy=s=>{const e=s.log[0];if(e&&/ended early\.$/.test(e.m))e.m=e.m.replace(/ ended early\.$/,' ended.');};
+  function setupSite(s,rnd){
+    rnd=rnd||Math.random;
+    const n=startBlight(s.site||1),hex=Array.from({length:19},()=>({t:'F',h:0}));
+    const patch=new Set([Math.floor(rnd()*19)]);
+    while(patch.size<n){const ring=[];patch.forEach(i=>ADJ[i].forEach(k=>{if(!patch.has(k))ring.push(k);}));patch.add(ring[Math.floor(rnd()*ring.length)]);}
+    patch.forEach(i=>{hex[i]={t:'B',h:0};});
+    s.hex=hex;s.wood=0;s.crops=0;s.live=0;s.day=1;s.scouts=0;s.die=4;s.homesBuilt=0;s.homesActive=0;s.actions=2;s.scoutedToday=false;
+    if(s.log[0]&&/Starting Blight/.test(s.log[0].m))s.log.shift();
+    log(s,`Site ${s.site}. Blight covers ${n} hexes. Reclaim every one before you move the tower.`,'ev');
+  }
+  function newGame(rnd){const s=Core.newGame(null);s.campaign=true;s.reclaim=true;setupSite(s,rnd);return s;}
+  const why=(s,i)=>{
+    if(s.over)return 'The game is over.';
+    if(s.actions<=0)return 'No actions left today.';
+    if(!s.hex[i]||s.hex[i].t!=='B')return 'Only blighted hexes can be reclaimed.';
+    if(!frontier(s,i))return 'Reclaim from the edge: this hex needs a neighbor that is not blighted.';
+    return '';
+  };
+  const possible=s=>s.hex.some((h,i)=>frontier(s,i));
+  // The engine does not know about reclaiming, so undo a premature "stranded" and finish the turn it skipped.
+  function afterCore(s){
+    for(let n=0;n<2;n++){
+      if(s.over&&s.over.kind==='stranded'&&possible(s)){
+        s.over=null;if(s.log[0]&&/^Stranded/.test(s.log[0].m))s.log.shift();
+        if(s.actions<=0){Core.endDay(s);tidy(s);}
+      }
+    }
+    return s;
+  }
+  function reclaim(s,i){
+    const m=why(s,i);if(m)return{ok:false,msg:m};
+    s.wood+=GAIN;s.hex[i]={t:'C',h:0};
+    const R=s.run=s.run||{built:{M:0,P:0,S:0,H:0}};R.rc=(R.rc||0)+1;s.rcTotal=(s.rcTotal||0)+1;
+    log(s,`Reclaimed hex ${i+1} from the blight. +${GAIN} wood.`,'good');
+    if(!left(s))log(s,'The site is clear. You may now scout to move the tower.','good');
+    s.intro=false;s.actions--;
+    if(s.actions<=0){Core.endDay(s);tidy(s);}
+    afterCore(s);
+    return{ok:true};
+  }
+  const gateMsg=s=>(s&&s.reclaim&&s.scouts>=5&&left(s)>0)?`Reclaim all ${left(s)} blighted hex${left(s)===1?'':'es'} first`:'';
+  function scout(s){
+    if(gateMsg(s))return{ok:false,msg:gateMsg(s)};
+    const r=Core.scout(s);
+    if(r&&r.ok&&r.moved){s.siteCleared=(s.siteCleared||0)+1;setupSite(s);}
+    afterCore(s);return r;
+  }
+  return{GAIN,startBlight,left,frontier,why,possible,afterCore,reclaim,scout,newGame,setupSite,gateMsg};
+})();
+</script>
 <script id="ui">
 (()=>{
 const app=document.querySelector('#app');
@@ -693,24 +938,15 @@ let copyMsg='',copyBox=false;
 let st=null, sel=null, graze=null, upgradePost=null, buildFootprint=null, note='', prev=null, evSeen=0, deltas=null;
 let hexTab=0,lastOpener=null;
 let undoStack=[],welcomeOpen=false,resetArmed=false,tutIntroSeen=false,tutOutroSeen=false,tutAcks=[],tutNotes={};
-let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false,chPrompt=false;
+let menuOpen=false,challengeMode=false,campaignMode=false,reclaimMode=false,campaignRecorded=false,chPrompt=false;
+let screen='home',screenFrom='home',profiles=[],activeId='p1',PFX='',badgeQ=[],bannerOn=false,installEvt=null,friendMsg='',pendingFriend=null,boardMetric='today',armed='',lastScreen='';
 let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=false, tutorialPath='';
-// Players share one device. Player 1 keeps the original storage keys; later players get their own prefix.
-const PROF_KEY='wmtp.profiles',ACT_KEY='wmtp.activeProfile';
-const AVATARS=['🌲','🏰','🎲','🐑','🌾','🐴','🦊','🐻','🔥','🛡️','🌙','⚔️'];
-const AVN={'🌲':'Pine','🏰':'Castle','🎲':'Die','🐑':'Sheep','🌾':'Wheat','🐴':'Horse','🦊':'Fox','🐻':'Bear','🔥':'Flame','🛡️':'Shield','🌙':'Moon','⚔️':'Swords'};
-const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function readProfiles(){try{const a=JSON.parse(localStorage.getItem(PROF_KEY)||'null');if(Array.isArray(a)&&a.length&&a.every(p=>p&&/^p\d+$/.test(p.id)))return a;}catch(e){}return [{id:'p1',name:'Player 1',av:AVATARS[0]}];}
-const writeProfiles=a=>{try{localStorage.setItem(PROF_KEY,JSON.stringify(a));}catch(e){}};
-let PROFILES=readProfiles();
-const PID=(()=>{let id='p1';try{id=localStorage.getItem(ACT_KEY)||'p1';}catch(e){}return PROFILES.some(p=>p.id===id)?id:'p1';})();
-const pfxOf=id=>id==='p1'?'wmtp.':'wmtp.'+id+'.';
-const PFX=pfxOf(PID);
-const GLOBAL_KEYS=[PROF_KEY,ACT_KEY];
-const K=k=>(k.startsWith('wmtp.')&&!GLOBAL_KEYS.includes(k))?PFX+k.slice(5):k;
-const ownRaw=(k,id)=>{if(!k.startsWith('wmtp.')||GLOBAL_KEYS.includes(k))return false;return id==='p1'?!/^wmtp\.p\d+\./.test(k):k.startsWith(pfxOf(id));};
-const LS={get(k){try{return localStorage.getItem(K(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(K(k),v)}catch(e){}},del(k){try{localStorage.removeItem(K(k))}catch(e){}}};
-const curProfile=()=>PROFILES.find(p=>p.id===PID)||PROFILES[0];
+// Player keys are namespaced per profile; the first profile keeps the original key names so existing progress carries over.
+const GLOBAL_KEYS=new Set(['wmtp.profiles','wmtp.active','wmtp.installDismissed']);
+const pk=k=>(GLOBAL_KEYS.has(k)||!PFX)?k:'wmtp.'+PFX+k.slice(5);
+const LS={get(k){try{return localStorage.getItem(pk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(pk(k),v)}catch(e){}},del(k){try{localStorage.removeItem(pk(k))}catch(e){}}};
+const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const esc=Meta.esc;
 const hot=window.claude&&window.claude.hot;
 const R=32, CX=140, CY=150;
 // Puzzles roll over at the player's local midnight.
@@ -730,27 +966,26 @@ const pad2=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const dayBefore=ds=>{const [y,m,d]=ds.split('-').map(Number);return dstr(new Date(y,m-1,d-1));};
 function nextPuzzleText(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=m-n,h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);return h?`${h}h ${mi}m`:`${mi}m`;}
-function readStatsFor(pfx){
-  const wins={},chd={};let camp=0;const esc=pfx.replace(/\./g,'\\.');
-  const re1=new RegExp('^'+esc+'bd\\.tower-(\\d{4}-\\d{2}-\\d{2})$'),re2=new RegExp('^'+esc+'chdone\\.(\\d{4}-\\d{2}-\\d{2})$');
+function readStats(){
+  const wins={},chd={};let camp=0,rcl=0;
+  const base=escRe('wmtp.'+PFX);
+  const reW=new RegExp('^'+base+'bd\\.tower-(\\d{4}-\\d{2}-\\d{2})$'),reC=new RegExp('^'+base+'chdone\\.(\\d{4}-\\d{2}-\\d{2})$');
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';let m;
-    if((m=k.match(re1)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
-    else if((m=k.match(re2)))chd[m[1]]=1;}}catch(e){}
-  try{camp=JSON.parse(localStorage.getItem(pfx+'campaign.board')||'[]').reduce((a,x)=>Math.max(a,Number.isFinite(x.sites)?x.sites:0),0);}catch(e){}
+    if((m=k.match(reW)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
+    else if((m=k.match(reC)))chd[m[1]]=1;}}catch(e){}
+  camp=campaignBoard().reduce((a,x)=>Math.max(a,x.sites),0);
+  rcl=reclaimBoard().reduce((a,x)=>Math.max(a,x.sites),0);
   const streak=set=>{let t=today(),cur=0;if(!set[t])t=dayBefore(t);while(set[t]){cur++;t=dayBefore(t);}
     const ds=Object.keys(set).sort();let best=0,run=0,prev=null;for(const d of ds){run=(prev&&dayBefore(d)===prev)?run+1:1;best=Math.max(best,run);prev=d;}return{cur,best};};
   const dv=Object.values(wins).filter(x=>x>0);
   let atPar=0;for(const [d,x] of Object.entries(wins)){const p=parFor(d);if(p&&x>0&&x<=p.days)atPar++;}
-  let ach={};try{ach=JSON.parse(localStorage.getItem(pfx+'ach')||'{}')||{};}catch(e){}
-  let bp=0;try{bp=parseInt(localStorage.getItem(pfx+'bestd')||'0',10)||0;}catch(e){}
-  return{wins:dv.length,winMap:wins,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,atPar,bestPractice:bp,ach};
+  return{wins:dv.length,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,rcl,atPar,today:wins[today()]||0,bestPractice:parseInt(LS.get('wmtp.bestd')||'0',10)||0};
 }
-const readStats=()=>readStatsFor(PFX);
 function statsMenu(){
   const t=readStats();
-  if(!t.wins&&!t.chn&&!t.camp&&!t.bestPractice)return `<h3>Your stats</h3><p>Win Daily Village to start your streak. Stats stay on this device.</p>`;
+  if(!t.wins&&!t.chn&&!t.camp&&!t.bestPractice)return `<h3>Your stats</h3><p>Win a daily puzzle to start your streak. Stats stay on this device.</p>`;
   const c=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
-  return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'village streak')}${c(t.ds.best,'best streak')}${c(t.wins,'village wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won Daily Village or its challenge, by your local date.</p>`;
+  return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'daily streak')}${c(t.ds.best,'best streak')}${c(t.wins,'daily wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won the daily puzzle or challenge, by your local date.</p>`;
 }
 const startedG=s=>!!s&&(s.totalDays>0||s.day>1||!!s.run);
 const dvKey=()=>'wmtp.dv.'+today();
@@ -764,15 +999,16 @@ function puzzleMenu(){
     const done=LS.get('wmtp.chdone.'+c.date)==='1',dn=done?'<span class="badge easy">Completed</span>':'';
     ch=challengeMode
       ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play Daily Village instead</button></div>`
-      :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
+      :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as this Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
   }
   return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily Village #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
 }
 const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.chbd.'+s.seed:s.seed?'wmtp.bd.'+s.seed:'wmtp.bestd';
  const campaignBoard=()=>{try{return JSON.parse(LS.get('wmtp.campaign.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
- const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0||(campaignMode&&!!st&&(st.score||0)>=1);
- function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set('wmtp.campaign.board',JSON.stringify(board.slice(0,10)));LS.set('wmtp.reclamation.unlocked','1');}
- function campaignRanks(){const b=campaignBoard();if(!b.length)return '<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
+const reclaimBoard=()=>{try{return JSON.parse(LS.get('wmtp.reclaim.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
+ const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0;
+ function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=reclaimMode?reclaimBoard():campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set(reclaimMode?'wmtp.reclaim.board':'wmtp.campaign.board',JSON.stringify(board.slice(0,10)));if(!reclaimMode)LS.set('wmtp.reclamation.unlocked','1');}
+ function campaignRanks(){const b=reclaimMode?reclaimBoard():campaignBoard();if(!b.length)return reclaimMode?'<p>No finished Reclamation runs yet.</p>':'<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
 function loadSlot(k,seed){let v=null;try{v=JSON.parse(LS.get(k)||'null');}catch(e){}
   if(!v||v.fp!==FP||!v.st||v.st.v!==2||!Array.isArray(v.st.hex)||v.st.hex.length!==19)return null;
   if(seed&&v.st.seed!==seed)return null;if(!seed&&v.st.seed)return null;return v;}
@@ -827,8 +1063,8 @@ function hexSVG(i){
   let pts=[];for(let a=0;a<6;a++){const t=Math.PI/3*a;pts.push((cx+R*.95*Math.cos(t)).toFixed(1)+','+(cy+R*.95*Math.sin(t)).toFixed(1));}
   const gt=graze!=null?Core.grazeTargets(st,graze):[];
   const fpFrom=buildFootprint!=null?buildFootprint.i:upgradePost,bt=fpFrom!=null?Core.ADJ[fpFrom].filter(k=>st.hex[k].t==='C'):[];
-  const cls='hex'+(h.t==='B'?' blight':'')+(sel===i?' sel':'')+(gt.includes(i)?' tgt':'')+(bt.includes(i)?' fp':'')+((graze!=null&&!gt.includes(i)||fpFrom!=null&&!bt.includes(i))&&sel!==i?' dim':'');
-  return `<g data-i="${i}" role="button" tabindex="${hexTab===i?0:-1}" aria-pressed="${sel===i}" aria-label="${label(i)}${gt.includes(i)?', valid pasture':''}${bt.includes(i)?', valid spot for the second hex':''}"><polygon class="${cls}" points="${pts.join(' ')}" fill="${h.t==='X'&&h.fld?'var(--field)':h.t==='X'&&h.build?FILL[h.build]:h.t==='B'?'url(#blightFog)':FILL[h.t]}"/><g pointer-events="none">${h.t==='B'?`<g class="mist"><path d="M${cx-24} ${cy+5}q10 -18 24 -8t23 -2q-7 17 -21 14t-26 4z" fill="url(#mistA)"/><path d="M${cx-22} ${cy-9}q14 -14 27 -4t18 1q-11 13 -25 8t-20 2z" fill="url(#mistB)"/><path d="M${cx-12} ${cy+17}q9 -12 20 -7t15 0q-8 12 -19 9t-16 2z" fill="url(#mistA)"/></g>`:''}${terrain(i,h,cx,cy)}</g>${showNums()?`<text class="hexn" x="${(cx-R*.62).toFixed(1)}" y="${(cy-R*.5).toFixed(1)}" text-anchor="middle">${i+1}</text>`:''}</g>`;
+  const cls='hex'+(h.t==='B'?' blight':'')+(sel===i?' sel':'')+(reclaimMode&&Reclaim.frontier(st,i)?' rec':'')+(gt.includes(i)?' tgt':'')+(bt.includes(i)?' fp':'')+((graze!=null&&!gt.includes(i)||fpFrom!=null&&!bt.includes(i))&&sel!==i?' dim':'');
+  return `<g data-i="${i}" role="button" tabindex="${hexTab===i?0:-1}" aria-pressed="${sel===i}" aria-label="${label(i)}${gt.includes(i)?', valid pasture':''}${bt.includes(i)?', valid spot for the second hex':''}${reclaimMode&&Reclaim.frontier(st,i)?', can be reclaimed':''}"><polygon class="${cls}" points="${pts.join(' ')}" fill="${h.t==='X'&&h.fld?'var(--field)':h.t==='X'&&h.build?FILL[h.build]:h.t==='B'?'url(#blightFog)':FILL[h.t]}"/><g pointer-events="none">${h.t==='B'?`<g class="mist"><path d="M${cx-24} ${cy+5}q10 -18 24 -8t23 -2q-7 17 -21 14t-26 4z" fill="url(#mistA)"/><path d="M${cx-22} ${cy-9}q14 -14 27 -4t18 1q-11 13 -25 8t-20 2z" fill="url(#mistB)"/><path d="M${cx-12} ${cy+17}q9 -12 20 -7t15 0q-8 12 -19 9t-16 2z" fill="url(#mistA)"/></g>`:''}${terrain(i,h,cx,cy)}</g>${showNums()?`<text class="hexn" x="${(cx-R*.62).toFixed(1)}" y="${(cy-R*.5).toFixed(1)}" text-anchor="middle">${i+1}</text>`:''}</g>`;
 }
 const showNums=()=>solOpen&&!tutorialMode&&st.seed&&!!solFor(st.seed.slice(6));
 function label(i){const h=st.hex[i];return `Hex ${i+1}, ${nm(h)}${h.t==='f'?', '+h.h+' of 4 harvests':''}`;}
@@ -844,7 +1080,7 @@ function sheet(){
   if(sel==null){
     const l=s.log&&s.log[0];
     const first=s.intro&&s.totalDays===0&&s.day===1;
-    return `<h2>Choose an action</h2><p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open “Menu” for the tutorial and today’s challenge.':' Open “Menu” for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
+    return `<h2>Choose an action</h2>${reclaimMode&&!st.totalDays?`<p>Reclamation: blight covers ${Reclaim.left(st)} hexes. Select a blighted hex at the edge and press <em>Reclaim hex</em>. You cannot make the sixth scout until none are left.</p>`:''}<p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open <em>Menu</em> for the tutorial and today’s challenge.':' Open <em>Menu</em> for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
   }
   const h=s.hex[sel];
   const head=(extra='')=>`<div class="ctx-h"><h2>Hex ${sel+1} · ${nm(h)}</h2><button class="chip" data-act="deselect">Close</button></div>${extra}`;
@@ -872,6 +1108,7 @@ function sheet(){
     return head('<p>Trading Post: 1 hex. Selling prices are 1 lower than normal (minimum 1).</p>')+btn('upgrade','Upgrade to Full Market',`${uc} more wood + 1 adjacent cleared hex · full prices`,{i:sel,dis:noAct||s.wood<uc||!targets.length});}
   if(h.t==='H')return head('<p>Homestead: occupies 2 hexes and gives one extra action each day, starting tomorrow.</p>');
   if(h.t==='X')return head(h.build?`<p>The second hex of your ${h.build==='H'?'homestead':h.build==='S'?'stable':'full market'}. It was used up when you built, so nothing else can go here.</p>`:h.fld?`<p>Fallow: a finished field. A neighboring stable can graze it for ${Core.STABLE_YIELD} livestock.</p>`:`<p>Spent land. It can't be used again.</p>`);
+  if(reclaimMode){const why=Reclaim.why(st,sel);return head('<p>Blighted land. Reclaim it from the edge to turn it back into cleared land and win back 1 wood.</p>')+btn('reclaim','Reclaim hex',why||`1 action · +${Reclaim.GAIN} wood`,{i:sel,dis:!!why});}
   return head('<p>Blighted. This hex is lost.</p>');
 }
 
@@ -881,17 +1118,17 @@ const nearCentre=(arr,n)=>arr.slice().sort((p,q)=>Math.hypot(Core.pos[p].x,Core.
 const tutPairs=s=>tutHexes(s,'C').filter(i=>Core.ADJ[i].some(k=>s.hex[k].t==='C'));
 const tutSelT=()=>sel!=null&&st.hex[sel]?st.hex[sel].t:null;
 const RUN=s=>s.run||{built:{}};
-const needClear=(s,why)=>{const onF=tutSelT()==='F';return{lines:[why,'Select an outlined forest hex, then press “Clear forest”.'],ph:1,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};};
+const needClear=(s,why)=>{const onF=tutSelT()==='F';return{lines:[why,'Select an outlined forest hex, then press <em>Clear forest</em>.'],ph:1,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};};
 const cleared1=(s,why,btn,label,cost)=>{
   if(!tutHexes(s,'C').length)return needClear(s,'You need cleared land first.');
   const on=tutSelT()==='C';
-  return{lines:['Select a cleared hex (the outlined tan ones).',`Press “${label}”.`],ph:on?1:0,hexes:on?[]:tutHexes(s,'C'),sels:on?[`[data-act="${btn}"]`]:[]};
+  return{lines:['Select a cleared hex (the outlined tan ones).',`Press <em>${label}</em>.`],ph:on?1:0,hexes:on?[]:tutHexes(s,'C'),sels:on?[`[data-act="${btn}"]`]:[]};
 };
 const footprint=(s,t,name)=>{
   const pairs=tutPairs(s);
   if(!pairs.length){const adj=tutHexes(s,'F').filter(i=>Core.ADJ[i].some(k=>s.hex[k].t==='C'));const onF=tutSelT()==='F';
-    return{lines:[`A ${name} needs two touching cleared hexes. Use “Clear forest” on a forest hex next to a cleared hex.`,'Select an outlined forest hex, then press “Clear forest”.'],ph:1,hexes:onF?[]:nearCentre(adj.length?adj:tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}
-  const L=['Select a cleared hex that touches another cleared hex.',`Press “${name}”.`,'Select a dotted, adjacent cleared hex. The building takes both hexes.'];
+    return{lines:[`A ${name} needs two touching cleared hexes. Use <em>Clear forest</em> on a forest hex next to a cleared hex.`,'Select an outlined forest hex, then press <em>Clear forest</em>.'],ph:1,hexes:onF?[]:nearCentre(adj.length?adj:tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}
+  const L=['Select a cleared hex that touches another cleared hex.',`Press <em>${name}</em>.`,'Select a dotted, adjacent cleared hex. The building takes both hexes.'];
   if(buildFootprint&&buildFootprint.t===t)return{lines:L,ph:2,hexes:Core.ADJ[buildFootprint.i].filter(k=>s.hex[k].t==='C'),sels:[]};
   const on=sel!=null&&pairs.includes(sel);
   return{lines:L,ph:on?1:0,hexes:on?[]:pairs,sels:on?[`[data-act="${t}"]`]:[]};
@@ -899,53 +1136,52 @@ const footprint=(s,t,name)=>{
 const TUT=[
   {id:'res',kind:'tour',t:'Resources',x:'Gold buys scouts (10 each). Wood builds things. Crops and Stock (livestock) are goods you sell at a market. A number flashes when it changes.',sels:['.hud']},
   {id:'day',kind:'tour',t:'Day and event night',x:'This is the day counter. The three dots show the 3-day cycle, and the red square is event night, when Blight spreads and Raiders may come. The tutorial holds events back until its last practice step, so you can learn the actions first.',sels:['.strip .cell:nth-child(1)']},
-  {id:'act',kind:'tour',t:'Actions',x:'Each diamond is one action. “Clear forest”, “Plant field”, any build, “Tend fields”, “Sell”, “Sell wood” and “Scout” each cost 1. When they run out, the day ends by itself and they refill.',sels:['.strip .cell:nth-child(2)']},
+  {id:'act',kind:'tour',t:'Actions',x:'Each diamond is one action. <em>Clear forest</em>, <em>Plant field</em>, any build, <em>Tend fields</em>, <em>Sell</em>, <em>Sell wood</em> and <em>Scout</em> each cost 1. When they run out, the day ends by itself and they refill.',sels:['.strip .cell:nth-child(2)']},
   {id:'map',kind:'tour',t:'The map',x:'19 hexes. Green forest can be cleared. Tan cleared land holds fields, markets, stables and homesteads. Dark hexes are lost to blight. Select a hex to see its options in the panel under the map.',sels:['.mapwrap']},
   {id:'mkt',kind:'tour',t:'Market and prices',x:'The die is the market number. It sets what Crop, Stock and Wood sell for, in gold per item. With no market you cannot sell. Below, the wood each building costs. Every scout re-rolls the die.',sels:['.rail .card:nth-child(1)']},
   {id:'twr',kind:'tour',t:'Towers and Watch',x:'Moved counts your scouts out of 6. Each scout moves one die from the Old tower to the New one. Tower Watch is the old tower’s dice divided by 3, rounded down. It cancels that many Raiders, and it shrinks as you scout.',sels:['.rail .card:nth-child(2)']},
-  {id:'pnl',kind:'tour',t:'The hex panel',x:'This panel shows the hex you selected and what you can do there: “Clear forest”, “Plant field”, build, or “Tend this stable”. Anything that uses a hex lives here.',sels:['.ctx']},
-  {id:'btn',kind:'tour',t:'Village actions',x:'These four act on the whole village, not one hex. “Tend fields” harvests every field. “Sell” and “Sell wood” trade at your market. “Scout” moves a die. A grayed-out button tells you why it is unavailable.',sels:['.acts']},
-  {id:'top',kind:'tour',t:'Undo, Menu and End day',x:'“Undo” (top) takes back your last action today. “Menu” (top) has rules, modes and stats. “End day” (bottom) skips the rest of the day. Now let’s practice every action.',sels:['.hdr-r','.endday']},
-  {id:'clear1',kind:'do',t:'Clear a forest',why:s=>'“Clear forest” turns forest into cleared land and gives 1 wood. It costs 1 action.',done:s=>(RUN(s).ch||0)>=1,
-    view:s=>{const onF=tutSelT()==='F';return{lines:['Select any forest hex on the map. The outlined, pulsing ones are good picks.','Press “Clear forest” in the panel under the map.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
+  {id:'pnl',kind:'tour',t:'The hex panel',x:'This panel shows the hex you selected and what you can do there: <em>Clear forest</em>, <em>Plant field</em>, build, or <em>Tend this stable</em>. Anything that uses a hex lives here.',sels:['.ctx']},
+  {id:'btn',kind:'tour',t:'Village actions',x:'These four act on the whole village, not one hex. <em>Tend fields</em> harvests every field. <em>Sell</em> and <em>Sell wood</em> trade at your market. <em>Scout</em> moves a die. A grayed-out button tells you why it is unavailable.',sels:['.acts']},
+  {id:'top',kind:'tour',t:'Undo, Menu and End day',x:'<em>Undo</em> (top) takes back your last action today. <em>Menu</em> (top) has Home, the Overview, your stats and settings. <em>End day</em> (bottom) skips the rest of the day. Now let’s practice every action.',sels:['.hdr-r','.endday']},
+  {id:'clear1',kind:'do',t:'Clear a forest',why:s=>'<em>Clear forest</em> turns forest into cleared land and gives 1 wood. It costs 1 action.',done:s=>(RUN(s).ch||0)>=1,
+    view:s=>{const onF=tutSelT()==='F';return{lines:['Select any forest hex on the map. The outlined, pulsing ones are good picks.','Press <em>Clear forest</em> in the panel under the map.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
   {id:'clear2',kind:'do',t:'Clear a second forest',why:s=>'Do it once more. This is your 2nd action, so the day ends by itself and a new day begins.',done:s=>(RUN(s).ch||0)>=2,
-    view:s=>{const onF=tutSelT()==='F';return{lines:['Select another forest hex (an outlined one).','Press “Clear forest”.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
-  {id:'field',kind:'do',t:'Plant a field',why:s=>'A field is free. Each time you use “Tend fields” it gives 1 crop, for 4 harvests, then it is spent.',done:s=>(RUN(s).fp||0)>=1,
+    view:s=>{const onF=tutSelT()==='F';return{lines:['Select another forest hex (an outlined one).','Press <em>Clear forest</em>.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
+  {id:'field',kind:'do',t:'Plant a field',why:s=>'A field is free. Each time you use <em>Tend fields</em> it gives 1 crop, for 4 harvests, then it is spent.',done:s=>(RUN(s).fp||0)>=1,
     view:s=>cleared1(s,'','field','Plant field')},
   {id:'post',kind:'do',t:'Build a Trading Post',why:s=>`A Trading Post uses 1 hex and ${Core.cost(s,'P')} wood. It lets you sell, at 1 gold less per item than a Full Market.`,done:s=>Core.hasMarket(s),
     need:s=>({wood:Core.cost(s,'P')}),view:s=>cleared1(s,'','P','Trading Post')},
-  {id:'tend',kind:'do',t:'Tend your fields',why:s=>'“Tend fields” collects 1 crop from every active field at once. It costs 1 action and needs no hex.',done:s=>(RUN(s).tf||0)>=1,
-    view:s=>tutHexes(s,'f').length?{lines:['Press “Tend fields” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="tendF"]']}:Object.assign(cleared1(s,'','field','Plant field'),{})},
-  {id:'sell',kind:'do',t:'Sell crops and livestock',why:s=>'“Sell” trades all your crops and livestock for gold at today’s prices. The button shows how much you will get.',done:s=>(RUN(s).income||0)>0,
-    view:s=>(s.crops+s.live>0)?{lines:['Press “Sell” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sell"]']}:{lines:['You have nothing to sell yet.','Press “Tend fields” to harvest a crop first.'],ph:1,hexes:[],sels:['[data-act="tendF"]']}},
-  {id:'undo',kind:'do',t:'Undo a mistake',why:s=>'“Undo” reverses your last action. It only works within the current day: a night event shows new information, so a finished day is final.',done:s=>(s.undos||0)>=1,
-    view:s=>{const onF=tutSelT()==='F',pushed=undoStack.length>0;return{lines:['Select any forest hex and press “Clear forest”.','Now press “Undo” at the top. The clear is taken back.'],ph:pushed?1:0,hexes:(!pushed&&!onF)?nearCentre(tutHexes(s,'F'),4):[],sels:pushed?['[data-act="undo"]']:(onF?['[data-act="clear"]']:[])};}},
+  {id:'tend',kind:'do',t:'Tend your fields',why:s=>'<em>Tend fields</em> collects 1 crop from every active field at once. It costs 1 action and needs no hex.',done:s=>(RUN(s).tf||0)>=1,
+    view:s=>tutHexes(s,'f').length?{lines:['Press <em>Tend fields</em> in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="tendF"]']}:Object.assign(cleared1(s,'','field','Plant field'),{})},
+  {id:'sell',kind:'do',t:'Sell crops and livestock',why:s=>'<em>Sell</em> trades all your crops and livestock for gold at today’s prices. The button shows how much you will get.',done:s=>(RUN(s).income||0)>0,
+    view:s=>(s.crops+s.live>0)?{lines:['Press <em>Sell</em> in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sell"]']}:{lines:['You have nothing to sell yet.','Press <em>Tend fields</em> to harvest a crop first.'],ph:1,hexes:[],sels:['[data-act="tendF"]']}},
+  {id:'undo',kind:'do',t:'Undo a mistake',why:s=>'<em>Undo</em> reverses your last action. It only works within the current day: a night event shows new information, so a finished day is final.',done:s=>(s.undos||0)>=1,
+    view:s=>{const onF=tutSelT()==='F',pushed=undoStack.length>0;return{lines:['Select any forest hex and press <em>Clear forest</em>.','Now press <em>Undo</em> at the top. The clear is taken back.'],ph:pushed?1:0,hexes:(!pushed&&!onF)?nearCentre(tutHexes(s,'F'),4):[],sels:pushed?['[data-act="undo"]']:(onF?['[data-act="clear"]']:[])};}},
   {id:'sellw',kind:'do',t:'Sell wood',why:s=>'Wood sells separately, at the crop price. Keep any wood you still need for building.',done:s=>(RUN(s).sw||0)>=1,
-    need:s=>({wood:2}),view:s=>({lines:['Press “Sell wood” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sellW"]']})},
+    need:s=>({wood:2}),view:s=>({lines:['Press <em>Sell wood</em> in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="sellW"]']})},
   {id:'upg',kind:'do',t:'Upgrade to a Full Market',why:s=>'A Full Market uses 2 hexes and pays full prices. Upgrading costs the Post’s wood a second time.',done:s=>(RUN(s).fm||0)>=1||Core.hasFullMarket(s),
     need:s=>{const p=s.hex.findIndex(h=>h.t==='P');return p>=0?{wood:Core.upgradeCost(s,p)}:null;},
     view:s=>{const p=s.hex.findIndex(h=>h.t==='P');
       if(p<0)return{lines:['You need a Trading Post first.'],ph:0,hexes:[],sels:[]};
-      const nb=Core.ADJ[p].filter(k=>s.hex[k].t==='C'),L=['Select your Trading Post (the outlined hex).','Press “Upgrade to Full Market”.','Select a dotted, adjacent cleared hex to expand into.'];
+      const nb=Core.ADJ[p].filter(k=>s.hex[k].t==='C'),L=['Select your Trading Post (the outlined hex).','Press <em>Upgrade to Full Market</em>.','Select a dotted, adjacent cleared hex to expand into.'];
       if(upgradePost!=null)return{lines:L,ph:2,hexes:nb,sels:[]};
-      if(!nb.length){const onF=tutSelT()==='F';return{lines:['Your Trading Post needs an adjacent cleared hex to expand into.','Select an outlined forest hex next to it, then press “Clear forest”.'],ph:1,hexes:onF?[]:Core.ADJ[p].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
+      if(!nb.length){const onF=tutSelT()==='F';return{lines:['Your Trading Post needs an adjacent cleared hex to expand into.','Select an outlined forest hex next to it, then press <em>Clear forest</em>.'],ph:1,hexes:onF?[]:Core.ADJ[p].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
       return{lines:L,ph:sel===p?1:0,hexes:sel===p?[]:[p],sels:sel===p?['[data-act="upgrade"]']:[]};}},
   {id:'stable',kind:'do',t:'Build a stable',why:s=>`A stable uses 2 hexes and ${Core.cost(s,'S')} wood. You pick which neighbor it takes. It lets you graze livestock.`,done:s=>(RUN(s).built&&RUN(s).built.S||0)>=1,
     need:s=>({wood:Core.cost(s,'S')}),view:s=>footprint(s,'S','Stable')},
-  {id:'graze',kind:'do',t:'Graze your stable',why:s=>`Each time you “Tend this stable”, it gives ${Core.STABLE_YIELD} livestock for 1 action, but uses up one cleared neighbor. Sell the livestock with “Sell”.`,done:s=>(RUN(s).tg||0)>=1,
+  {id:'graze',kind:'do',t:'Graze your stable',why:s=>`Each time you <em>Tend this stable</em>, it gives ${Core.STABLE_YIELD} livestock for 1 action, but uses up one cleared neighbor. Sell the livestock with <em>Sell</em>.`,done:s=>(RUN(s).tg||0)>=1,
     view:s=>{const st_=s.hex.findIndex(h=>h.t==='S');
       if(st_<0)return{lines:['You need a stable first.'],ph:0,hexes:[],sels:[]};
-      const tg=Core.grazeTargets(s,st_),L=['Select your stable (the outlined hex).','Press “Tend this stable”.','If it asks, select a red dashed hex to graze. It becomes spent land.'];
+      const tg=Core.grazeTargets(s,st_),L=['Select your stable (the outlined hex).','Press <em>Tend this stable</em>.','If it asks, select a red dashed hex to graze. It becomes spent land.'];
       if(graze!=null)return{lines:L,ph:2,hexes:tg,sels:[]};
-      if(!tg.length){const onF=tutSelT()==='F';return{lines:['A stable grazes a cleared neighbor, and it has none free.','Select an outlined forest hex next to the stable, then press “Clear forest”.'],ph:1,hexes:onF?[]:Core.ADJ[st_].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
+      if(!tg.length){const onF=tutSelT()==='F';return{lines:['A stable grazes a cleared neighbor, and it has none free.','Select an outlined forest hex next to the stable, then press <em>Clear forest</em>.'],ph:1,hexes:onF?[]:Core.ADJ[st_].filter(k=>s.hex[k].t==='F'),sels:onF?['[data-act="clear"]']:[]};}
       return{lines:L,ph:sel===st_?1:0,hexes:sel===st_?[]:[st_],sels:sel===st_?['[data-act="tendS"]']:[]};}},
   {id:'home',kind:'do',t:'Build a homestead',why:s=>`A homestead uses 2 hexes and ${Core.cost(s,'H')} wood. It gives you +1 action every day from tomorrow, up to 2 homesteads.`,done:s=>(RUN(s).built&&RUN(s).built.H||0)>=1,
     need:s=>({wood:Core.cost(s,'H')}),view:s=>footprint(s,'H','Homestead')},
   {id:'scout',kind:'do',t:'Scout',why:s=>`Scouting costs ${Core.scoutCost(s)} gold and moves one die from the old tower to the new one, once a day. The die is re-rolled, so prices change. Six scouts win the game.`,done:s=>s.scouts>=1,
-    need:s=>({gold:Core.scoutCost(s)}),view:s=>({lines:['Press “Scout” in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="scout"]']})},
-  {id:'end',kind:'do',t:'End the day',why:s=>'“End day” uses up your remaining actions and moves on. Tonight is the first event night, held back until now: Blight takes a hex, then Raiders may come for your goods.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
-    view:s=>({lines:['Press “End day” at the very bottom.'],ph:0,hexes:[],sels:['.endday']})},
-  {id:'menu',kind:'tour',t:'Where to go next',x:'Open “Menu” for Daily Village (new at your local midnight, with an optional challenge on the same map), Practice and Campaign, plus stats, rules and settings. You can replay this tutorial any time from “Menu”, then “Tutorial”.',sels:['.hdr-r']}
+    need:s=>({gold:Core.scoutCost(s)}),view:s=>({lines:['Press <em>Scout</em> in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="scout"]']})},
+  {id:'end',kind:'do',t:'End the day',why:s=>'<em>End day</em> uses up your remaining actions and moves on. Tonight is the first event night, held back until now: Blight takes a hex, then Raiders may come for your goods.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
+    view:s=>({lines:['Press <em>End day</em> at the very bottom.'],ph:0,hexes:[],sels:['.endday']})}
 ];
 const tutIdx=s=>{for(let i=0;i<TUT.length;i++){const x=TUT[i];if(!(x.kind==='tour'?tutAcks.includes(x.id):x.done(s)))return i;}return TUT.length;};
 const tutN=tutIdx;
@@ -987,12 +1223,12 @@ function tutBarHTML(s){
   }
   const v=x.view(s),grant=tutNotes[x.id]?`<p class="tgrant">${tutNotes[x.id]}</p>`:'';
   const free=s.hex.filter(h=>h.t==='F'||h.t==='C').length,stuck=free<3&&x.id!=='tend'&&x.id!=='sell'&&x.id!=='sellw'&&x.id!=='scout'&&x.id!=='end';
-  return `<div class="tutbar" role="status">${head}<p>${x.why(s)}</p><ol class="tutlist">${v.lines.map((l,k)=>`<li class="${k===v.ph?'cur':''}">${l}</li>`).join('')}</ol>${grant}${stuck?'<p class="tgrant">Running low on land? Restart the tutorial from “Menu”.</p>':''}${prog}</div>`;
+  return `<div class="tutbar" role="status">${head}<p>${x.why(s)}</p><ol class="tutlist">${v.lines.map((l,k)=>`<li class="${k===v.ph?'cur':''}">${l}</li>`).join('')}</ol>${grant}${stuck?'<p class="tgrant">Running low on land? Restart the tutorial from <em>Menu</em>.</p>':''}${prog}</div>`;
 }
 function coachOverlay(){
   if(!tutorialMode||st.over||(st.ev&&st.ev.id>evSeen))return '';
-  if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press “Next” after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
-  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><p id="coach-p">You have now used every action: “Clear forest”, “Plant field”, “Trading Post”, “Tend fields”, “Sell”, “Undo”, “Sell wood”, “Upgrade to Full Market”, “Stable”, “Tend this stable”, “Homestead”, “Scout” and “End day”. You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="mode" data-m="daily"><b>Play today’s puzzle</b><small>Daily Village</small></button></div></div></div>`;
+  if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press <em>Next</em> after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
+  if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><div id="coach-p"><p>You have now used every action:</p><ul class="alist"><li><em>Clear forest</em></li><li><em>Plant field</em></li><li><em>Trading Post</em></li><li><em>Tend fields</em></li><li><em>Sell</em></li><li><em>Undo</em></li><li><em>Sell wood</em></li><li><em>Upgrade to Full Market</em></li><li><em>Stable</em></li><li><em>Tend this stable</em></li><li><em>Homestead</em></li><li><em>Scout</em></li><li><em>End day</em></li></ul><p>You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p></div><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="tutHome"><b>Go to Home</b><small>pick a mode to play</small></button></div></div></div>`;
   return '';
 }
 function welcomeOverlay(){
@@ -1025,7 +1261,7 @@ function doUndo(){
   const u=(st.undos||0)+1;st=JSON.parse(snapJ);st.undos=u;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;note='Action undone.';deltas=null;render();
 }
-function wipeAll(all){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(!k.startsWith('wmtp.'))continue;if(all||ownRaw(k,PID))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
+function wipeAll(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('wmtp.'))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
 function hardReset(){
   wipeAll();menuOpen=false;challengeMode=false;campaignMode=false;tutorialMode=false;tutorialSaved=null;resetArmed=false;undoStack=[];solOpen=false;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;note='';start({});
@@ -1038,156 +1274,30 @@ function solMenu(){
     <button class="btn" data-act="sol" aria-expanded="${solOpen}"><b>${solOpen?'Hide solution':'Show solution'}</b><small>${solOpen?'back to playing':'every step, in order'}</small></button>
     ${solOpen?`<ol class="sol">${days.map(g=>`<li><b>Day ${g.day}</b><span>${g.t.join(' · ')}</span></li>`).join('')}</ol>`:''}</details>`;
 }
-
-// ---- Achievements: unlocked from stats and finished games, stored per player on this device.
-const ACH=[
- {id:'tutorial',ic:'🎓',n:'Learned the ropes',d:'Finish the tutorial.'},
- {id:'win1',ic:'🏰',n:'Tower moved',d:'Win Daily Village.'},
- {id:'win10',ic:'🌾',n:'Regular',d:'Win Daily Village 10 times.'},
- {id:'win30',ic:'🛡️',n:'Veteran',d:'Win Daily Village 30 times.'},
- {id:'st3',ic:'🔥',n:'Three in a row',d:'Win Daily Village 3 days running.'},
- {id:'st7',ic:'📅',n:'Week of towers',d:'Win Daily Village 7 days running.'},
- {id:'st30',ic:'🌙',n:'Unbroken',d:'Win Daily Village 30 days running.'},
- {id:'par1',ic:'🎯',n:'Par for the course',d:'Win Daily Village at or under par.'},
- {id:'par10',ic:'🏹',n:'Sharpshooter',d:'Win Daily Village at or under par 10 times.'},
- {id:'under',ic:'⚡',n:'Better than par',d:'Win Daily Village in fewer days than par.'},
- {id:'ch1',ic:'⚔️',n:'Challenger',d:'Complete a daily challenge.'},
- {id:'ch10',ic:'🦊',n:'Challenge seeker',d:'Complete 10 daily challenges.'},
- {id:'camp2',ic:'🐴',n:'Second site',d:'Clear 2 sites in one Campaign.'},
- {id:'camp5',ic:'🧭',n:'Wanderer',d:'Clear 5 sites in one Campaign.'},
- {id:'prac',ic:'🎲',n:'Practice makes progress',d:'Win a Practice game.'},
- {id:'clean',ic:'🐑',n:'Untouched',d:'Win without Raiders taking anything.'},
- {id:'home2',ic:'🏠',n:'Full house',d:'Win with 2 homesteads built.'},
- {id:'famine',ic:'🌲',n:'Famine survivor',d:'Win after a Famine night.'},
- {id:'raids',ic:'🐻',n:'Hard knocks',d:'Win after 2 or more Raids got through.'}
-];
-const achData=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
-let achToast=[],boardOpen=false,boardMsg='',delArmed=null,pendAv=null,boxText='';
-const announce=m=>{zw=!zw;live.textContent=m+(zw?'\u200b':'');};
-function checkAch(s){
-  if(!s)return [];
-  const have=achData(),got=[];
-  const give=id=>{if(!have[id]){have[id]=today();got.push(id);}};
-  if(tutorialMode){if(tutN(s)>=TUT.length)give('tutorial');}
-  else{
-    const T=readStats(),won=!!(s.over&&s.over.kind==='won'),R=s.run||{built:{}};
-    if(T.wins>=1)give('win1');if(T.wins>=10)give('win10');if(T.wins>=30)give('win30');
-    if(T.ds.best>=3)give('st3');if(T.ds.best>=7)give('st7');if(T.ds.best>=30)give('st30');
-    if(T.atPar>=1)give('par1');if(T.atPar>=10)give('par10');
-    if(T.chn>=1)give('ch1');if(T.chn>=10)give('ch10');
-    if(T.camp>=2)give('camp2');if(T.camp>=5)give('camp5');
-    if(T.bestPractice>0)give('prac');
-    if(won){
-      const p=s.seed&&!s.campaign?parFor(s.seed.slice(6)):null;
-      if(p&&s.totalDays<p.days)give('under');
-      if(!(R.lc||0)&&!(R.ll||0)&&!(R.lgold||0))give('clean');
-      if(((R.built&&R.built.H)||0)>=2)give('home2');
-      if((R.famine||0)>=1)give('famine');
-      if((R.raids||0)>=2)give('raids');
-    }
-  }
-  if(got.length)LS.set('wmtp.ach',JSON.stringify(have));
-  return got;
-}
-function achToastHTML(){
-  if(!achToast.length)return '';
-  const a=achToast.map(id=>ACH.find(x=>x.id===id)).filter(Boolean);
-  return `<div class="achtoast" aria-hidden="true"><b>Badge unlocked</b><span>${a.map(x=>x.ic+' '+x.n).join(' · ')}</span></div>`;
-}
-function boardOverlay(){
-  if(!boardOpen)return '';
-  const p=curProfile(),T=readStats(),have=achData(),n=ACH.filter(a=>have[a.id]).length;
-  const tile=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
-  const recent=Object.keys(T.winMap).filter(d=>T.winMap[d]>0).sort().reverse().slice(0,7).map(d=>{const pr=parFor(d),x=T.winMap[d],ok=pr&&x<=pr.days;
-    return `<li><b>#${dayNo(d)}</b><span>${x} days${pr?` · par ${pr.days}${ok?' ✓':''}`:''} · ${d}</span></li>`;}).join('');
-  const others=PROFILES.length>1?`<section class="msec"><h3>Players on this device</h3><ol class="sol plist">${PROFILES.map(q=>({q,s:readStatsFor(pfxOf(q.id))})).sort((a,b)=>b.s.wins-a.s.wins||b.s.ds.best-a.s.ds.best).map(({q,s})=>`<li><b>${q.av}</b><span>${escH(q.name)}${q.id===PID?' (you)':''} · ${s.wins} village wins · best streak ${s.ds.best} · ${Object.keys(s.ach).length} badges</span></li>`).join('')}</ol></section>`:'';
-  const curAv=pendAv||p.av;
-  const manage=`<details class="acc"><summary>Players and backup</summary>
-    ${boardMsg?`<p class="menunote" role="status">${escH(boardMsg)}</p>`:''}
-    <p><b class="k">You.</b> Name and icon for this player.</p>
-    <input id="pname" class="tin" maxlength="16" value="${escH(p.name)}" aria-label="Player name" autocomplete="off">
-    <div class="avs" role="group" aria-label="Player icon">${AVATARS.map(a=>`<button class="chip" data-act="avatar" data-av="${a}" aria-pressed="${a===curAv}" aria-label="Icon: ${AVN[a]}"><span aria-hidden="true">${a}</span></button>`).join('')}</div>
-    <button class="btn" data-act="profSave"><b>Save name and icon</b></button>
-    <p><b class="k">Players.</b> Each player has their own saves, stats and badges.</p>
-    <ul class="plist2">${PROFILES.map(q=>`<li><span>${q.av} ${escH(q.name)}${q.id===PID?' · playing':''}</span>${q.id===PID?'':`<button class="chip" data-act="profSwitch" data-id="${q.id}" aria-label="Switch to ${escH(q.name)}">Switch</button><button class="chip" data-act="profDel" data-id="${q.id}" aria-label="${delArmed===q.id?'Confirm: remove '+escH(q.name):'Remove '+escH(q.name)}">${delArmed===q.id?'Tap again':'Remove'}</button>`}</li>`).join('')}</ul>
-    <input id="pnew" class="tin" maxlength="16" placeholder="New player name" aria-label="New player name" autocomplete="off">
-    <button class="btn" data-act="profAdd"><b>Add player</b><small>switches to them</small></button>
-    <p><b class="k">Backup.</b> Copy this player’s data to move it to another device, or paste a backup to restore it.</p>
-    <textarea id="pbox" class="tin" rows="4" aria-label="Backup text" spellcheck="false">${escH(boxText)}</textarea>
-    <div class="row2"><button class="btn" data-act="exportP"><b>Copy backup</b></button><button class="btn" data-act="importP"><b>Restore</b><small>replaces this player</small></button></div>
-  </details>`;
-  return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-board-t" tabindex="-1" data-key="board"><div class="card">
-    <div class="ctx-h"><h2 id="dlg-board-t">Scores and badges</h2><button class="chip" data-act="board">Close</button></div>
-    <section class="msec"><h3>${p.av} ${escH(p.name)}</h3><div class="stats">${tile(T.wins,'village wins')}${tile(T.ds.best,'best streak')}${tile(T.atPar,'at or under par')}${tile(T.chn,'challenges')}${tile(T.camp||'–','best campaign')}${tile(n+'/'+ACH.length,'badges')}</div></section>
-    <section class="msec"><h3>Badges</h3><ul class="ach">${ACH.map(a=>`<li class="${have[a.id]?'on':''}"><span class="ic" aria-hidden="true">${have[a.id]?a.ic:'🔒'}</span><b>${a.n}</b><span>${a.d}</span><span class="when">${have[a.id]?'Unlocked '+have[a.id]:'Locked'}</span></li>`).join('')}</ul></section>
-    <section class="msec"><h3>Recent Daily Village wins</h3>${recent?`<ol class="sol">${recent}</ol>`:'<p>Win Daily Village to see it here.</p>'}</section>
-    ${others}
-    ${manage}
-  </div></div>`;
-}
 function chPromptOverlay(){
   if(!chPrompt||tutorialMode||welcomeOpen)return '';
   const c=todayChallenge();if(!c)return '';
-  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily Village #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as Daily Village. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Daily Village</b><small>no extra rule</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
+  return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="chp-t" aria-describedby="chp-p" tabindex="-1" data-key="chprompt"><div class="card"><span class="coach-step">Daily Village #${dayNo(today())} · optional</span><h2 id="chp-t">Take on today’s challenge?</h2><p id="chp-p">${Challenges.text(c)} It uses the same map as Daily Village. Your progress in each version is saved separately, and you can switch later from Menu.</p><div class="coach-actions"><button class="btn" data-act="chNo"><b>Daily Village</b><small>the standard daily map</small></button><button class="btn prim" data-act="chYes"><b>Accept the challenge</b><small>same map, one extra goal</small></button></div></div></div>`;
 }
 function menuOverlay(){
   if(!menuOpen)return '';
-  const s=st,bestD=parseInt(LS.get(bestKey(s))||'0',10);
-  const key=[['var(--forest)','Forest'],['var(--clear)','Cleared'],['var(--field)','Field'],['var(--spent)','Spent'],['var(--blight)','Blight']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
-  const mb=(m,on,l)=>`<button class="chip" data-act="mode" data-m="${m}" aria-pressed="${on}">${l}</button>`;
+  const s=st;
   const rs=tutorialMode?'Restart tutorial':(campaignMode||s.seed)?'Restart':'New game';
-  const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
+  const rsub=tutorialMode?'start the guided run again':reclaimMode?'start a new Reclamation run':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
-    <button class="btn slim prof" data-act="board"><b>${curProfile().av} ${escH(curProfile().name)}</b><small>${Object.keys(achData()).length} of ${ACH.length} badges · scores</small></button>
-    <div class="modes" role="group" aria-label="Game mode">${mb('daily',!tutorialMode&&!!s.seed,'Daily Village')}${mb('practice',!tutorialMode&&!campaignMode&&!s.seed,'Practice')}${mb('campaign',!tutorialMode&&campaignMode,'Campaign')}${mb('tutorial',tutorialMode,'Tutorial')}${`<button class="chip" type="button" disabled aria-disabled="true" title="${reclamationUnlocked()?'Unlocked. This experimental mode is coming soon':'Clear one site in Campaign to unlock'}">Reclamation ${reclamationUnlocked()?'· coming soon':'· locked'}</button>`}</div>
-    <p class="sub" style="margin:0;font-size:12.5px;color:var(--mute)">${reclamationUnlocked()?'Reclamation is unlocked for this browser and is being prepared as an experimental mode.':'Clear one site in Campaign to unlock Reclamation.'}</p>
+    <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, your village, install</small></button></div>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
     <section class="msec">${statsMenu()}</section>
-    ${campaignMode?`<section class="msec"><h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
+    ${campaignMode?`<section class="msec"><h3>${reclaimMode?'Reclamation':'Campaign'} leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
-    <details class="acc"><summary>How to play</summary>
-      <p><b class="k">Story.</b> The land is being swallowed by a living blight. Keep the village fed, gather what you can, and move the tower to new ground before the creeping dark consumes your resources.</p>
-      <p><b class="k">Goal.</b> Earn 60 gold (six scouts at 10 each) and move the tower. ${campaignMode?'In Campaign, each cleared site rolls a new map and carries your remaining gold forward. Continue until stranded.':'Win in as few days as you can. Best so far: <b>'+(bestD?bestD+' days':'none yet')+'</b>.'}</p>
-      <p><b class="k">Turn.</b> Select forest to clear it. Plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one. A shorter old tower holds off fewer Raiders, and the new tower’s top die is the market number. Gold can be raided too.</p>
-      <p><b class="k">Daily Village.</b> A new map every day at your local midnight. Par is the fewest days a solver has found, so it can be beaten. Easy is par 11, Medium 12, Hard 13 or more. Most days also offer an optional challenge on the same map.</p>
-    </details>
-    <details class="acc"><summary>Rules</summary>
-      <p class="rules-intro">A quick reference, grouped by the decisions you make during a run. Open a section when you need its details.</p>
-      <section class="rule-group"><h3>Daily actions</h3><ul>
-        <li>You get <b>2 actions each day</b>. Each homestead adds 1 action from the following day, up to a maximum of 2 bonus actions.</li>
-        <li>You may <b>scout once per day</b>. Scouting moves the top die from the old tower, rolls it, and places it on the new tower. The new top die sets the market number, so prices reset after every scout.</li>
-      </ul></section>
-      <section class="rule-group"><h3>Markets &amp; prices</h3><ul>
-        <li>The market number is the top die on the new tower (4 at the start). Crops sell for <b>3 / 2 / 1 gold</b>; livestock sells for <b>2 / 3 / 5 gold</b> (low, middle, high market number).</li>
-        <li>A <b>Trading Post</b> occupies 1 hex and pays 1 less per item (minimum 1). A <b>Full Market</b> occupies 2 hexes and pays full prices.</li>
-        <li>Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You can also build a Full Market directly. Each wood sells for the crop price at that market.</li>
-      </ul></section>
-      <section class="rule-group"><h3>Fields, stables &amp; homesteads</h3><ul>
-        <li><b>Tend fields</b> harvests every field for 1 crop each. After 4 harvests, a field becomes spent.</li>
-        <li>A <b>stable</b> occupies 2 hexes: the stable and an adjacent cleared hex. Each graze action uses one other cleared neighboring hex and produces ${Core.STABLE_YIELD} livestock.</li>
-        <li><b>Full Markets and homesteads</b> each need an adjacent cleared hex and occupy both hexes.</li>
-      </ul></section>
-      <section class="rule-group"><h3>Blight &amp; raids</h3><ul>
-        <li>Every 3rd day ends with an event. First, Blight takes a random forest, cleared hex, or active field; a field lost this way also loses its crops.</li>
-        <li>Then flip 3 coins and count heads. Subtract <b>Tower Watch</b>: the number of dice left in your old tower divided by 3, rounded down.</li>
-        <li>If 1 remains, lose all crops and livestock. If 2 remain, lose all gold. If 3 remain, lose all three. If all coins are tails, Famine adds 1 more Blight hex.</li>
-      </ul></section>
-      <section class="rule-group"><h3>Winning, campaigns &amp; getting stranded</h3><ul>
-        <li>Move the <b>sixth die</b> to win a standard game.</li>
-        <li>In <b>Campaign</b>, moving the sixth die clears the current site, generates a fresh map, and carries your remaining gold forward. The campaign ends when you become stranded. The leaderboard ranks most sites cleared, then fewest total days.</li>
-        <li>Starting Blight is <b>1d6 − 2 hexes</b> (0 to 4).</li>
-        <li>You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.</li>
-      </ul></section>
-    </details>
-    <details class="acc"><summary>Map key</summary><div class="legend">${key}</div></details>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
-    <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting clears the current player and starts fresh.</p>
-    <button class="btn" data-act="reset"><b>Reset saved data</b><small>${resetArmed?'tap again to erase this player':'erases this player’s saves, streaks and badges'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v8</p>
+    <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
+    <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and trophies'}</small></button></details>
+    <p class="lab ver">Small Numbers Playtest · v7</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1230,12 +1340,15 @@ function afterRender(){
   if(msg){zw=!zw;live.textContent=msg+(zw?'\u200b':'');}
 }
 function render(){
+  if(screen){renderScreen();return;}
+  document.body.classList.remove('onscreen');lastScreen='';
   const s=st;if(!s)return;
   recordCampaign(s);
   if(tutorialMode)tutPrepare(s);document.body.classList.toggle('tutorial',!!tutorialMode);
   const t=Core.tier(s),mk=Core.marketKind(s)||'M',dice=Core.standing(s),w=Core.watch(dice),fields=Core.fieldsLeft(s).length;
   let bestD=parseInt(LS.get(bestKey(s))||'0',10);
   if(s.over&&s.over.kind==='won'&&(!bestD||s.totalDays<bestD)&&(!(challengeMode&&s.ch)||Challenges.status(s,s.ch).state==='complete')){bestD=s.totalDays;LS.set(bestKey(s),String(bestD));}
+  awardBadges();
   const pips=[];for(let k=0;k<2+s.homesActive;k++)pips.push(`<span class="pip ${k<s.actions?'on':''} ${k>=2?'home':''}"></span>`);
   const evt=Core.nextEventIn(s),held=tutHeld(s),evtTxt=held?'Blight held back':evt===0?'Blight tonight':`Blight in ${evt} day${evt>1?'s':''}`;
   const noAct=s.actions<=0||!!s.over,sw=Core.woodValue(s);
@@ -1244,7 +1357,7 @@ function render(){
   const chLab={active:'On track',failed:'Failed',complete:'Complete',missed:'Missed'};
   const chBar=chs?`<div class="chbar ${chs.state}" role="status"><span class="cht">${Challenges.text(s.ch)}</span><span class="chs"><b>${chLab[chs.state]}</b>${chs.note?' · '+chs.note:''}</span></div>`:'';
   const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`${prFor.label} · par ${prFor.days}`:'Outrun the blight';
-  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
+  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:reclaimMode?`Reclamation · ${s.score||0} sites cleared`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
   const evShort=held?'Events held back':evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
   const maxAct=2+s.homesActive,mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
     mRule=Core.hasFullMarket(s)?'full prices':Core.hasTradingPost(s)?'1 less per item':'build one to sell';
@@ -1265,7 +1378,7 @@ function render(){
       ${s.actions<=0&&!s.over?'<span class="hint alert">End the day</span>':`<div class="pips" role="img" aria-label="${s.actions} of ${maxAct} actions left">${pips.join('')}</div>`}</div>
   </div>
   <div class="mapzone">
-    <div class="card mapwrap"><div class="maplab"><span class="lab">Village</span><span class="lab">${unused} free · <span class="${bl?'blt':''}">${bl} lost</span></span></div>
+    <div class="card mapwrap"><div class="maplab"><span class="lab">Village</span><span class="lab">${unused} free · <span class="${bl?'blt':''}">${bl} ${reclaimMode?'to reclaim':'lost'}</span></span></div>
       <div class="blbar" role="img" aria-label="${bl} of 19 hexes lost to blight">${Array.from({length:19},(_,k)=>`<i class="${k<bl?'on':''}"></i>`).join('')}</div>
       <svg viewBox="10 9 260 282" role="group" aria-label="Village map. Arrow keys move between hexes; Enter selects."><defs>
         <linearGradient id="blightFog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111b22"/><stop offset=".5" stop-color="#202b31"/><stop offset="1" stop-color="#080d13"/></linearGradient>
@@ -1287,13 +1400,11 @@ function render(){
     ${btn('tendF','Tend fields',fields?`${fields} field${fields>1?'s':''} · +${fields} crop${fields>1?'s':''}`:'no fields',{dis:noAct||!fields})}
     ${btn('sell','Sell',Core.hasMarket(s)?`crops + stock · ${Core.sellValue(s)}g`:'needs a market',{dis:noAct||!Core.sellValue(s)})}
     ${btn('sellW','Sell wood',Core.hasMarket(s)?`${s.wood} wood · ${sw}g`:'needs a market',{dis:noAct||!sw})}
-    ${btn('scout','Scout',s.scoutedToday?'once per day':'10 gold · move a die',{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)})}
+    ${btn('scout','Scout',Reclaim.gateMsg(s)||(s.scoutedToday?'once per day':'10 gold · move a die'),{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)||!!Reclaim.gateMsg(s)})}
   </div>
   <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}</small></button>
-  ${menuOverlay()}${boardOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}${welcomeOverlay()}${chPromptOverlay()}${achToastHTML()}`;
+  ${menuOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}`;
   morph(app,html);afterRender();
-  if(campaignMode&&(st.score||0)>=1&&LS.get('wmtp.reclamation.unlocked')!=='1'){LS.set('wmtp.reclamation.unlocked','1');announce('Reclamation unlocked.');}
-  if(!achToast.length){const nu=checkAch(st);if(nu.length){achToast=nu;announce('Badge unlocked: '+nu.map(id=>(ACH.find(x=>x.id===id)||{}).n).join(', '));setTimeout(()=>{achToast=[];render();},5200);render();}}
   deltas=null;
   save();
 }
@@ -1312,7 +1423,7 @@ function evOverlay(){
    <p class="verdict" id="ev-v">${verdict}</p><ul class="losses" id="ev-l">${lost}${bl}${e.lost.length||e.blight.length?'':'<li>Nothing lost tonight.</li>'}</ul>
    ${tutorialMode?'<p class="tutnote">This is an event night, held back until now. Blight takes a hex, then three coins are flipped. Each head is a Raider, and Tower Watch cancels as many as it has. Any left over steal your goods, so sell or spend them before an event night. Watch falls as you move dice.</p>':''}<button class="btn prim full" data-act="evok"><b>Continue</b><small>tap to go on</small></button></div></div>`;
 }
-function save(){if(tutorialMode)return;try{const c=JSON.parse(JSON.stringify(st));c.log=(c.log||[]).slice(0,30);LS.set(campaignMode?'wmtp.campaign':challengeMode?'wmtp.challenge':st.seed?'wmtp.daily':'wmtp.save',JSON.stringify({st:c,evSeen,fp:FP}));LS.set('wmtp.mode',campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice');}catch(e){}}
+function save(){if(tutorialMode)return;try{const c=JSON.parse(JSON.stringify(st));c.log=(c.log||[]).slice(0,30);LS.set(reclaimMode?'wmtp.reclaim':campaignMode?'wmtp.campaign':challengeMode?'wmtp.challenge':st.seed?'wmtp.daily':'wmtp.save',JSON.stringify({st:c,evSeen,fp:FP}));LS.set('wmtp.mode',reclaimMode?'reclaim':campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice');}catch(e){}}
 function summary(s){
   const R=s.run||{built:{}},b=R.built||{};
   const plan=(R.fp||0)>0&&!(b.S>0)?'Fields':(b.S>0&&(R.fp||0)<=2)?'Stables':(b.S>0)?'Hybrid':'Undecided';
@@ -1336,10 +1447,10 @@ function overlay(){
 }
 
 function result(r){
+  if(reclaimMode&&st)Reclaim.afterCore(st);
   if(r&&r.fell)note='';else note=r&&r.msg?r.msg:'';
   if(r&&r.moved){sel=null;graze=null;}
 }
-app.addEventListener('input',e=>{if(e.target&&e.target.id==='pbox')boxText=e.target.value;});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'),g=e.target.closest('g[data-i]');
   if(b){doAct(b.dataset.act,b.dataset.i!=null?+b.dataset.i:null,b);return;}
@@ -1351,7 +1462,7 @@ function setHexTab(i){hexTab=i;app.querySelectorAll('g[data-i]').forEach(g=>g.se
 app.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('g[data-i]');if(g&&+g.dataset.i!==hexTab)setHexTab(+g.dataset.i);});
 app.addEventListener('keydown',e=>{
   if(e.key==='Escape'){const d=Array.from(app.querySelectorAll('[role="dialog"]')).pop();if(d){const k=d.dataset.key||'';
-    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k==='board'){e.preventDefault();doAct('board',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='chprompt'){e.preventDefault();doAct('chNo',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
+    if(k==='menu'){e.preventDefault();doAct('menu',null);}else if(k.startsWith('coach')){e.preventDefault();doAct('coachDismiss',null);}else if(k.startsWith('ev')){e.preventDefault();doAct('evok',null);}else if(k==='chprompt'){e.preventDefault();doAct('chNo',null);}else if(k==='welcome'){e.preventDefault();doAct('welcomeSkip',null);}}return;}
   if(!e.target.matches('g[data-i]'))return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();pickHex(+e.target.dataset.i);return;}
   const dir={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -1376,10 +1487,13 @@ let askArmed=false;
 function confirm_(){if(askArmed){askArmed=false;return true;}askArmed=true;note='Choose New game again within 4 seconds to abandon this run.';setTimeout(()=>{askArmed=false;if(note.startsWith('Choose New game again')){note='';render();}},4000);return false;}
 function loadMode(m){
   const seed='tower-'+today();solOpen=false;undoStack=[];
-  const sv=loadSlot(m==='campaign'?'wmtp.campaign':m==='daily'?'wmtp.daily':m==='challenge'?'wmtp.challenge':'wmtp.save',(m==='practice'||m==='campaign')?null:seed);
-  campaignMode=m==='campaign';challengeMode=(m==='challenge');campaignRecorded=false;
-  if(sv){st=sv.st;evSeen=sv.evSeen||0;}else{st=(m==='practice'||m==='campaign')?Core.newGame():Core.newGame(seed);evSeen=0;}
+  const multi=(m==='campaign'||m==='reclaim');
+  const slot={campaign:'wmtp.campaign',reclaim:'wmtp.reclaim',daily:'wmtp.daily',challenge:'wmtp.challenge'}[m]||'wmtp.save';
+  const sv=loadSlot(slot,(m==='practice'||multi)?null:seed);
+  campaignMode=multi;reclaimMode=(m==='reclaim');challengeMode=(m==='challenge');campaignRecorded=false;
+  if(sv){st=sv.st;evSeen=sv.evSeen||0;}else{st=m==='reclaim'?Reclaim.newGame():(m==='practice'||multi)?Core.newGame():Core.newGame(seed);evSeen=0;}
   if(campaignMode)st.campaign=true;else delete st.campaign;
+  if(reclaimMode)st.reclaim=true;else delete st.reclaim;
   if(challengeMode)st.ch=todayChallenge();else delete st.ch;
   sel=null;graze=null;upgradePost=null;buildFootprint=null;copyMsg='';copyBox=false;
 }
@@ -1392,38 +1506,15 @@ function rollover(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover();});
 setInterval(rollover,30000);
 function doAct(a,i,el){
-  note='';let r=null;if(a==='evok'){evSeen=st.ev?st.ev.id:evSeen;render();return;}
+  note='';let r=null;if(a==='evok'){evSeen=st.ev?st.ev.id:evSeen;render();if(!bannerOn&&badgeQ.length)setTimeout(nextBanner,350);return;}
   if(a==='undo'){doUndo();return;}
   if(a==='tutNext'){const i=tutIdx(st);if(TUT[i]&&TUT[i].kind==='tour')tutAcks.push(TUT[i].id);render();return;}
   if(a==='tutBack'){tutAcks.pop();render();return;}
   if(a==='welcomeSkip'){welcomeOpen=false;LS.set('wmtp.welcomed','1');render();return;}
   if(a==='welcomeTutorial'){welcomeOpen=false;LS.set('wmtp.welcomed','1');menuOpen=false;startTutorial(true);render();return;}
-  if(a==='reset'){if(resetArmed){hardReset();return;}resetArmed=true;note='Choose Reset saved data again within 5 seconds to erase this player’s data.';setTimeout(()=>{resetArmed=false;if(note.startsWith('Choose Reset saved data')){note='';}render();},5000);render();return;}
-  if(a!=='profDel')delArmed=null;
-  if(a==='board'){boardOpen=!boardOpen;menuOpen=false;boardMsg='';pendAv=null;render();return;}
-  if(a==='avatar'){pendAv=el.dataset.av;render();return;}
-  if(a==='profSave'){const nm=((document.getElementById('pname')||{}).value||'').trim().slice(0,16)||curProfile().name;
-    PROFILES=PROFILES.map(p=>p.id===PID?Object.assign({},p,{name:nm,av:pendAv||p.av}):p);writeProfiles(PROFILES);pendAv=null;boardMsg='Saved.';render();return;}
-  if(a==='profSwitch'){try{localStorage.setItem(ACT_KEY,el.dataset.id);}catch(e){}location.reload();return;}
-  if(a==='profAdd'){const nm=((document.getElementById('pnew')||{}).value||'').trim().slice(0,16);
-    if(PROFILES.length>=8){boardMsg='Up to 8 players on one device.';render();return;}
-    const id='p'+(Math.max(...PROFILES.map(p=>+p.id.slice(1)))+1),av=AVATARS.find(x=>!PROFILES.some(p=>p.av===x))||AVATARS[0];
-    PROFILES=PROFILES.concat([{id,name:nm||'Player '+id.slice(1),av}]);writeProfiles(PROFILES);try{localStorage.setItem(ACT_KEY,id);}catch(e){}location.reload();return;}
-  if(a==='profDel'){const id=el.dataset.id;if(id===PID)return;
-    if(delArmed!==id){delArmed=id;boardMsg='Tap Remove again to erase that player’s saves and badges.';render();return;}
-    try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,id))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}
-    PROFILES=PROFILES.filter(p=>p.id!==id);writeProfiles(PROFILES);delArmed=null;boardMsg='Player removed.';render();return;}
-  if(a==='exportP'){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,PID))data['wmtp.'+k.slice(PFX.length)]=localStorage.getItem(k);}}catch(e){}
-    const txt=JSON.stringify({game:'wmtt',v:1,name:curProfile().name,av:curProfile().av,data});boxText=txt;const box=document.getElementById('pbox');if(box){box.value=txt;box.select();}
-    let ok=false;try{navigator.clipboard.writeText(txt).then(()=>{boardMsg='Backup copied.';render();},()=>{boardMsg='Select and copy the text in the box.';render();});ok=true;}catch(e){}
-    if(!ok){boardMsg='Select and copy the text in the box.';render();}return;}
-  if(a==='importP'){let o=null;try{o=JSON.parse(((document.getElementById('pbox')||{}).value||'').trim());}catch(e){}
-    if(!o||o.game!=='wmtt'||!o.data||typeof o.data!=='object'){boardMsg='That does not look like a backup from this game.';render();return;}
-    try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(ownRaw(k,PID))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));
-      Object.keys(o.data).forEach(k=>{if(k.startsWith('wmtp.')&&!GLOBAL_KEYS.includes(k)&&typeof o.data[k]==='string')localStorage.setItem(PFX+k.slice(5),o.data[k]);});}catch(e){}
-    PROFILES=PROFILES.map(p=>p.id===PID?Object.assign({},p,{name:String(o.name||p.name).slice(0,16),av:AVATARS.includes(o.av)?o.av:p.av}):p);writeProfiles(PROFILES);location.reload();return;}
+  if(a==='reset'){if(resetArmed){hardReset();return;}resetArmed=true;note='Choose Reset saved data again within 5 seconds to erase everything.';setTimeout(()=>{resetArmed=false;if(note.startsWith('Choose Reset saved data')){note='';}render();},5000);render();return;}
   const before=snap();
-  if(a==='new'){if(tutorialMode){menuOpen=false;startTutorial(false);}else if(st.over||(!st.score&&st.totalDays===0&&st.day===1)||confirm_()){menuOpen=false;solOpen=false;campaignRecorded=false;challengeMode=challengeMode&&!!todayChallenge();st=Core.newGame(campaignMode?null:(st.seed?'tower-'+today():null));if(campaignMode)st.campaign=true;if(challengeMode)st.ch=todayChallenge();copyMsg='';copyBox=false;sel=null;graze=null;upgradePost=null;buildFootprint=null;evSeen=0;}render();return;}
+  if(a==='new'){if(tutorialMode){menuOpen=false;startTutorial(false);}else if(st.over||(!st.score&&st.totalDays===0&&st.day===1)||confirm_()){menuOpen=false;solOpen=false;campaignRecorded=false;challengeMode=challengeMode&&!!todayChallenge();st=reclaimMode?Reclaim.newGame():Core.newGame(campaignMode?null:(st.seed?'tower-'+today():null));if(campaignMode)st.campaign=true;if(reclaimMode)st.reclaim=true;if(challengeMode)st.ch=todayChallenge();copyMsg='';copyBox=false;sel=null;graze=null;upgradePost=null;buildFootprint=null;evSeen=0;}render();return;}
   if(a==='menu'){menuOpen=!menuOpen;render();return;}
   if(a==='sol'){solOpen=!solOpen;render();return;}
   if(a==='deselect'){sel=null;render();return;}
@@ -1432,20 +1523,47 @@ function doAct(a,i,el){
   if(a==='share'){const t=shareText(st);copyBox=false;copyMsg='';
     const fb=()=>{copyBox=true;copyMsg='Select and copy below';render();};
     try{navigator.clipboard.writeText(t).then(()=>{copyMsg='Copied!';render();},fb);}catch(e){fb();}return;}
-  if(a==='mode'){menuOpen=false;const m=el.dataset.m;
+  if(a==='go'){menuOpen=false;go(el.dataset.s,el.dataset.h==='install');return;}
+  if(a==='home'){menuOpen=false;go('home');return;}
+  if(a==='tutHome'){if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}menuOpen=false;go('home');return;}
+  if(a==='back'){screen=(screenFrom===screen)?'home':screenFrom;armed='';friendMsg='';pendingFriend=null;render();return;}
+  if(a==='continue'){screen=null;render();return;}
+  if(a==='playDaily'){LS.set(dvKey(),'plain');doAct('mode',null,{dataset:{m:'daily'}});return;}
+  if(a==='playChallenge'){if(!todayChallenge()){render();return;}LS.set(dvKey(),'ch');doAct('mode',null,{dataset:{m:'daily'}});return;}
+  if(a==='installNow'){if(installEvt){const e=installEvt;installEvt=null;try{e.prompt();}catch(x){}}render();return;}
+  if(a==='installHide'){LS.set('wmtp.installDismissed','1');render();return;}
+  if(a==='pfIcon'){me().icon=el.dataset.v;saveProfiles();render();return;}
+  if(a==='pfColor'){me().color=+el.dataset.v;saveProfiles();render();return;}
+  if(a==='pfTitle'){me().title=el.dataset.v;saveProfiles();render();return;}
+  if(a==='pfSwitch'){reloadFor(el.dataset.v);screen='profile';render();return;}
+  if(a==='pfAdd'){const n=Math.max(...profiles.map(p=>+p.id.slice(1)))+1;profiles.push({id:'p'+n,name:'Player '+n,icon:Meta.AVATARS[n%8],color:n%Meta.COLORS.length,title:'Settler',code:Meta.newId(),named:false});saveProfiles();reloadFor('p'+n);screen='profile';render();return;}
+  if(a==='pfWipe'||a==='pfDel'){const kind=a==='pfWipe'?'wipe':'del';
+    if(armed!==kind){armed=kind;render();setTimeout(()=>{if(armed===kind){armed='';if(screen)render();}},5000);return;}
+    armed='';const id=activeId;wipeKeys(profileKeyTest(id));
+    if(kind==='del'){profiles=profiles.filter(p=>p.id!==id);saveProfiles();reloadFor(profiles[0].id);}else reloadFor(id);
+    screen='profile';friendMsg='';render();return;}
+  if(a==='frCopy'){copyText(myCode(),'Friend code copied.');return;}
+  if(a==='frLink'){copyText(myLink(),'Link copied.');return;}
+  if(a==='frShare'){try{navigator.share({title:'We Must Move the Tower',text:'Add me on We Must Move the Tower.',url:myLink()}).catch(()=>{});}catch(e){}return;}
+  if(a==='frAdd'){const box=document.getElementById('fr-code'),r=Meta.decodeFriend(box?box.value:'');
+    if(!r.ok)friendMsg=r.err;else if(r.f.i===me().code)friendMsg='That is your own code.';else{addFriend(r.f);if(box)box.value='';}render();return;}
+  if(a==='frConfirm'){if(pendingFriend){addFriend(pendingFriend);pendingFriend=null;}render();return;}
+  if(a==='frDismiss'){pendingFriend=null;render();return;}
+  if(a==='frMetric'){boardMetric=el.dataset.v;render();return;}
+  if(a==='frRemove'){const id=el.dataset.v,key='fr:'+id;
+    if(armed!==key){armed=key;render();setTimeout(()=>{if(armed===key){armed='';if(screen)render();}},5000);return;}
+    armed='';const m=friendsMap();delete m[id];LS.set('wmtp.friends',JSON.stringify(m));friendMsg='Removed.';render();return;}
+  if(a==='mode'){menuOpen=false;screen=null;const m=el.dataset.m;
     if(m==='tutorial'){
       if(!tutorialMode){startTutorial(true);}
       sel=null;graze=null;upgradePost=null;buildFootprint=null;copyMsg='';copyBox=false;render();return;
     }
+    if(m==='reclaim'&&!reclamationUnlocked()){screen='home';render();return;}
     const wasTut=tutorialMode;
     if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}
-    const cur=campaignMode?'campaign':st.seed?'daily':'practice';
+    const cur=reclaimMode?'reclaim':campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice';
     if(m===cur&&!wasTut){render();return;}
-    if(m==='daily'){
-      const c=todayChallenge();let v=LS.get(dvKey());
-      if(c&&!v){const sv=loadSlot('wmtp.daily','tower-'+today());
-        if(sv&&startedG(sv.st)){v='plain';LS.set(dvKey(),v);}else{chPrompt=true;render();return;}}
-      loadMode(v==='ch'&&c?'challenge':'daily');render();return;}
+    if(m==='daily'){const c=todayChallenge(),v=LS.get(dvKey());loadMode(v==='ch'&&c?'challenge':'daily');render();return;}
     loadMode(m);render();return;}
   if(a==='dvar'){const v=el.dataset.v;if(v==='ch'&&!todayChallenge()){render();return;}LS.set(dvKey(),v==='ch'?'ch':'plain');menuOpen=false;loadMode(v==='ch'?'challenge':'daily');render();return;}
   if(a==='chYes'||a==='chNo'){chPrompt=false;const c=todayChallenge(),v=(a==='chYes'&&c)?'ch':'plain';LS.set(dvKey(),v);loadMode(v==='ch'?'challenge':'daily');render();return;}
@@ -1454,6 +1572,7 @@ function doAct(a,i,el){
   if(a==='upgrade'){upgradePost=i;render();return;}
   if(a==='cancelUpgrade'){upgradePost=null;render();return;}
   if(a==='clear')r=Core.clear(st,i);
+  else if(a==='reclaim')r=Reclaim.reclaim(st,i);
   else if(a==='field')r=Core.field(st,i);
   else if(a==='P')r=Core.build(st,i,'P');
   else if(a==='M'||a==='S'||a==='H'){buildFootprint={i,t:a};render();return;}
@@ -1461,7 +1580,7 @@ function doAct(a,i,el){
   else if(a==='tendS'){r=Core.tendStable(st,i);if(r.need){graze=i;render();return;}}
   else if(a==='sell')r=Core.sell(st);
   else if(a==='sellW')r=Core.sellWood(st);
-  else if(a==='scout')r=Core.scout(st);
+  else if(a==='scout')r=reclaimMode?Reclaim.scout(st):Core.scout(st);
   else if(a==='end')r=Core.endDay(st);
   result(r);
   if(r&&r.ok){const tm={clear:'clear',field:'field',S:'stable',P:'post',M:'market',tendF:'harvest',tendS:'graze',sell:'sell',sellW:'sellWood',scout:'scout'}[a];if(tm)tutorialAdvance(tm);}
@@ -1472,23 +1591,216 @@ function start(data){
   undoStack=[];
   const seedToday='tower-'+today();let mode=LS.get('wmtp.mode')||'daily';
   if(mode==='challenge'&&!todayChallenge())mode='daily';
-  const sv=mode==='campaign'?loadSlot('wmtp.campaign',null):mode==='daily'?loadSlot('wmtp.daily',seedToday):mode==='challenge'?loadSlot('wmtp.challenge',seedToday):loadSlot('wmtp.save');
-  if(data&&data.st&&data.st.v===2){st=data.st;evSeen=st.ev?st.ev.id:0;challengeMode=!!(st.ch&&todayChallenge());campaignMode=!!st.campaign;}
-  else if(sv&&sv.st&&sv.st.v===2&&Array.isArray(sv.st.hex)&&sv.st.hex.length===19){st=sv.st;evSeen=sv.evSeen||0;challengeMode=mode==='challenge';campaignMode=mode==='campaign';}
-  else{challengeMode=mode==='challenge';campaignMode=mode==='campaign';st=(mode==='practice'||mode==='campaign')?Core.newGame():Core.newGame(seedToday);evSeen=0;}
+  if(mode==='reclaim'&&!reclamationUnlocked())mode='daily';
+  const slot={campaign:'wmtp.campaign',reclaim:'wmtp.reclaim',daily:'wmtp.daily',challenge:'wmtp.challenge'}[mode]||'wmtp.save';
+  const sv=loadSlot(slot,(mode==='practice'||mode==='campaign'||mode==='reclaim')?null:seedToday);
+  const multi=(mode==='campaign'||mode==='reclaim');
+  if(data&&data.st&&data.st.v===2){st=data.st;evSeen=st.ev?st.ev.id:0;challengeMode=!!(st.ch&&todayChallenge());campaignMode=!!st.campaign;reclaimMode=!!st.reclaim;}
+  else if(sv&&sv.st&&sv.st.v===2&&Array.isArray(sv.st.hex)&&sv.st.hex.length===19){st=sv.st;evSeen=sv.evSeen||0;challengeMode=mode==='challenge';campaignMode=multi;reclaimMode=mode==='reclaim';}
+  else{challengeMode=mode==='challenge';campaignMode=multi;reclaimMode=mode==='reclaim';st=mode==='reclaim'?Reclaim.newGame():(mode==='practice'||mode==='campaign')?Core.newGame():Core.newGame(seedToday);evSeen=0;}
   campaignRecorded=!!(campaignMode&&st.over&&st.over.kind==='stranded');
   if(campaignMode)st.campaign=true;else delete st.campaign;
+  if(reclaimMode)st.reclaim=true;else delete st.reclaim;
   if(challengeMode)st.ch=todayChallenge();else delete st.ch;
-  const prog=st.totalDays>0||st.day>1||!!st.run,hist=readStats();
-  welcomeOpen=!LS.get('wmtp.welcomed')&&!prog&&!hist.wins&&!hist.chn&&!hist.camp;
-  chPrompt=false;
-  if(st.seed&&st.seed==='tower-'+today()&&!campaignMode&&!LS.get(dvKey())){
-    if(challengeMode)LS.set(dvKey(),'ch');
-    else if(startedG(st))LS.set(dvKey(),'plain');
-    else if(!welcomeOpen&&todayChallenge())chPrompt=true;
-  }
+  welcomeOpen=false;chPrompt=false;
+  if(st.seed&&st.seed==='tower-'+today()&&!campaignMode&&!LS.get(dvKey())){LS.set(dvKey(),challengeMode?'ch':'plain');}
   render();
 }
+// ======================= v7: profiles, home screen, screens, trophies, friends, overview =======================
+const HERO='data:image/webp;base64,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';
+const MODE_NAME={daily:'Daily Village',challenge:'Daily Village challenge',practice:'Practice',campaign:'Campaign',reclaim:'Reclamation',tutorial:'Tutorial'};
+function curMode(){return tutorialMode?'tutorial':reclaimMode?'reclaim':campaignMode?'campaign':challengeMode?'challenge':(st&&st.seed)?'daily':'practice';}
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
+// ---------- profiles ----------
+const me=()=>profiles.find(p=>p.id===activeId)||profiles[0];
+const saveProfiles=()=>LS.set('wmtp.profiles',JSON.stringify(profiles));
+function setActive(id){activeId=id;PFX=id==='p1'?'':id+'.';LS.set('wmtp.active',id);}
+function loadProfiles(){
+  let a=[];try{a=JSON.parse(LS.get('wmtp.profiles')||'[]');}catch(e){}
+  if(!Array.isArray(a))a=[];
+  a=a.filter(p=>p&&/^p\d+$/.test(p.id));
+  if(!a.length)a=[{id:'p1',name:'Player',icon:'pine',color:0,title:'Settler',code:Meta.newId(),named:false}];
+  a.forEach(p=>{p.name=Meta.cleanName(p.name)||'Player';if(!Meta.AVATARS.includes(p.icon))p.icon='pine';p.color=Math.min(Meta.COLORS.length-1,Math.max(0,p.color|0));if(!/^[a-z0-9]{4,16}$/.test(p.code||''))p.code=Meta.newId();if(!p.title)p.title='Settler';});
+  profiles=a;saveProfiles();
+  let act=LS.get('wmtp.active');if(!profiles.some(p=>p.id===act))act=profiles[0].id;setActive(act);
+}
+const avatar=(p,sz)=>Meta.avatarSVG(p.icon,Meta.COLORS[p.color][1],sz);
+const badgesHave=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
+const friendsMap=()=>{try{return JSON.parse(LS.get('wmtp.friends')||'{}')||{};}catch(e){return{};}};
+function wipeKeys(test){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('wmtp.')&&test(k))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
+const profileKeyTest=id=>id==='p1'?(k=>!GLOBAL_KEYS.has(k)&&!/^wmtp\.p\d+\./.test(k)):(k=>k.startsWith('wmtp.'+id+'.'));
+function reloadFor(id){
+  tutorialMode=false;tutorialSaved=null;challengeMode=false;campaignMode=false;reclaimMode=false;menuOpen=false;undoStack=[];badgeQ.length=0;
+  setActive(id);start({});
+}
+// ---------- badges and their banners ----------
+function badgeCtx(){
+  const s=st,R=s.run||{built:{}},mode=curMode(),won=!!(s.over&&s.over.kind==='won');
+  const pr=(s.seed&&mode!=='campaign'&&mode!=='reclaim')?parFor(s.seed.slice(6)):null;
+  const chs=(mode==='challenge'&&s.ch)?Challenges.status(s,s.ch):null;
+  return{T:readStats(),lost:(R.lc||0)+(R.ll||0)+(R.lgold||0),famine:R.famine||0,mode,won,days:s.totalDays,gold:s.gold,raids:R.raids||0,built:R.built||{},fm:R.fm||0,scouts:R.scouts||0,par:pr?pr.days:null,
+    challengeDone:!!(chs&&chs.state==='complete'),streak:(won&&(mode==='daily'||mode==='challenge'))?readStats().ds.cur:0,
+    campSites:(mode==='campaign')?(s.score||0):0,rcTotal:s.rcTotal||0,siteCleared:s.siteCleared||0,
+    tutorialDone:tutorialMode&&tutN(s)>=TUT.length,friends:Object.keys(friendsMap()).length};
+}
+function awardBadges(){
+  if(!st||!profiles.length)return;
+  const have=badgesHave(),ids=Meta.newlyEarned(badgeCtx(),have);if(!ids.length)return;
+  const day=today();ids.forEach(id=>{have[id]=day;});LS.set('wmtp.ach',JSON.stringify(have));
+  ids.forEach((id,i)=>badgeQ.push({id,i:i+1,n:ids.length}));if(!bannerOn)nextBanner();
+}
+// Every badge gets its own banner and its own celebration, one after another. Banners wait while an event popup is open.
+function nextBanner(){
+  const box=document.getElementById('banners');if(!box)return;
+  if(!screen&&st&&st.ev&&st.ev.id>evSeen){bannerOn=false;return;}
+  const q=badgeQ.shift();if(!q){bannerOn=false;return;}
+  bannerOn=true;const b=Meta.BADGE[q.id],el=document.createElement('div');el.className='banner';el.setAttribute('role','status');
+  const bits=Array.from({length:24},(_,k)=>`<i style="--x:${(k*41)%100}%;--d:${(k%8)*55}ms;--r:${(k*53)%360}deg"></i>`).join('');
+  el.innerHTML=`<div class="bn-medal">${Meta.badgeSVG(q.id,54)}</div><div class="bn-txt"><span class="bn-k">${q.n>1?`Badge ${q.i} of ${q.n}`:'Badge earned'}</span><b>${esc(b.n)}</b><span>${esc(b.d)}</span></div><button class="bn-x" type="button">${badgeQ.length?'Next':'Close'}</button><div class="confetti" aria-hidden="true">${bits}</div>`;
+  box.replaceChildren(el);let done=false;
+  const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.remove();setTimeout(nextBanner,200);},280);};
+  el.querySelector('.bn-x').addEventListener('click',end);setTimeout(end,4800);
+}
+// ---------- friend codes ----------
+function myStats(){const t=readStats();return{streak:t.ds.cur,bestStreak:t.ds.best,wins:t.wins,avg:t.avg,campSites:t.camp,reclaimSites:t.rcl,badges:Object.keys(badgesHave()).length,todayDays:t.today,todayDate:t.today?today():''};}
+const myCode=()=>{const p=me();return Meta.encodeFriend(Meta.snapshot({id:p.code,name:p.name,icon:p.icon,color:p.color},myStats(),Meta.epochDay()));};
+const myLink=()=>location.href.split('#')[0]+'#friend='+myCode();
+function copyText(t,msg){
+  const ok=()=>{friendMsg=msg;render();},fb=()=>{friendMsg='Select the code in the box and copy it.';render();};
+  try{navigator.clipboard.writeText(t).then(ok,fb);}catch(e){fb();}
+}
+function addFriend(f){
+  const m=friendsMap(),had=!!m[f.i];
+  if(!had&&Object.keys(m).length>=40){friendMsg='That is a lot of friends. Remove one first.';return;}
+  m[f.i]=Object.assign({},f,{seen:Meta.epochDay()});
+  LS.set('wmtp.friends',JSON.stringify(m));friendMsg=had?`Updated ${f.n}’s scores.`:`Added ${f.n}.`;awardBadges();
+}
+function boardRows(){
+  const t=readStats(),p=me(),rows=[{me:true,n:p.name,a:Meta.AVATARS.indexOf(p.icon),c:p.color,u:Meta.epochDay(),s:{st:t.ds.cur,w:t.wins,cs:t.camp,rs:t.rcl,td:t.today,tdd:t.today?today():''}}];
+  Object.values(friendsMap()).forEach(f=>rows.push(Object.assign({me:false},f)));
+  const M=boardMetric,td=today();
+  const val={today:r=>(r.s.td>0&&r.s.tdd===td)?r.s.td:null,streak:r=>r.s.st,wins:r=>r.s.w,campaign:r=>r.s.cs,reclaim:r=>r.s.rs}[M];
+  const lowBest=M==='today';
+  const rs=rows.map(r=>Object.assign(r,{v:val(r)}));
+  rs.sort((x,y)=>(x.v==null)-(y.v==null)||(lowBest?x.v-y.v:y.v-x.v)||(x.me?-1:1));
+  return rs;
+}
+const unitFor=(M,v)=>v==null?'–':(M==='today'||M==='streak')?`${v} day${v===1?'':'s'}`:M==='wins'?`${v} win${v===1?'':'s'}`:`${v} site${v===1?'':'s'}`;
+// ---------- screens ----------
+const SCREEN_T={home:'We Must Move the Tower',profile:'Players',trophies:'Trophies',friends:'Friends',overview:'Overview'};
+const scrFrame=(id,body)=>`<div class="scr" data-screen="${id}"><header class="shdr"><button class="chip" data-act="back">Back</button><h1 id="scr-t" tabindex="-1">${SCREEN_T[id]}</h1></header>${body}</div>`;
+const card=(t,b,c)=>`<section class="mcard ${c||''}">${t?`<h3>${t}</h3>`:''}${b}</section>`;
+function resumeInfo(){
+  const s=st,m=curMode();if(!s||(s.over&&m!=='tutorial'))return null;
+  if(m==='tutorial')return{label:'Tutorial',sub:tutN(s)>=TUT.length?'complete':`step ${tutN(s)+1} of ${TUT.length}`};
+  if(!startedG(s))return null;
+  const nm=MODE_NAME[m]+(m==='daily'||m==='challenge'?` #${dayNo(s.seed.slice(6))}`:'');
+  const sub=(m==='campaign'||m==='reclaim')?`site ${s.site} · day ${s.day}`:`day ${s.day} · ${s.scouts} of 6 scouts`;
+  return{label:nm,sub};
+}
+function homeHTML(){
+  const p=me(),t=readStats(),c=todayChallenge(),pr=parFor(today()),have=badgesHave(),nb=Object.keys(have).length,res=resumeInfo();
+  const newbie=!t.wins&&!t.chn&&!t.camp&&!t.rcl&&!startedG(st)&&!have.graduate&&!tutorialMode;
+  const won=t.today>0,dn=LS.get('wmtp.chdone.'+today())==='1',lock=!reclamationUnlocked(),nf=Object.keys(friendsMap()).length;
+  const phead=`<button class="phead" data-act="go" data-s="profile" aria-label="Players. Playing as ${esc(p.name)}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>${esc(p.title)} · ${nb} badge${nb===1?'':'s'}</small></span><em class="chev" aria-hidden="true">›</em></button>`;
+  const hero=`<div class="hero"><img src="${HERO}" alt="" width="132" height="132"><div><h1 id="scr-t" tabindex="-1">We Must Move the Tower</h1><p>Clear the land. Earn 60 gold. Move the tower before the blight takes everything.</p></div></div>`;
+  const cont=res?`<button class="bigplay cont" data-act="continue"><span class="k">Continue</span><b>${esc(res.label)}</b><small>${esc(res.sub)}</small></button>`:'';
+  const learn=newbie?`<button class="bigplay learn" data-act="mode" data-m="tutorial"><span class="k">New here?</span><b>Learn to play</b><small>A guided tour, then practice every action. About 5 minutes.</small></button>`:'';
+  const today_=card('Today',`<div class="tp-h"><b>Daily Village #${dayNo(today())}</b>${pr?`<span class="pill ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>
+    <div class="tfacts">${pr?`<span>Par <b>${pr.days}</b> days</span>`:''}${t.ds.cur?`<span>Streak <b>${t.ds.cur}</b></span>`:''}${won?`<span>Won in <b>${t.today}</b> days</span>`:''}<span>Next in <b id="nextpuz">${nextPuzzleText()}</b></span></div>
+    <div class="row2b"><button class="btn prim" data-act="playDaily"><b>${won?'Play it again':'Play Daily Village'}</b><small>a new map every day</small></button>${c?`<button class="btn" data-act="playChallenge"><b>Challenge${dn?' ✓':''}</b><small>${esc(Challenges.text(c).replace(/^Move the tower /,''))}</small></button>`:''}</div>`,'tcard');
+  const tile=(attrs,name,sub,o)=>`<button class="tile${o&&o.wide?' wide':''}" ${attrs} ${o&&o.dis?'disabled':''}><b>${name}</b><small>${sub}</small></button>`;
+  const modes=`<div class="tiles">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${tile('data-act="mode" data-m="reclaim"','Reclamation',lock?'Finish one Campaign to unlock':'Reclaim blighted sites',{dis:lock,wide:newbie})}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
+  const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Trophies',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
+  const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
+  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v7</p></div>`;
+}
+function profileHTML(){
+  const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
+  const prev=`<div class="pcard">${avatar(p,72)}<div><b class="pn">${esc(p.name)}</b><span>${esc(p.title)}</span><small>${Object.keys(have).length} badges · ${readStats().wins} daily wins</small></div></div>`;
+  const edit=card('Customize',`<label class="fld"><span class="lab">Name</span><input id="pf-name" type="text" maxlength="16" value="${esc(p.name)}" autocomplete="off" autocapitalize="words" spellcheck="false"></label><p class="mute">Use a nickname. Friends see this name.</p>
+    <span class="lab">Avatar</span><div class="pick" role="group" aria-label="Avatar">${Meta.AVATARS.map(a=>`<button class="pk" data-act="pfIcon" data-v="${a}" aria-pressed="${p.icon===a}" aria-label="${a}">${Meta.avatarSVG(a,Meta.COLORS[p.color][1],40)}</button>`).join('')}</div>
+    <span class="lab">Color</span><div class="pick" role="group" aria-label="Color">${Meta.COLORS.map(([n,c],i)=>`<button class="pk sw2" data-act="pfColor" data-v="${i}" aria-pressed="${p.color===i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
+    <span class="lab">Title</span><div class="chips" role="group" aria-label="Title">${titles.map(t=>`<button class="chip" data-act="pfTitle" data-v="${esc(t)}" aria-pressed="${p.title===t}">${esc(t)}</button>`).join('')}</div><p class="mute">More titles unlock with badges.</p>`);
+  const list=card('Players on this device',`<ul class="plist">${profiles.map(q=>`<li>${avatar(q,34)}<span><b>${esc(q.name)}</b><small>${esc(q.title)}</small></span>${q.id===activeId?'<span class="pill easy">Playing</span>':`<button class="chip" data-act="pfSwitch" data-v="${q.id}">Switch</button>`}</li>`).join('')}</ul>
+    <div class="row2b"><button class="btn" data-act="pfAdd" ${profiles.length>=6?'disabled':''}><b>Add a player</b><small>own saves, streaks and trophies</small></button></div>`);
+  const danger=card('Manage this player',`<p class="mute">Each player has separate progress. These cannot be undone.</p><div class="row2b"><button class="btn danger" data-act="pfWipe"><b>${armed==='wipe'?'Press again to erase':'Erase progress'}</b><small>keeps the name and look</small></button>${profiles.length>1?`<button class="btn danger" data-act="pfDel"><b>${armed==='del'?'Press again to delete':'Delete player'}</b><small>removes this player</small></button>`:''}</div>`);
+  return scrFrame('profile',prev+edit+list+danger);
+}
+function trophiesHTML(){
+  const have=badgesHave(),n=Object.keys(have).length;
+  const li=Meta.BADGES.map(b=>{const d=have[b.id];return `<li class="tr ${d?'on':'off'}">${Meta.badgeSVG(b.id,46)}<span><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${d?`<em>Earned ${esc(d)}</em>`:'<em>Not yet earned</em>'}${b.title?`<em>Unlocks the title ${esc(b.title)}</em>`:''}</span></li>`;}).join('');
+  return scrFrame('trophies',card(`${n} of ${Meta.BADGES.length} earned`,`<ul class="trlist">${li}</ul>`));
+}
+function friendsHTML(){
+  const p=me(),code=myCode(),fm=friendsMap(),nf=Object.keys(fm).length;
+  const msg=friendMsg?`<p class="menunote" role="status">${esc(friendMsg)}</p>`:'';
+  const pend=pendingFriend?card('Add this friend?',`<div class="pcard">${Meta.avatarSVG(Meta.AVATARS[pendingFriend.a],Meta.COLORS[pendingFriend.c][1],56)}<div><b class="pn">${esc(pendingFriend.n)}</b><small>Streak ${pendingFriend.s.st} · ${pendingFriend.s.w} wins</small></div></div><div class="row2b"><button class="btn prim" data-act="frConfirm"><b>Add</b></button><button class="btn" data-act="frDismiss"><b>No thanks</b></button></div>`,'tcard'):'';
+  const M=boardMetric,rows=boardRows();
+  const metrics=[['today','Today'],['streak','Streak'],['wins','Wins'],['campaign','Campaign'],['reclaim','Reclamation']];
+  const board=card('Friend board',`<div class="chips" role="group" aria-label="Board">${metrics.map(([k,l])=>`<button class="chip" data-act="frMetric" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>
+    <ol class="board">${rows.map((r,i)=>`<li class="${r.me?'me':''}">${r.v==null?'<span class="rk">–</span>':`<span class="rk">${i+1}</span>`}${Meta.avatarSVG(Meta.AVATARS[r.a]||'pine',Meta.COLORS[r.c][1],34)}<span class="nm"><b>${esc(r.n)}${r.me?' (you)':''}</b><small>${r.me?'live':'sent '+Meta.ageText(r.u)}</small></span><span class="val">${unitFor(M,r.v)}</span>${r.me?'':`<button class="chip sm" data-act="frRemove" data-v="${esc(r.i)}" aria-label="Remove ${esc(r.n)}">${armed==='fr:'+r.i?'Sure?':'Remove'}</button>`}</li>`).join('')}</ol>
+    <p class="mute">${nf?'Scores update when a friend sends you a fresh code.':'Add a friend below to start your board.'} ${M==='today'?'Today shows each person’s result for today’s Daily Village (fewest days first).':''}</p>`);
+  const my=myStats();
+  const share=card('Your friend code',`<p class="mute">Send this to a friend. It holds only what is listed here: your player name, look, streak, wins, best Campaign and Reclamation sites, badge count and today’s result. Nothing is sent anywhere unless you send it.</p>
+    <div class="chips"><span class="pill easy">${esc(p.name)}</span><span class="pill medium">Streak ${my.streak}</span><span class="pill medium">${my.wins} wins</span></div>
+    <textarea class="copybox" readonly rows="3" aria-label="Your friend code" id="fr-mine">${code}</textarea>
+    <div class="row2b"><button class="btn prim" data-act="frCopy"><b>Copy code</b></button><button class="btn" data-act="frLink"><b>Copy link</b></button>${navigator.share?'<button class="btn" data-act="frShare"><b>Share…</b></button>':''}</div>`);
+  const add=card('Add a friend',`<label class="fld"><span class="lab">Paste a friend code or link</span><textarea id="fr-code" rows="3" placeholder="WMTT1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label><button class="btn" data-act="frAdd"><b>Add friend</b><small>pasting a newer code from the same friend updates them</small></button>`);
+  const how=card('',`<details class="acc"><summary>How friend boards work</summary><ul><li>There are no accounts, no server and no sign-in. The game never uploads anything.</li><li>A friend code is plain text. You choose whether and with whom to share it.</li><li>Codes are not checked, so a board is for fun, not for proof.</li><li>Nothing about you is needed beyond a nickname. Pick any name you like.</li></ul></details>`);
+  return scrFrame('friends',msg+pend+board+share+add+how);
+}
+function villageNow(){
+  const s=st,h=s.hex,cnt=t=>h.filter(x=>x.t===t).length,rows=[];
+  const add=(sw,name,n,hint,lt)=>{if(n>0)rows.push(`<li><i class="sw" style="background:${sw}">${lt||''}</i><span><b>${name} <em class="cnt">${n}</em></b><small>${hint}</small></span></li>`);};
+  const left=h.filter(x=>x.t==='f').reduce((a,x)=>a+(4-x.h),0);
+  add('var(--forest)','Forest',cnt('F'),'Select one and press <em>Clear forest</em> for 1 wood.');
+  add('var(--clear)','Cleared land',cnt('C'),'Ready for a field, a market, a stable or a homestead. Stables also graze it.');
+  add('var(--field)','Fields',cnt('f'),`${left} harvest${left===1?'':'s'} left in total. <em>Tend fields</em> collects 1 crop from each.`);
+  add('var(--clear)','Trading Post',cnt('P'),'Your market. Pays 1 less per item. Can be upgraded.','P');
+  add('var(--clear)','Full Market',cnt('M'),'Your market at full prices. Takes 2 hexes.','M');
+  add('var(--clear)','Stable',cnt('S'),`Each <em>Tend this stable</em> grazes a neighbor for ${Core.STABLE_YIELD} livestock.`,'S');
+  add('var(--clear)','Homestead',cnt('H'),'Gives +1 action every day. Takes 2 hexes.','H');
+  add('var(--spent)','Used land',cnt('X'),'Spent land, or the second hex of a two-hex building.');
+  add('var(--blight)','Blight',cnt('B'),reclaimMode?'Lost for now. Select one at the edge and press <em>Reclaim hex</em> to win it back.':'Lost for good. Event nights can add more.');
+  const ctx=tutorialMode?'the tutorial village':`${MODE_NAME[curMode()]}${st.seed?` #${dayNo(st.seed.slice(6))}`:''}, day ${s.day}`;
+  return card('Your village right now',`<p class="mute">This is the game you are playing: ${esc(ctx)}.</p><ul class="vlist">${rows.join('')}</ul>`);
+}
+function overviewHTML(){
+  const R=(t,items,open)=>`<details class="acc"${open?' open':''}><summary>${t}</summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
+  const goal=card('The goal',`<div class="goal"><b>60</b><span>gold, spent as <b>6 scouts</b> at 10 each, one a day, to move the tower.</span></div><p class="mute">Win in as few days as you can. Clear forest for wood, plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one, and the new tower’s top die sets today’s prices.</p><p class="mute story">The land is being swallowed by a living blight. Keep the village fed and move the tower to new ground before the creeping dark consumes everything.</p>`);
+  const turn=card('How a turn works',`<ol class="steps"><li>Select a hex on the map. The panel under it shows what you can do there.</li><li>Press an action. Each costs 1 action. When none are left the day ends by itself.</li><li>The buttons under the panel (<em>Tend fields</em>, <em>Sell</em>, <em>Sell wood</em>, <em>Scout</em>) act on the whole village.</li><li>Press <em>End day</em> when nothing useful is left. Watch the event chip: every 3rd night is an event.</li></ol>`);
+  const modes=card('Ways to play',`<ul class="vlist plain"><li><span><b>Daily Village</b><small>A new map every day at your local midnight, the same for everyone. Par is the fewest days a solver has found, so it can be beaten (Easy is par 11, Medium 12, Hard 13 or more). Most days also offer an optional challenge on the same map.</small></span></li>
+    <li><span><b>Practice</b><small>A random map with nothing at stake.</small></span></li>
+    <li><span><b>Campaign</b><small>Move the tower, then do it again on a fresh map with your gold carried forward, until you are stranded. Ranked by sites cleared, then fewest days.</small></span></li>
+    <li><span><b>Reclamation</b><small>The flip side: you arrive on land already covered in blight. Select a blighted hex at the edge and press <em>Reclaim hex</em> (1 action, +1 wood). You cannot make the sixth scout until every blighted hex is reclaimed. Unlocked by finishing one Campaign.</small></span></li></ul>`);
+  const rules=`<section class="mcard rules"><h3>Rules</h3>`+
+    R('Daily actions',['You get <b>2 actions each day</b>. Each homestead adds 1 action from the following day, up to 2 bonus actions. The day ends when your actions run out, or when you press <em>End day</em>.','You may <b>scout once per day</b>. Scouting moves the top die from the old tower, rolls it, and places it on the new tower. The new top die sets the market number, so prices reset after every scout.'])+
+    R('Markets and prices',['The market number is the top die on the new tower (4 at the start). Crops sell for <b>3 / 2 / 1 gold</b>; livestock for <b>2 / 3 / 5 gold</b> (low, middle, high market number). Wood sells at the crop price.','A <b>Trading Post</b> takes 1 hex and pays 1 less per item (minimum 1). A <b>Full Market</b> takes 2 hexes and pays full prices.','Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You can also build a Full Market directly.'])+
+    R('Fields, stables and homesteads',['<em>Tend fields</em> harvests every field for 1 crop each. After 4 harvests a field is spent.',`A <b>stable</b> takes 2 hexes: itself and an adjacent cleared hex. Each graze uses one other cleared neighbor and produces ${Core.STABLE_YIELD} livestock.`,'Full Markets and homesteads also need an adjacent cleared hex and take both hexes.'])+
+    R('Blight and raids',['Every 3rd day ends with an event. Blight takes a random forest, cleared hex or active field. A field lost this way loses its crops.','Then 3 coins are flipped. Heads minus <b>Tower Watch</b> (old-tower dice divided by 3, rounded down) is how many Raiders get through.','1 Raider takes all crops and livestock. 2 take all your gold. 3 take all three. If every coin is tails, Famine adds 1 more blight hex.'])+
+    R('Reclamation',['The site starts with a patch of blight (6 hexes at site 1, one more at each later site, up to 11).','<em>Reclaim hex</em> works on a blighted hex that touches land which is not blighted. It costs 1 action and returns 1 wood, and the hex becomes cleared land.','Event nights still add blight. The sixth scout, which moves the tower to the next site, is blocked until no blighted hex remains.'])+
+    R('Winning and getting stranded',['Move the <b>sixth die</b> to win a standard game. In Campaign and Reclamation, moving it clears the site, rolls a fresh map and carries your gold forward.','Starting blight in normal games is 1d6 − 2 hexes (0 to 4).','You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.'])+`</section>`;
+  const plat=Meta.platform(navigator.userAgent||'',navigator.maxTouchPoints||0);
+  const order=[plat].concat(['ios','android','desktop'].filter(x=>x!==plat));
+  const inst=`<section class="mcard" id="install"><h3>Add to your home screen</h3>${standalone()?'<p class="mute"><b>You are already using the installed app.</b> It opens full screen and keeps working offline.</p>':`<p class="mute">Install the game and it opens full screen from its own icon, works offline after the first visit, and keeps your progress on this device. It is not an app store download.</p>${installEvt?'<button class="btn prim" data-act="installNow"><b>Install now</b><small>your browser can do this in one tap</small></button>':''}`}
+    ${order.map((k,i)=>`<details class="acc"${i===0&&!standalone()?' open':''}><summary>${Meta.INSTALL[k].name}${i===0?' <span class="tag">YOUR DEVICE</span>':''}</summary><ol class="steps">${Meta.INSTALL[k].steps.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
+    <p class="mute">Not seeing the option? The page may be open inside another app, such as a chat or email app. Open it in your regular browser first. Your progress stays in the browser it was played in.</p></section>`;
+  const hist=card('',`<details class="acc"><summary>Version history</summary>${Meta.CHANGELOG.map(c=>`<h4 class="vh">${esc(c.v)} <small>${esc(c.date)}</small></h4><p class="vt">${esc(c.title)}</p><ul>${c.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`).join('')}</details>`);
+  return scrFrame('overview',goal+turn+villageNow()+modes+rules+inst+hist);
+}
+function screenHTML(){return screen==='profile'?profileHTML():screen==='trophies'?trophiesHTML():screen==='friends'?friendsHTML():screen==='overview'?overviewHTML():homeHTML();}
+let homeJump=false;
+function renderScreen(){
+  document.body.classList.remove('tutorial');document.body.classList.add('onscreen');
+  morph(app,screenHTML());
+  Array.from(app.children).forEach(c=>c.removeAttribute('inert'));
+  if(lastScreen!==screen){lastScreen=screen;lastDlg='';window.scrollTo(0,0);const h=document.getElementById('scr-t');if(h)try{h.focus({preventScroll:true});}catch(e){}
+    live.textContent=(SCREEN_T[screen]||'Home')+' screen'+((zw=!zw)?'\u200b':'');}
+  if(screen==='overview'&&homeJump){homeJump=false;const e=document.getElementById('install');if(e){try{e.scrollIntoView({block:'start'});}catch(x){}}}
+}
+function go(s,jump){if(screen!==s)screenFrom=screen;screen=s;homeJump=!!jump;armed='';friendMsg='';render();}
+
 // Undo: snapshots are kept for the current day only (the night event reveals new information, so a finished day is final).
 (function(){const d0=doAct,p0=pickHex;
   const wrap=fn=>function(...a){
@@ -1506,7 +1818,7 @@ function showFatal(err){
   if(document.getElementById('fatal'))return;
   const f=document.createElement('div');f.id='fatal';f.setAttribute('role','alert');
   f.innerHTML='<p><b>Something went wrong.</b> Reloading usually fixes it. If it keeps happening, reset your saved data (this erases saves, streaks and best scores).</p><div class="row2"><button class="btn" data-fx="reload"><b>Reload</b></button><button class="btn" data-fx="reset"><b>Reset saved data and reload</b></button></div>';
-  f.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='reset')wipeAll(true);location.reload();});
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='reset')wipeAll();location.reload();});
   document.body.appendChild(f);try{console.error(err);}catch(e){}
 }
 window.addEventListener('error',ev=>{if(ev.target&&ev.target!==window)return;showFatal(ev.error||ev.message);});
@@ -1514,7 +1826,17 @@ window.addEventListener('unhandledrejection',ev=>showFatal(ev.reason));
 window.__game=()=>st;
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}
 if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
-const boot=d=>{try{start(d);}catch(e){try{['wmtp.daily','wmtp.challenge','wmtp.save','wmtp.campaign'].forEach(k=>LS.del(k));start({});}catch(e2){showFatal(e2);}}};
+const slotsOff=()=>['wmtp.daily','wmtp.challenge','wmtp.save','wmtp.campaign','wmtp.reclaim'].forEach(k=>LS.del(k));
+const boot=d=>{
+  try{loadProfiles();}catch(e){try{wipeKeys(k=>k==='wmtp.profiles'||k==='wmtp.active');loadProfiles();}catch(e2){}}
+  if(!document.getElementById('banners')){const b=document.createElement('div');b.id='banners';document.body.appendChild(b);}
+  app.addEventListener('change',e=>{if(e.target&&e.target.id==='pf-name'){const p=me();p.name=Meta.cleanName(e.target.value)||p.name;p.named=true;saveProfiles();render();}});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(screen)render();});
+  window.addEventListener('appinstalled',()=>{installEvt=null;LS.set('wmtp.installDismissed','1');if(screen)render();});
+  try{start(d);}catch(e){try{slotsOff();start({});}catch(e2){showFatal(e2);}}
+  try{const h=location.hash||'';if(h.startsWith('#friend=')){const r=Meta.decodeFriend(h);history.replaceState(null,'',location.pathname+location.search);
+    if(r.ok&&r.f.i!==me().code){pendingFriend=r.f;boardMetric='today';go('friends');}else if(!r.ok){friendMsg=r.err;go('friends');}}}catch(e){}
+};
 if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
 })();
 
