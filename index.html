@@ -314,6 +314,8 @@ body{display:flex;flex-direction:column;min-height:100dvh;overflow-x:hidden;padd
 .chbar.complete{border-left-color:var(--good)}
 .chbar.complete .chs b{color:var(--good)}
 .chip:disabled{opacity:.45;cursor:not-allowed}
+.over .parrec{width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--ink);margin:6px 0}
+.over .parrec.good{border:2px solid var(--good);background:color-mix(in srgb,var(--good) 10%,var(--panel))}.over .parrec.good b{color:var(--good);font:800 20px/1.1 var(--display);text-transform:uppercase}
 .over .chres{width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--ink)}
 .over .chres.good{border-color:var(--good)}.over .chres.good b{color:var(--good)}
 .over .chres.bad{border-color:var(--danger)}.over .chres.bad b{color:var(--danger)}
@@ -829,6 +831,12 @@ const Meta=(()=>{
     desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
   };
   const CHANGELOG=[
+    {v:'v8',date:'Dec 21, 2026',by:'built',title:'Your 19 achievements, par recognition, no difficulty tags',notes:[
+      'Trophies now use your 19 achievements exactly (same names, descriptions and ids, so badges earned in your v8 test build carry over), plus 3 for the new features.',
+      'The end screen celebrates finishing a Daily Village at or under par, and shows how far over par you were otherwise.',
+      'Easy / Medium / Hard tags are gone. Par is the only difficulty signal.',
+      'Badge banners are also announced to screen readers.'
+    ]},
     {v:'v7',date:'Dec 21, 2026',by:'built',title:'Home screen, profiles, trophies, friend boards, Reclamation',notes:[
       'New home screen when the app opens. Daily Village, the optional challenge, Practice, Campaign, Reclamation and the Tutorial are all one tap away, so the opening pop-ups are gone.',
       'Local player profiles: pick a name, avatar, colour and title. Each profile keeps its own saves, streaks and trophies. Your existing progress became the first profile.',
@@ -1001,7 +1009,7 @@ function puzzleMenu(){
       ?`<div class="chbox on"><div class="chh"><b>Challenge on</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as Daily Village. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="plain">Play Daily Village instead</button></div>`
       :`<div class="chbox"><div class="chh"><b>Optional challenge</b>${dn}</div><p>${Challenges.text(c)}</p><p class="sub">Same map as this Daily. Progress in each version is saved separately.</p><button class="chip" data-act="dvar" data-v="ch">Take the challenge</button></div>`;
   }
-  return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily Village #${dayNo(d)}</b>${pr?`<span class="badge ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
+  return `<div class="tcard"><h3>Today’s puzzle</h3><div class="tp-h"><b>Daily Village #${dayNo(d)}</b></div>${facts?`<div class="tfacts">${facts}</div>`:''}${ch}<p class="tnext">Next puzzle in <b id="nextpuz">${nextPuzzleText()}</b>, at your local midnight.</p></div>`;
 }
 const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.chbd.'+s.seed:s.seed?'wmtp.bd.'+s.seed:'wmtp.bestd';
  const campaignBoard=()=>{try{return JSON.parse(LS.get('wmtp.campaign.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
@@ -1297,7 +1305,7 @@ function menuOverlay(){
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
     <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and trophies'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v7</p>
+    <p class="lab ver">Small Numbers Playtest · v8</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1356,7 +1364,7 @@ function render(){
   if(chs&&chs.state==='complete')LS.set('wmtp.chdone.'+s.seed.slice(6),'1');
   const chLab={active:'On track',failed:'Failed',complete:'Complete',missed:'Missed'};
   const chBar=chs?`<div class="chbar ${chs.state}" role="status"><span class="cht">${Challenges.text(s.ch)}</span><span class="chs"><b>${chLab[chs.state]}</b>${chs.note?' · '+chs.note:''}</span></div>`:'';
-  const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`${prFor.label} · par ${prFor.days}`:'Outrun the blight';
+  const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`Par ${prFor.days}`:'Outrun the blight';
   const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:reclaimMode?`Reclamation · ${s.score||0} sites cleared`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
   const evShort=held?'Events held back':evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
   const maxAct=2+s.homesActive,mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
@@ -1439,9 +1447,13 @@ function overlay(){
   const chs2=challengeMode&&s.ch?Challenges.status(s,s.ch):null;
   const campaignRes=campaignMode?`<div class="big">${s.score||0}</div><p>sites cleared · ${s.totalDays||0} total days</p><h3>Campaign ranking</h3><p>Ranked by most sites cleared, then fewest days.</p>${campaignRanks()}`:'';
   const chRes=chs2?`<p class="chres ${chs2.state==='complete'?'good':'bad'}"><b>${chs2.state==='complete'?'Challenge complete':'Challenge missed'}</b><br>${Challenges.text(s.ch)}${chs2.state==='complete'||!chs2.note?'':'<br>'+chs2.note}</p>`:'';
+  const prX=won&&!campaignMode&&!reclaimMode&&!tutorialMode&&!challengeMode&&s.seed?parFor(s.seed.slice(6)):null;
+  const parRec=!prX?'':s.totalDays<prX.days?`<p class="parrec good"><b>Under par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} beats par of ${prX.days}. That is faster than the best line a solver found.</p>`
+    :s.totalDays===prX.days?`<p class="parrec good"><b>Par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} matches the best known solution for this map.</p>`
+    :`<p class="parrec"><b>${s.totalDays-prX.days} ${s.totalDays-prX.days===1?'day':'days'} over par</b><br>Par is ${prX.days} days. Play it again to chase it.</p>`;
   return `<div class="over" role="dialog" aria-modal="true" aria-labelledby="res-t" aria-describedby="res-p" tabindex="-1" data-key="end"><div class="card"><h2 id="res-t">${won?'The tower moved!':'Stranded'}</h2>
     <p id="res-p">${won?'The village lives on, far from the blight.':'The blight took the land and left no way to earn 10 gold.'}</p>
-    ${won?`<div class="big">${s.totalDays}</div><p>days${parSuffix(s)} · best ${bestD||s.totalDays}</p>`:''}${chRes}${summary(s)}
+    ${won?`<div class="big">${s.totalDays}</div><p>days${parSuffix(s)} · best ${bestD||s.totalDays}</p>${parRec}`:''}${chRes}${summary(s)}
     <button class="btn full" data-act="share"><b>Copy result</b><small>${copyMsg||'paste it to friends'}</small></button>${copyBox?`<textarea class="copybox" readonly rows="6" aria-label="Result text">${shareText(s)}</textarea>`:''}
     <button class="btn prim full" data-act="new"><b>${won?'Play again':'Try again'}</b><small>${campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight'}</small></button></div></div>`;
 }
@@ -1657,7 +1669,7 @@ function nextBanner(){
   bannerOn=true;const b=Meta.BADGE[q.id],el=document.createElement('div');el.className='banner';el.setAttribute('role','status');
   const bits=Array.from({length:24},(_,k)=>`<i style="--x:${(k*41)%100}%;--d:${(k%8)*55}ms;--r:${(k*53)%360}deg"></i>`).join('');
   el.innerHTML=`<div class="bn-medal">${Meta.badgeSVG(q.id,54)}</div><div class="bn-txt"><span class="bn-k">${q.n>1?`Badge ${q.i} of ${q.n}`:'Badge earned'}</span><b>${esc(b.n)}</b><span>${esc(b.d)}</span></div><button class="bn-x" type="button">${badgeQ.length?'Next':'Close'}</button><div class="confetti" aria-hidden="true">${bits}</div>`;
-  box.replaceChildren(el);let done=false;
+  box.replaceChildren(el);try{zw=!zw;live.textContent='Badge earned: '+b.n+'. '+b.d+(zw?'\u200b':'');}catch(e){}let done=false;
   const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.remove();setTimeout(nextBanner,200);},280);};
   el.querySelector('.bn-x').addEventListener('click',end);setTimeout(end,4800);
 }
@@ -1706,14 +1718,14 @@ function homeHTML(){
   const hero=`<div class="hero"><img src="${HERO}" alt="" width="132" height="132"><div><h1 id="scr-t" tabindex="-1">We Must Move the Tower</h1><p>Clear the land. Earn 60 gold. Move the tower before the blight takes everything.</p></div></div>`;
   const cont=res?`<button class="bigplay cont" data-act="continue"><span class="k">Continue</span><b>${esc(res.label)}</b><small>${esc(res.sub)}</small></button>`:'';
   const learn=newbie?`<button class="bigplay learn" data-act="mode" data-m="tutorial"><span class="k">New here?</span><b>Learn to play</b><small>A guided tour, then practice every action. About 5 minutes.</small></button>`:'';
-  const today_=card('Today',`<div class="tp-h"><b>Daily Village #${dayNo(today())}</b>${pr?`<span class="pill ${pr.label.toLowerCase()}">${pr.label}</span>`:''}</div>
+  const today_=card('Today',`<div class="tp-h"><b>Daily Village #${dayNo(today())}</b></div>
     <div class="tfacts">${pr?`<span>Par <b>${pr.days}</b> days</span>`:''}${t.ds.cur?`<span>Streak <b>${t.ds.cur}</b></span>`:''}${won?`<span>Won in <b>${t.today}</b> days</span>`:''}<span>Next in <b id="nextpuz">${nextPuzzleText()}</b></span></div>
     <div class="row2b"><button class="btn prim" data-act="playDaily"><b>${won?'Play it again':'Play Daily Village'}</b><small>a new map every day</small></button>${c?`<button class="btn" data-act="playChallenge"><b>Challenge${dn?' ✓':''}</b><small>${esc(Challenges.text(c).replace(/^Move the tower /,''))}</small></button>`:''}</div>`,'tcard');
   const tile=(attrs,name,sub,o)=>`<button class="tile${o&&o.wide?' wide':''}" ${attrs} ${o&&o.dis?'disabled':''}><b>${name}</b><small>${sub}</small></button>`;
   const modes=`<div class="tiles">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${tile('data-act="mode" data-m="reclaim"','Reclamation',lock?'Finish one Campaign to unlock':'Reclaim blighted sites',{dis:lock,wide:newbie})}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
   const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Trophies',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
   const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
-  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v7</p></div>`;
+  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8</p></div>`;
 }
 function profileHTML(){
   const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
@@ -1770,7 +1782,7 @@ function overviewHTML(){
   const R=(t,items,open)=>`<details class="acc"${open?' open':''}><summary>${t}</summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
   const goal=card('The goal',`<div class="goal"><b>60</b><span>gold, spent as <b>6 scouts</b> at 10 each, one a day, to move the tower.</span></div><p class="mute">Win in as few days as you can. Clear forest for wood, plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one, and the new tower’s top die sets today’s prices.</p><p class="mute story">The land is being swallowed by a living blight. Keep the village fed and move the tower to new ground before the creeping dark consumes everything.</p>`);
   const turn=card('How a turn works',`<ol class="steps"><li>Select a hex on the map. The panel under it shows what you can do there.</li><li>Press an action. Each costs 1 action. When none are left the day ends by itself.</li><li>The buttons under the panel (<em>Tend fields</em>, <em>Sell</em>, <em>Sell wood</em>, <em>Scout</em>) act on the whole village.</li><li>Press <em>End day</em> when nothing useful is left. Watch the event chip: every 3rd night is an event.</li></ol>`);
-  const modes=card('Ways to play',`<ul class="vlist plain"><li><span><b>Daily Village</b><small>A new map every day at your local midnight, the same for everyone. Par is the fewest days a solver has found, so it can be beaten (Easy is par 11, Medium 12, Hard 13 or more). Most days also offer an optional challenge on the same map.</small></span></li>
+  const modes=card('Ways to play',`<ul class="vlist plain"><li><span><b>Daily Village</b><small>A new map every day at your local midnight, the same for everyone. Par is the fewest days a solver has found, so it can be beaten. Most days also offer an optional challenge on the same map.</small></span></li>
     <li><span><b>Practice</b><small>A random map with nothing at stake.</small></span></li>
     <li><span><b>Campaign</b><small>Move the tower, then do it again on a fresh map with your gold carried forward, until you are stranded. Ranked by sites cleared, then fewest days.</small></span></li>
     <li><span><b>Reclamation</b><small>The flip side: you arrive on land already covered in blight. Select a blighted hex at the edge and press <em>Reclaim hex</em> (1 action, +1 wood). You cannot make the sixth scout until every blighted hex is reclaimed. Unlocked by finishing one Campaign.</small></span></li></ul>`);
