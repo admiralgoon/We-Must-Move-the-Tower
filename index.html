@@ -448,6 +448,7 @@ body.onscreen #app{display:block;min-height:0;max-width:520px}
 .avatar,.medal{display:block;flex:none}
 .hero{display:flex;gap:14px;align-items:center}
 .hero img{border-radius:18px;flex:none;border:1px solid var(--line);background:var(--panel)}
+.hero h1 .tl{display:block}.hero h1{font-size:34px}
 .hero p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.35}
 .bigplay{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--ink);cursor:pointer;min-height:86px}
 .bigplay .k{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
@@ -1651,7 +1652,7 @@ function homeHTML(){
   const newbie=!t.wins&&!t.chn&&!t.camp&&!startedG(st)&&!have.graduate&&!tutorialMode;
   const won=t.today>0,dn=LS.get('wmtp.chdone.'+today())==='1',nf=Object.keys(friendsMap()).length;
   const phead=`<button class="phead" data-act="go" data-s="profile" aria-label="Players. Playing as ${esc(p.name)}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>${esc(p.title)} · ${nb} badge${nb===1?'':'s'}</small></span><em class="chev" aria-hidden="true">›</em></button>`;
-  const hero=`<div class="hero"><img src="${HERO}" alt="" width="132" height="132"><div><h1 id="scr-t" tabindex="-1">We Must Move the Tower</h1><p>Clear the land. Earn 60 gold. Move the tower before the blight takes everything.</p></div></div>`;
+  const hero=`<div class="hero"><img src="${HERO}" alt="" width="132" height="132"><div><h1 id="scr-t" tabindex="-1"><span class="tl">We Must</span> <span class="tl">Move</span> <span class="tl">The Tower</span></h1><p>Clear the land. Earn 60 gold. Move the tower before the blight takes everything.</p></div></div>`;
   const cont=res?`<button class="bigplay cont" data-act="continue"><span class="k">Continue</span><b>${esc(res.label)}</b><small>${esc(res.sub)}</small></button>`:'';
   const learn=newbie?`<button class="bigplay learn" data-act="mode" data-m="tutorial"><span class="k">New here?</span><b>Learn to play</b><small>A guided tour, then practice every action. About 5 minutes.</small></button>`:'';
   const today_=card('Today',`<div class="tp-h"><b>Daily Village #${dayNo(today())}</b></div>
