@@ -475,7 +475,8 @@ textarea{resize:vertical;min-height:72px}.copybox{font:500 12px ui-monospace,Men
 .pick,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .pk{min-width:48px;min-height:48px;display:grid;place-items:center;border:2.5px solid transparent;border-radius:50%;padding:2px;background:none;cursor:pointer}
 .pk[aria-pressed="true"]{border-color:var(--ink)}.sw2 i{display:block;width:34px;height:34px;border-radius:50%}
-.chips .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.tlist li{display:flex;align-items:center;gap:10px}.tlist small{color:var(--mute);font-size:12.5px;line-height:1.3}.tlist .chip{flex:none;min-width:104px}.tlist .off .chip{opacity:.55}
+.chips .chip[aria-pressed="true"],.tlist .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .chip.sm{min-height:34px;padding:2px 10px}
 .plist,.trlist,.vlist,.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .plist li{display:flex;align-items:center;gap:10px}.plist li>span:first-of-type{flex:1;min-width:0}.plist b,.plist small{display:block}.plist small{color:var(--mute);font-size:12.5px}
@@ -768,7 +769,7 @@ const Meta=(()=>{
   };
   const AVATARS=['pine','tower','wheat','sheep','coin','flag','rock','sun'];
   const COLORS=[['Forest','#2f7d4f'],['Amber','#8f5b00'],['Rust','#b04d09'],['Lake','#2a6496'],['Violet','#7a4fa3'],['Rose','#b0345f']];
-  const BASE_TITLES=['Settler','Scout','Warden','Wanderer','Tower Keeper'];
+  const BASE_TITLES=['Settler'];
   const cleanName=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
   const newId=()=>{try{const a=new Uint8Array(6);crypto.getRandomValues(a);return Array.from(a,x=>(x%36).toString(36)).join('');}catch(e){return Math.random().toString(36).slice(2,8);}};
   const avatarSVG=(icon,color,size)=>`<svg class="avatar" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="${esc(color)}"/><g transform="translate(10 10)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]||ICONS.pine}</g></svg>`;
@@ -777,17 +778,17 @@ const Meta=(()=>{
     ['tutorial','🎓','Learned the ropes','Finish the tutorial.','Apprentice',c=>!!c.tutorialDone],
     ['win1','🏰','Tower moved','Win Daily Village.','Tower Mover',c=>c.T.wins>=1],
     ['win10','🌾','Regular','Win Daily Village 10 times.',0,c=>c.T.wins>=10],
-    ['win30','🛡️','Veteran','Win Daily Village 30 times.',0,c=>c.T.wins>=30],
+    ['win30','🛡️','Veteran','Win Daily Village 30 times.','Tower Keeper',c=>c.T.wins>=30],
     ['st3','🔥','Three in a row','Win Daily Village 3 days running.',0,c=>c.T.ds.best>=3],
     ['st7','📅','Week of towers','Win Daily Village 7 days running.','Warden',c=>c.T.ds.best>=7],
     ['st30','🌙','Unbroken','Win Daily Village 30 days running.',0,c=>c.T.ds.best>=30],
     ['par1','🎯','Par for the course','Win Daily Village at or under par.',0,c=>c.T.atPar>=1],
     ['par10','🏹','Sharpshooter','Win Daily Village at or under par 10 times.',0,c=>c.T.atPar>=10],
     ['under','⚡','Better than par','Win Daily Village in fewer days than par.','Pathfinder',c=>real(c)&&c.won&&c.par!=null&&c.days<c.par],
-    ['ch1','⚔️','Challenger','Complete a daily challenge.',0,c=>c.T.chn>=1],
+    ['ch1','⚔️','Challenger','Complete a daily challenge.','Scout',c=>c.T.chn>=1],
     ['ch10','🦊','Challenge seeker','Complete 10 daily challenges.',0,c=>c.T.chn>=10],
     ['camp2','🐴','Second site','Clear 2 sites in one Campaign.',0,c=>c.T.camp>=2],
-    ['camp5','🧭','Wanderer','Clear 5 sites in one Campaign.',0,c=>c.T.camp>=5],
+    ['camp5','🧭','Wanderer','Clear 5 sites in one Campaign.','Wanderer',c=>c.T.camp>=5],
     ['prac','🎲','Practice makes progress','Win a Practice game.',0,c=>c.T.bestPractice>0],
     ['clean','🐑','Untouched','Win without Raiders taking anything.',0,c=>real(c)&&c.won&&!c.lost],
     ['home2','🏠','Full house','Win with 2 homesteads built.',0,c=>real(c)&&c.won&&(c.built.H||0)>=2],
@@ -801,6 +802,8 @@ const Meta=(()=>{
   const badgeSVG=(id,size)=>{const b=BADGE[id];return `<svg class="medal" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5" class="m-ring"/><circle cx="22" cy="22" r="16" class="m-in"/><text x="22" y="29" text-anchor="middle" font-size="19">${b?b.em:'⭐'}</text></svg>`;};
   const newlyEarned=(ctx,have)=>BADGES.filter(b=>!have[b.id]&&b.test(ctx)).map(b=>b.id);
   const titlesFor=have=>BASE_TITLES.concat(BADGES.filter(b=>b.title&&have[b.id]).map(b=>b.title));
+  // Every title with how it is earned, for the profile screen.
+  const titleList=have=>BASE_TITLES.map(t=>({t,on:true,base:true,how:'Everyone starts with this one.'})).concat(BADGES.filter(b=>b.title).map(b=>({t:b.title,on:!!have[b.id],how:b.n+': '+b.d.replace(/\.$/,'')+'.'})));
   // ---------- friend codes: no server, no accounts. A code is plain text you choose to share. ----------
   const clampInt=(v,lo,hi)=>{v=Math.round(Number(v));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):lo;};
   const fnv=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
@@ -834,6 +837,7 @@ const Meta=(()=>{
       'The Restoration (burn and tend) prototype is gone: its mode, tutorial, rules, home tiles, friend-board column, and the First Light and Clean Slate trophies. The game is back to the rules you designed.',
       'The locked Reclamation button from the v6 test build, and the Reclamation mode added in v7, are removed too. Nothing else about the rules changed.',
       'Any old Restoration save on a device is ignored and cleared with the other saved data.',
+      'Titles: Warden was unlocked for everyone from the start instead of by the Week of towers badge. Now only Settler is free. Each title on your profile shows how it is earned, and locked ones are greyed out. Scout (Challenger), Wanderer (Wanderer) and Tower Keeper (Veteran) now come from badges too. A title you have not earned reverts to Settler.',
       'Par re-checked on all 380 dates. Eleven dates had a par that a solver could beat, so they were lowered by one day (Jan 6, 17 and 20, Feb 20 and 28, Mar 9, 14 and 16, May 7, Aug 26 and Oct 29, 2027). All 380 challenge solutions still replay as wins.'
     ]},
     {v:'v8',date:'Dec 21, 2026',by:'built',title:'Your 19 achievements, par recognition, no difficulty tags',notes:[
@@ -880,7 +884,7 @@ const Meta=(()=>{
       'Original build: Daily (UTC), Practice and an 8-step tutorial in one scrolling column.',
       'Hex map with terrain art, market die and prices, Old and New towers with Tower Watch, event nights, field log, rules, run summary, share text and best days.']}
   ];
-  return{esc,ICONS,AVATARS,COLORS,BASE_TITLES,cleanName,newId,avatarSVG,BADGES,BADGE,badgeSVG,newlyEarned,titlesFor,snapshot,encodeFriend,decodeFriend,epochDay,ageText,platform,INSTALL,CHANGELOG};
+  return{esc,ICONS,AVATARS,COLORS,BASE_TITLES,cleanName,newId,avatarSVG,BADGES,BADGE,badgeSVG,newlyEarned,titlesFor,titleList,snapshot,encodeFriend,decodeFriend,epochDay,ageText,platform,INSTALL,CHANGELOG};
 })();
 </script>
 <script id="ui">
@@ -1234,11 +1238,11 @@ function menuOverlay(){
   const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
-    <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, your village, install</small></button></div>
+    <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, install help</small></button></div>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
-    <section class="msec">${statsMenu()}</section>
+    <button class="btn slim" data-act="go" data-s="profile"><b>Player profile</b><small>your stats, name and look</small></button>
     ${campaignMode?`<section class="msec"><h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
@@ -1390,7 +1394,7 @@ function overlay(){
   const prX=won&&!campaignMode&&!tutorialMode&&!challengeMode&&s.seed?parFor(s.seed.slice(6)):null;
   const parRec=!prX?'':s.totalDays<prX.days?`<p class="parrec good"><b>Under par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} beats par of ${prX.days}. That is faster than the best line a solver found.</p>`
     :s.totalDays===prX.days?`<p class="parrec good"><b>Par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} matches the best known solution for this map.</p>`
-    :`<p class="parrec"><b>${s.totalDays-prX.days} ${s.totalDays-prX.days===1?'day':'days'} over par</b><br>Par is ${prX.days} days. Play it again to chase it.</p>`;
+    :'';
   return `<div class="over" role="dialog" aria-modal="true" aria-labelledby="res-t" aria-describedby="res-p" tabindex="-1" data-key="end"><div class="card"><h2 id="res-t">${won?'The tower moved!':'Stranded'}</h2>
     <p id="res-p">${won?'The village lives on, far from the blight.':'The blight took the land and left no way to earn 10 gold.'}</p>
     ${won?`<div class="big">${s.totalDays}</div><p>days${parSuffix(s)} · best ${bestD||s.totalDays}</p>${parRec}`:''}${chRes}${summary(s)}
@@ -1574,6 +1578,7 @@ function loadProfiles(){
   let act=LS.get('wmtp.active');if(!profiles.some(p=>p.id===act))act=profiles[0].id;setActive(act);
 }
 const avatar=(p,sz)=>Meta.avatarSVG(p.icon,Meta.COLORS[p.color][1],sz);
+function fixTitle(){const p=me();if(!Meta.titlesFor(badgesHave()).includes(p.title)){p.title='Settler';saveProfiles();}}
 const badgesHave=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
 const friendsMap=()=>{try{return JSON.parse(LS.get('wmtp.friends')||'{}')||{};}catch(e){return{};}};
 function wipeKeys(test){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('wmtp.')&&test(k))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}}
@@ -1648,6 +1653,7 @@ function resumeInfo(){
   return{label:nm,sub};
 }
 function homeHTML(){
+  fixTitle();
   const p=me(),t=readStats(),c=todayChallenge(),pr=parFor(today()),have=badgesHave(),nb=Object.keys(have).length,res=resumeInfo();
   const newbie=!t.wins&&!t.chn&&!t.camp&&!startedG(st)&&!have.graduate&&!tutorialMode;
   const won=t.today>0,dn=LS.get('wmtp.chdone.'+today())==='1',nf=Object.keys(friendsMap()).length;
@@ -1666,15 +1672,16 @@ function homeHTML(){
 }
 function profileHTML(){
   const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
+  fixTitle();
   const prev=`<div class="pcard">${avatar(p,72)}<div><b class="pn">${esc(p.name)}</b><span>${esc(p.title)}</span><small>${Object.keys(have).length} badges · ${readStats().wins} daily wins</small></div></div>`;
   const edit=card('Customize',`<label class="fld"><span class="lab">Name</span><input id="pf-name" type="text" maxlength="16" value="${esc(p.name)}" autocomplete="off" autocapitalize="words" spellcheck="false"></label><p class="mute">Use a nickname. Friends see this name.</p>
     <span class="lab">Avatar</span><div class="pick" role="group" aria-label="Avatar">${Meta.AVATARS.map(a=>`<button class="pk" data-act="pfIcon" data-v="${a}" aria-pressed="${p.icon===a}" aria-label="${a}">${Meta.avatarSVG(a,Meta.COLORS[p.color][1],40)}</button>`).join('')}</div>
     <span class="lab">Color</span><div class="pick" role="group" aria-label="Color">${Meta.COLORS.map(([n,c],i)=>`<button class="pk sw2" data-act="pfColor" data-v="${i}" aria-pressed="${p.color===i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
-    <span class="lab">Title</span><div class="chips" role="group" aria-label="Title">${titles.map(t=>`<button class="chip" data-act="pfTitle" data-v="${esc(t)}" aria-pressed="${p.title===t}">${esc(t)}</button>`).join('')}</div><p class="mute">More titles unlock with badges.</p>`);
+    <span class="lab">Title</span><ul class="tlist">${Meta.titleList(have).map(x=>`<li class="${x.on?'on':'off'}"><button class="chip" data-act="pfTitle" data-v="${esc(x.t)}" aria-pressed="${p.title===x.t}" ${x.on?'':'disabled'}>${esc(x.t)}</button><small>${x.base?'':(x.on?'Earned: ':'Locked: ')}${esc(x.how)}</small></li>`).join('')}</ul>`);
   const list=card('Players on this device',`<ul class="plist">${profiles.map(q=>`<li>${avatar(q,34)}<span><b>${esc(q.name)}</b><small>${esc(q.title)}</small></span>${q.id===activeId?'<span class="pill easy">Playing</span>':`<button class="chip" data-act="pfSwitch" data-v="${q.id}">Switch</button>`}</li>`).join('')}</ul>
     <div class="row2b"><button class="btn" data-act="pfAdd" ${profiles.length>=6?'disabled':''}><b>Add a player</b><small>own saves, streaks and trophies</small></button></div>`);
   const danger=card('Manage this player',`<p class="mute">Each player has separate progress. These cannot be undone.</p><div class="row2b"><button class="btn danger" data-act="pfWipe"><b>${armed==='wipe'?'Press again to erase':'Erase progress'}</b><small>keeps the name and look</small></button>${profiles.length>1?`<button class="btn danger" data-act="pfDel"><b>${armed==='del'?'Press again to delete':'Delete player'}</b><small>removes this player</small></button>`:''}</div>`);
-  return scrFrame('profile',prev+edit+list+danger);
+  return scrFrame('profile',prev+`<section class="mcard">${statsMenu()}</section>`+edit+list+danger);
 }
 function trophiesHTML(){
   const have=badgesHave(),n=Object.keys(have).length;
