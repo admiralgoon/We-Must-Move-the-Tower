@@ -498,6 +498,8 @@ textarea{resize:vertical;min-height:72px}.copybox{font:500 12px ui-monospace,Men
 .menutop{margin:2px 0}
 .msec{border-top:1px solid var(--line);padding-top:8px}
 .btn.danger{border-color:var(--danger)}.btn.danger b{color:var(--danger)}
+.flame{animation:flick 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes flick{from{transform:scale(1)}to{transform:scale(1.08,.94)}}@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+.tower-progress[hidden],.tcol[hidden]{display:none!important}
 .hex.rec{stroke:var(--accent);stroke-width:3.5;stroke-dasharray:5 3}
 #banners{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));z-index:70;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
 .banner{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;max-width:470px;width:100%;padding:12px 14px;border-radius:16px;background:var(--ink);color:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:bnIn .45s cubic-bezier(.2,1.2,.3,1) both}
@@ -793,8 +795,8 @@ const Meta=(()=>{
     ['famine','🌲','Famine survivor','Win after a Famine night.',0,c=>real(c)&&c.won&&c.famine>=1],
     ['raids','🐻','Hard knocks','Win after 2 or more Raids got through.',0,c=>real(c)&&c.won&&c.raids>=2],
     // New in v7, for the features added in this version
-    ['first_light','🌱','First Light','Reclaim your first blighted hex.',0,c=>real(c)&&c.rcTotal>=1],
-    ['clean_slate','☀️','Clean Slate','Clear a whole Reclamation site and move on.','Reclaimer',c=>real(c)&&c.mode==='reclaim'&&c.siteCleared>=1],
+    ['first_light','🌱','First Light','Burn out your first blighted hex.',0,c=>real(c)&&c.rcTotal>=1],
+    ['clean_slate','☀️','Clean Slate','Restore a whole site in Restoration mode.','Restorer',c=>real(c)&&c.mode==='reclaim'&&c.siteCleared>=1],
     ['good_company','🤝','Good Company','Add your first friend.',0,c=>c.friends>=1]
   ];
   const BADGES=ACH.map(([id,em,n,d,title,test])=>({id,em,n,d,title:title||undefined,test}));
@@ -831,11 +833,13 @@ const Meta=(()=>{
     desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
   };
   const CHANGELOG=[
-    {v:'v8',date:'Dec 21, 2026',by:'built',title:'Your 19 achievements, par recognition, no difficulty tags',notes:[
+    {v:'v8',date:'Dec 21, 2026',by:'built',title:'Your 19 achievements, par recognition, no difficulty tags, Restoration prototype',notes:[
       'Trophies now use your 19 achievements exactly (same names, descriptions and ids, so badges earned in your v8 test build carry over), plus 3 for the new features.',
       'The end screen celebrates finishing a Daily Village at or under par, and shows how far over par you were otherwise.',
       'Easy / Medium / Hard tags are gone. Par is the only difficulty signal.',
-      'Badge banners are also announced to screen readers.'
+      'Badge banners are also announced to screen readers.',
+      'Reclamation is reworked into Restoration (prototype): burn out the blight (1 action, 1 wood), tend the fire (1 action). A fire never goes out by itself: every night it scorches the healthy land it stands on for good (whole buildings too) and spreads to a neighbouring hex of any kind, so every fire needs its own tending, 3 actions a day, optional fire watch for 3 gold. No scouting; a site is restored when the blight is gone.',
+      'A separate Restoration tutorial (about 3 minutes) teaches burning, tending, the fire watch and what an untended fire takes.'
     ]},
     {v:'v7',date:'Dec 21, 2026',by:'built',title:'Home screen, profiles, trophies, friend boards, Reclamation',notes:[
       'New home screen when the app opens. Daily Village, the optional challenge, Practice, Campaign, Reclamation and the Tutorial are all one tap away, so the opening pop-ups are gone.',
@@ -879,64 +883,139 @@ const Meta=(()=>{
 })();
 </script>
 <script id="reclaim">
-// Reclamation: a rules extension on top of Core (the engine is untouched, so saves and the verified daily puzzles
-// are unaffected). You arrive at a site already covered in blight. Reclaim every blighted hex, then you may make
-// the sixth scout that moves the tower to the next site.
+// Restoration: a rules extension on top of Core (the engine is untouched, so saves and the verified daily puzzles
+// are unaffected). You arrive at a site covered in blight and win it back by fire.
+//   Burn out the blight: 1 action + wood (+ gold, if CFG says so). A blighted hex at the edge becomes a fire.
+//   Tend the fire: 1 action. Blight burns clean and becomes cleared land; healthy land is saved.
+//   A fire never goes out by itself. Every night each untended fire (1) scorches the healthy land it stands on for good
+//   (a whole building at once), and (2) spreads to the lowest-numbered neighbouring hex of any kind, which catches fire.
+//   Fires on blight stay blight until tended. Every fire needs its own tending.
+// A site is restored when no blight and no fire remain. Then the next, more blighted site begins.
 const Reclaim=(()=>{
-  const ADJ=Core.ADJ,GAIN=1; // reclaiming costs 1 action and returns 1 wood, like clearing a forest
-  const startBlight=site=>Math.min(11,5+site);
+  const ADJ=Core.ADJ;
+  const CFG={burnWood:1,burnGold:0,startBase:3,startCap:10,bonusActions:1,watchGold:3,spreadCount:1};
+  const startBlight=site=>Math.min(CFG.startCap,CFG.startBase+site);
   const left=s=>s.hex.reduce((n,h)=>n+(h.t==='B'?1:0),0);
-  const frontier=(s,i)=>!!s.hex[i]&&s.hex[i].t==='B'&&ADJ[i].some(k=>s.hex[k].t!=='B');
+  const fires=s=>s.fire||[];
+  const burning=(s,i)=>fires(s).some(f=>f.i===i);
+  const frontier=(s,i)=>!!s.hex[i]&&s.hex[i].t==='B'&&!burning(s,i)&&ADJ[i].some(k=>s.hex[k].t!=='B');
   const log=(s,m,k)=>{s.log.unshift({m,k:k||'',d:s.day,t:s.site});if(s.log.length>60)s.log.length=60;};
   const tidy=s=>{const e=s.log[0];if(e&&/ended early\.$/.test(e.m))e.m=e.m.replace(/ ended early\.$/,' ended.');};
-  function setupSite(s,rnd){
+  const costText=()=>`1 action · ${CFG.burnWood} wood${CFG.burnGold?` · ${CFG.burnGold} gold`:''}`;
+  function setupSite(s,rnd,nOver){
     rnd=rnd||Math.random;
-    const n=startBlight(s.site||1),hex=Array.from({length:19},()=>({t:'F',h:0}));
+    const n=nOver||startBlight(s.site||1),hex=Array.from({length:19},()=>({t:'F',h:0}));
     const patch=new Set([Math.floor(rnd()*19)]);
     while(patch.size<n){const ring=[];patch.forEach(i=>ADJ[i].forEach(k=>{if(!patch.has(k))ring.push(k);}));patch.add(ring[Math.floor(rnd()*ring.length)]);}
     patch.forEach(i=>{hex[i]={t:'B',h:0};});
-    s.hex=hex;s.wood=0;s.crops=0;s.live=0;s.day=1;s.scouts=0;s.die=4;s.homesBuilt=0;s.homesActive=0;s.actions=2;s.scoutedToday=false;
+    s.hex=hex;s.wood=0;s.crops=0;s.live=0;s.day=1;s.scouts=0;s.die=4;s.homesBuilt=0;s.homesActive=0;s.actions=2;s.scoutedToday=false;s.fire=[];s.rd=1;s.rs=s.site||1;s.actions+=CFG.bonusActions;
     if(s.log[0]&&/Starting Blight/.test(s.log[0].m))s.log.shift();
-    log(s,`Site ${s.site}. Blight covers ${n} hexes. Reclaim every one before you move the tower.`,'ev');
+    log(s,`Site ${s.site}. Blight covers ${n} hexes. Burn it out, and tend each fire before the day ends.`,'ev');
   }
-  function newGame(rnd){const s=Core.newGame(null);s.campaign=true;s.reclaim=true;setupSite(s,rnd);return s;}
+  function newGame(rnd,seed,n){const s=Core.newGame(seed||null);s.campaign=!seed;s.reclaim=true;setupSite(s,rnd,n);return s;}
+  const needs=s=>({wood:CFG.burnWood,gold:CFG.burnGold});
+  const canPay=s=>s.wood>=CFG.burnWood&&s.gold>=CFG.burnGold;
   const why=(s,i)=>{
     if(s.over)return 'The game is over.';
+    if(!s.hex[i]||s.hex[i].t!=='B')return 'Only blighted land can be burned out.';
+    if(burning(s,i))return 'Already burning. Tend the fire.';
     if(s.actions<=0)return 'No actions left today.';
-    if(!s.hex[i]||s.hex[i].t!=='B')return 'Only blighted hexes can be reclaimed.';
-    if(!frontier(s,i))return 'Reclaim from the edge: this hex needs a neighbor that is not blighted.';
+    if(!frontier(s,i))return 'Burn from the edge: this hex needs a neighbor that is not blighted.';
+    if(s.wood<CFG.burnWood)return `Needs ${CFG.burnWood} wood for fuel`;
+    if(s.gold<CFG.burnGold)return `Needs ${CFG.burnGold} gold for hired hands`;
     return '';
   };
-  const possible=s=>s.hex.some((h,i)=>frontier(s,i));
-  // The engine does not know about reclaiming, so undo a premature "stranded" and finish the turn it skipped.
+  const whyTend=(s,i)=>{
+    if(s.over)return 'The game is over.';
+    if(fireOf(s,i)<0)return 'No fire here.';
+    if(s.actions<=0)return 'No actions left today.';
+    return '';
+  };
+  const hasForest=s=>s.hex.some(h=>h.t==='F');
+  // Can the player still make progress? (Used to undo the engine's premature "stranded".)
+  const possible=s=>left(s)>0&&(fires(s).length>0||(s.hex.some((h,i)=>frontier(s,i))&&(canPay(s)||hasForest(s)||s.crops+s.live>0||s.hex.some(h=>h.t==='f'))));
+  const NAME={F:'forest',C:'cleared land',f:'a field',P:'a Trading Post',M:'a Full Market',S:'a stable',H:'a homestead',B:'blight'};
+  const unitOf=(s,k)=>{const h=s.hex[k];if(h.t==='X'&&h.build){const pr=ADJ[k].find(j=>s.hex[j].t===h.build);return pr==null?k:pr;}return k;};
+  const fireOf=(s,i)=>{const u=unitOf(s,i);return fires(s).findIndex(f=>f.i===u||f.i===i);};
+  const unitHexes=(s,u)=>{const h=s.hex[u];const out=[u];if('PMSH'.includes(h.t))ADJ[u].forEach(j=>{if(s.hex[j].t==='X'&&s.hex[j].build===h.t)out.push(j);});return out;};
+  const nameAt=(s,k)=>{const h=s.hex[k];const t=h.t==='X'?h.build:h.t;return NAME[t]||'land';};
+  // Where a fire at hex i would jump: the lowest-numbered neighbour that is not blight, not spent, not already burning, not part of the same building.
+  const targets=(s,i)=>{
+    const own=new Set(unitHexes(s,unitOf(s,i)));
+    return ADJ[i].filter(k=>{const h=s.hex[k];return !own.has(k)&&h.t!=='B'&&!(h.t==='X'&&!h.build)&&fireOf(s,k)<0;}).sort((a,b)=>a-b);
+  };
+  const jumps=(s,i)=>{const seen=new Set(),out=[];targets(s,i).forEach(k=>{const u=unitOf(s,k);if(!seen.has(u)){seen.add(u);out.push(u);}});return out.slice(0,CFG.spreadCount);};
+  const preview=(s,i)=>{const u=jumps(s,i)[0];return u==null?null:{k:u,name:nameAt(s,u)};};
+  function scorch(s,u){
+    const h=s.hex[u],t=h.t;
+    unitHexes(s,u).forEach(j=>{s.hex[j]={t:'X',h:0,sc:1};});
+    if(t==='H'){s.homesBuilt=Math.max(0,(s.homesBuilt||0)-1);s.homesActive=Math.min(s.homesActive||0,s.homesBuilt);}
+  }
+  function resolve(s){
+    const f=fires(s);if(!f.length)return;
+    const keep=[],add=[];
+    const R=s.run=s.run||{built:{M:0,P:0,S:0,H:0}};
+    f.forEach(x=>{
+      if(s.day<=x.d){keep.push(x);return;}
+      const h=s.hex[x.i];
+      if(!h){return;}
+      const next=jumps(s,x.i).filter(u=>!add.some(a=>a.i===u));
+      let msg;
+      if(h.t==='B')msg=`The fire on hex ${x.i+1} kept burning.`;
+      else if(h.t==='X'&&h.sc)msg=`The fire on scorched hex ${x.i+1} kept burning.`;
+      else{const what=nameAt(s,x.i);scorch(s,x.i);R.burned=(R.burned||0)+1;msg=`Unattended, the fire scorched ${what} on hex ${x.i+1} for good.`;}
+      next.forEach(u=>{add.push({i:u,d:s.day});R.spread=(R.spread||0)+1;});
+      log(s,msg+(next.length?` It spread to ${next.map(u=>nameAt(s,u)+' on hex '+(u+1)).join(' and ')}.`:' Nothing else could catch.'),'ev');
+      x.d=s.day;keep.push(x);
+    });
+    s.fire=keep.concat(add);
+  }
+  function checkSite(s){
+    if(s.over||left(s)>0||fires(s).length)return false;
+    s.siteCleared=(s.siteCleared||0)+1;s.score=(s.score||0)+1;s.site=(s.site||1)+1;
+    log(s,`Site ${s.site-1} restored. ${s.gold} gold carried to the next site.`,'good');
+    setupSite(s);return true;
+  }
   function afterCore(s){
-    for(let n=0;n<2;n++){
+    if(s.rd!==s.day&&s.rs===(s.site||1)){s.rd=s.day;s.actions+=CFG.bonusActions;}
+    for(let n=0;n<3;n++){
+      resolve(s);
       if(s.over&&s.over.kind==='stranded'&&possible(s)){
         s.over=null;if(s.log[0]&&/^Stranded/.test(s.log[0].m))s.log.shift();
         if(s.actions<=0){Core.endDay(s);tidy(s);}
       }
     }
+    checkSite(s);
     return s;
   }
-  function reclaim(s,i){
+  const finish=s=>{s.intro=false;s.actions--;if(s.actions<=0){Core.endDay(s);tidy(s);}afterCore(s);};
+  function burn(s,i){
     const m=why(s,i);if(m)return{ok:false,msg:m};
-    s.wood+=GAIN;s.hex[i]={t:'C',h:0};
-    const R=s.run=s.run||{built:{M:0,P:0,S:0,H:0}};R.rc=(R.rc||0)+1;s.rcTotal=(s.rcTotal||0)+1;
-    log(s,`Reclaimed hex ${i+1} from the blight. +${GAIN} wood.`,'good');
-    if(!left(s))log(s,'The site is clear. You may now scout to move the tower.','good');
-    s.intro=false;s.actions--;
-    if(s.actions<=0){Core.endDay(s);tidy(s);}
-    afterCore(s);
-    return{ok:true};
+    s.wood-=CFG.burnWood;s.gold-=CFG.burnGold;
+    (s.fire=s.fire||[]).push({i,d:s.day});
+    {const R=s.run=s.run||{built:{M:0,P:0,S:0,H:0}};R.burns=(R.burns||0)+1;}
+    log(s,`Burned out the blight on hex ${i+1}. Tend the fire before the day ends.`,'ev');
+    finish(s);return{ok:true};
   }
-  const gateMsg=s=>(s&&s.reclaim&&s.scouts>=5&&left(s)>0)?`Reclaim all ${left(s)} blighted hex${left(s)===1?'':'es'} first`:'';
-  function scout(s){
-    if(gateMsg(s))return{ok:false,msg:gateMsg(s)};
-    const r=Core.scout(s);
-    if(r&&r.ok&&r.moved){s.siteCleared=(s.siteCleared||0)+1;setupSite(s);}
-    afterCore(s);return r;
+  const watchOk=(s,i)=>CFG.watchGold>0&&fireOf(s,i)>=0&&!s.over&&s.gold>=CFG.watchGold;
+  function putOut(s,i,how){
+    const idx=fireOf(s,i),f=fires(s)[idx],R=s.run=s.run||{built:{M:0,P:0,S:0,H:0}};
+    s.fire=fires(s).filter((_,k)=>k!==idx);
+    if(s.hex[f.i].t==='B'){s.hex[f.i]={t:'C',h:0};R.rc=(R.rc||0)+1;s.rcTotal=(s.rcTotal||0)+1;log(s,`${how} hex ${f.i+1}. The land is clean.`,'good');}
+    else if(s.hex[f.i].t==='X'){log(s,`${how} hex ${f.i+1}. The fire is out, but the land is already scorched.`,'good');}
+    else{R.saves=(R.saves||0)+1;log(s,`${how} hex ${f.i+1}. ${nameAt(s,f.i)[0].toUpperCase()+nameAt(s,f.i).slice(1)} saved.`,'good');}
+    R.tends=(R.tends||0)+1;
   }
-  return{GAIN,startBlight,left,frontier,why,possible,afterCore,reclaim,scout,newGame,setupSite,gateMsg};
+  function tend(s,i,byWatch){
+    if(byWatch){if(!watchOk(s,i))return{ok:false,msg:'Needs '+CFG.watchGold+' gold for a fire watch.'};
+      s.gold-=CFG.watchGold;putOut(s,i,'A hired fire watch tended');
+      const R=s.run;R.watches=(R.watches||0)+1;afterCore(s);return{ok:true};}
+    const m=whyTend(s,i);if(m)return{ok:false,msg:m};
+    putOut(s,i,'Tended the fire on');
+    finish(s);return{ok:true};
+  }
+  const gateMsg=()=>'';
+  return{CFG,gateMsg,preview,targets,fireOf,unitOf,maxActions:s=>2+(s.homesActive||0)+CFG.bonusActions,startBlight,left,burning,frontier,why,whyTend,costText,possible,afterCore,burn,tend,watchOk,newGame,setupSite,hasForest};
 })();
 </script>
 <script id="ui">
@@ -1016,7 +1095,7 @@ const bestKey=s=>tutorialMode?'wmtp.tutorial.bestd':challengeMode&&s.seed?'wmtp.
 const reclaimBoard=()=>{try{return JSON.parse(LS.get('wmtp.reclaim.board')||'[]').filter(x=>Number.isFinite(x.sites)&&Number.isFinite(x.days));}catch(e){return[];}};
  const reclamationUnlocked=()=>LS.get('wmtp.reclamation.unlocked')==='1'||campaignBoard().length>0;
  function recordCampaign(s){if(!campaignMode||campaignRecorded||!s.over||s.over.kind!=='stranded')return;campaignRecorded=true;const board=reclaimMode?reclaimBoard():campaignBoard();board.push({sites:s.score||0,days:s.totalDays||0});board.sort((a,b)=>b.sites-a.sites||a.days-b.days);LS.set(reclaimMode?'wmtp.reclaim.board':'wmtp.campaign.board',JSON.stringify(board.slice(0,10)));if(!reclaimMode)LS.set('wmtp.reclamation.unlocked','1');}
- function campaignRanks(){const b=reclaimMode?reclaimBoard():campaignBoard();if(!b.length)return reclaimMode?'<p>No finished Reclamation runs yet.</p>':'<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
+ function campaignRanks(){const b=reclaimMode?reclaimBoard():campaignBoard();if(!b.length)return reclaimMode?'<p>No finished Restoration runs yet.</p>':'<p>No completed campaigns yet. Be the first to make the leaderboard.</p>';return `<ol class="sol">${b.map(x=>`<li><b>${x.sites} site${x.sites===1?'':'s'}</b><span>${x.days} day${x.days===1?'':'s'}</span></li>`).join('')}</ol>`;}
 function loadSlot(k,seed){let v=null;try{v=JSON.parse(LS.get(k)||'null');}catch(e){}
   if(!v||v.fp!==FP||!v.st||v.st.v!==2||!Array.isArray(v.st.hex)||v.st.hex.length!==19)return null;
   if(seed&&v.st.seed!==seed)return null;if(!seed&&v.st.seed)return null;return v;}
@@ -1065,17 +1144,18 @@ function terrain(i,h,cx,cy){
   return '';
 }
 const FILL={F:'var(--forest)',C:'var(--clear)',f:'var(--field)',M:'var(--clear)',P:'var(--clear)',S:'var(--clear)',H:'var(--clear)',X:'var(--spent)',B:'var(--blight)'};
-const NAMES={F:'forest',C:'cleared',f:'field',M:'full market',P:'trading post',S:'stable',H:'homestead',X:'spent',B:'blight'};const nm=h=>h.t==='X'&&h.fld?'fallow field':h.t==='X'&&h.build?'extra hex of a '+NAMES[h.build]:NAMES[h.t];
+const NAMES={F:'forest',C:'cleared',f:'field',M:'full market',P:'trading post',S:'stable',H:'homestead',X:'spent',B:'blight'};const nm=h=>h.t==='X'&&h.sc?'scorched land':h.t==='X'&&h.fld?'fallow field':h.t==='X'&&h.build?'extra hex of a '+NAMES[h.build]:NAMES[h.t];
+const flameSVG=(cx,cy)=>`<g class="flame"><path d="M${cx} ${cy-20}C${cx+12} ${cy-8} ${cx+13} ${cy+4} ${cx+8} ${cy+12}C${cx+4} ${cy+18} ${cx-4} ${cy+18} ${cx-8} ${cy+12}C${cx-13} ${cy+4} ${cx-9} ${cy-6} ${cx} ${cy-20}Z" fill="#e8590c" stroke="#fff" stroke-width="1.5"/><path d="M${cx} ${cy-6}C${cx+5} ${cy} ${cx+6} ${cy+6} ${cx+3} ${cy+11}C${cx} ${cy+14} ${cx-3} ${cy+11} ${cx-5} ${cy+6}C${cx-6} ${cy+1} ${cx-3} ${cy-2} ${cx} ${cy-6}Z" fill="#ffd35a"/></g>`;
 function hexSVG(i){
   const h=st.hex[i],p=Core.pos[i],cx=CX+p.x*R,cy=CY+p.y*R;
   let pts=[];for(let a=0;a<6;a++){const t=Math.PI/3*a;pts.push((cx+R*.95*Math.cos(t)).toFixed(1)+','+(cy+R*.95*Math.sin(t)).toFixed(1));}
   const gt=graze!=null?Core.grazeTargets(st,graze):[];
   const fpFrom=buildFootprint!=null?buildFootprint.i:upgradePost,bt=fpFrom!=null?Core.ADJ[fpFrom].filter(k=>st.hex[k].t==='C'):[];
   const cls='hex'+(h.t==='B'?' blight':'')+(sel===i?' sel':'')+(reclaimMode&&Reclaim.frontier(st,i)?' rec':'')+(gt.includes(i)?' tgt':'')+(bt.includes(i)?' fp':'')+((graze!=null&&!gt.includes(i)||fpFrom!=null&&!bt.includes(i))&&sel!==i?' dim':'');
-  return `<g data-i="${i}" role="button" tabindex="${hexTab===i?0:-1}" aria-pressed="${sel===i}" aria-label="${label(i)}${gt.includes(i)?', valid pasture':''}${bt.includes(i)?', valid spot for the second hex':''}${reclaimMode&&Reclaim.frontier(st,i)?', can be reclaimed':''}"><polygon class="${cls}" points="${pts.join(' ')}" fill="${h.t==='X'&&h.fld?'var(--field)':h.t==='X'&&h.build?FILL[h.build]:h.t==='B'?'url(#blightFog)':FILL[h.t]}"/><g pointer-events="none">${h.t==='B'?`<g class="mist"><path d="M${cx-24} ${cy+5}q10 -18 24 -8t23 -2q-7 17 -21 14t-26 4z" fill="url(#mistA)"/><path d="M${cx-22} ${cy-9}q14 -14 27 -4t18 1q-11 13 -25 8t-20 2z" fill="url(#mistB)"/><path d="M${cx-12} ${cy+17}q9 -12 20 -7t15 0q-8 12 -19 9t-16 2z" fill="url(#mistA)"/></g>`:''}${terrain(i,h,cx,cy)}</g>${showNums()?`<text class="hexn" x="${(cx-R*.62).toFixed(1)}" y="${(cy-R*.5).toFixed(1)}" text-anchor="middle">${i+1}</text>`:''}</g>`;
+  return `<g data-i="${i}" role="button" tabindex="${hexTab===i?0:-1}" aria-pressed="${sel===i}" aria-label="${label(i)}${gt.includes(i)?', valid pasture':''}${bt.includes(i)?', valid spot for the second hex':''}${reclaimMode&&Reclaim.frontier(st,i)?', can be reclaimed':''}"><polygon class="${cls}" points="${pts.join(' ')}" fill="${h.t==='X'&&h.fld?'var(--field)':h.t==='X'&&h.build?FILL[h.build]:h.t==='B'?'url(#blightFog)':FILL[h.t]}"/><g pointer-events="none">${h.t==='B'?`<g class="mist"><path d="M${cx-24} ${cy+5}q10 -18 24 -8t23 -2q-7 17 -21 14t-26 4z" fill="url(#mistA)"/><path d="M${cx-22} ${cy-9}q14 -14 27 -4t18 1q-11 13 -25 8t-20 2z" fill="url(#mistB)"/><path d="M${cx-12} ${cy+17}q9 -12 20 -7t15 0q-8 12 -19 9t-16 2z" fill="url(#mistA)"/></g>`:''}${terrain(i,h,cx,cy)}${reclaimMode&&Reclaim.fireOf(st,i)>=0?flameSVG(cx,cy):''}</g>${showNums()?`<text class="hexn" x="${(cx-R*.62).toFixed(1)}" y="${(cy-R*.5).toFixed(1)}" text-anchor="middle">${i+1}</text>`:''}</g>`;
 }
 const showNums=()=>solOpen&&!tutorialMode&&st.seed&&!!solFor(st.seed.slice(6));
-function label(i){const h=st.hex[i];return `Hex ${i+1}, ${nm(h)}${h.t==='f'?', '+h.h+' of 4 harvests':''}`;}
+function label(i){const h=st.hex[i];return `Hex ${i+1}, ${nm(h)}${reclaimMode&&Reclaim.fireOf(st,i)>=0?', on fire':''}${h.t==='f'?', '+h.h+' of 4 harvests':''}`;}
 
 function btn(act,title,sub,o={}){return `<button class="btn ${o.cls||''}" data-act="${act}" ${o.i!=null?`data-i="${o.i}"`:''} ${o.dis?'disabled':''}><b>${title}</b><small>${sub||''}</small></button>`;}
 
@@ -1088,10 +1168,17 @@ function sheet(){
   if(sel==null){
     const l=s.log&&s.log[0];
     const first=s.intro&&s.totalDays===0&&s.day===1;
-    return `<h2>Choose an action</h2>${reclaimMode&&!st.totalDays?`<p>Reclamation: blight covers ${Reclaim.left(st)} hexes. Select a blighted hex at the edge and press <em>Reclaim hex</em>. You cannot make the sixth scout until none are left.</p>`:''}<p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open <em>Menu</em> for the tutorial and today’s challenge.':' Open <em>Menu</em> for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
+    return `<h2>Choose an action</h2>${reclaimMode&&!st.totalDays?`<p>Restoration: blight covers ${Reclaim.left(st)} hexes. Select one at the edge and press <em>Burn out the blight</em>, then <em>Tend the fire</em> before the day ends. Unsure? <button class="chip sm" data-act="mode" data-m="tutorialR">Play the Restoration tutorial</button></p>`:''}<p>Select a hex to inspect it. Clear forests for wood; use cleared land to plant, build, and trade.${first?(todayChallenge()?' Open <em>Menu</em> for the tutorial and today’s challenge.':' Open <em>Menu</em> for the tutorial.'):''}</p>${l?`<p class="lastlog ${l.k||''}">${l.m}</p>`:''}`;
   }
   const h=s.hex[sel];
   const head=(extra='')=>`<div class="ctx-h"><h2>Hex ${sel+1} · ${nm(h)}</h2><button class="chip" data-act="deselect">Close</button></div>${extra}`;
+  if(reclaimMode&&Reclaim.fireOf(st,sel)>=0){
+    const fi=st.fire[Reclaim.fireOf(st,sel)].i,fh=st.hex[fi],isB=fh.t==='B',isX=fh.t==='X',pv=Reclaim.preview(st,fi);
+    const wh=Reclaim.whyTend(st,fi),ww=Reclaim.CFG.watchGold>0?(Reclaim.watchOk(st,fi)?`${Reclaim.CFG.watchGold} gold · no action`:`needs ${Reclaim.CFG.watchGold} gold`):'';
+    const next=pv?`spreads to ${pv.name} on hex ${pv.k+1}`:'has nothing left to spread to';
+    const what=isB?'it keeps burning and':isX?'this scorched land keeps burning and':`${nm(fh)} is scorched for good and`;
+    return head(`<p>On fire, and it will not go out by itself. If left overnight, ${what} ${next}.</p>`)+btn('tend','Tend the fire',wh||(isB?'1 action · clears the blight':isX?'1 action · puts it out':'1 action · saves this hex'),{i:fi,cls:'prim',dis:!!wh})+(Reclaim.CFG.watchGold>0?btn('watch','Hire a fire watch',ww,{i:fi,dis:!Reclaim.watchOk(st,fi)}):'');
+  }
   if(h.t==='F')return head()+btn('clear','Clear forest','+1 wood · 1 action'+(noAct?' · no actions left':''),{i:sel,dis:noAct});
   if(h.t==='C'){
     const pc=Core.cost(s,'P'),mc=Core.cost(s,'M'),sc=Core.cost(s,'S'),hc=Core.cost(s,'H');
@@ -1116,7 +1203,10 @@ function sheet(){
     return head('<p>Trading Post: 1 hex. Selling prices are 1 lower than normal (minimum 1).</p>')+btn('upgrade','Upgrade to Full Market',`${uc} more wood + 1 adjacent cleared hex · full prices`,{i:sel,dis:noAct||s.wood<uc||!targets.length});}
   if(h.t==='H')return head('<p>Homestead: occupies 2 hexes and gives one extra action each day, starting tomorrow.</p>');
   if(h.t==='X')return head(h.build?`<p>The second hex of your ${h.build==='H'?'homestead':h.build==='S'?'stable':'full market'}. It was used up when you built, so nothing else can go here.</p>`:h.fld?`<p>Fallow: a finished field. A neighboring stable can graze it for ${Core.STABLE_YIELD} livestock.</p>`:`<p>Spent land. It can't be used again.</p>`);
-  if(reclaimMode){const why=Reclaim.why(st,sel);return head('<p>Blighted land. Reclaim it from the edge to turn it back into cleared land and win back 1 wood.</p>')+btn('reclaim','Reclaim hex',why||`1 action · +${Reclaim.GAIN} wood`,{i:sel,dis:!!why});}
+  if(reclaimMode){
+    if(Reclaim.burning(st,sel)){const wh=Reclaim.whyTend(st,sel),ww=Reclaim.CFG.watchGold>0?(Reclaim.watchOk(st,sel)?`${Reclaim.CFG.watchGold} gold · no action`:`needs ${Reclaim.CFG.watchGold} gold`):'';
+      const pv=Reclaim.preview(st,sel);return head(`<p>On fire. Tend it before the day ends. If left, it scorches ${pv?`${pv.name} on hex ${pv.k+1}`:'nothing (no neighbour can burn)'} and that land is lost for good.</p>`)+btn('tend','Tend the fire',wh||'1 action',{i:sel,cls:'prim',dis:!!wh})+(Reclaim.CFG.watchGold>0?btn('watch','Hire a fire watch',ww,{i:sel,dis:!Reclaim.watchOk(st,sel)}):'');}
+    const why=Reclaim.why(st,sel);return head('<p>Blighted land. Burn it out from the edge, then tend the fire to turn it back into cleared land.</p>')+btn('burn','Burn out the blight',why||Reclaim.costText(),{i:sel,cls:'prim',dis:!!why});}
   return head('<p>Blighted. This hex is lost.</p>');
 }
 
@@ -1141,7 +1231,8 @@ const footprint=(s,t,name)=>{
   const on=sel!=null&&pairs.includes(sel);
   return{lines:L,ph:on?1:0,hexes:on?[]:pairs,sels:on?[`[data-act="${t}"]`]:[]};
 };
-const TUT=[
+let tutKind='main';
+const TUT_MAIN=[
   {id:'res',kind:'tour',t:'Resources',x:'Gold buys scouts (10 each). Wood builds things. Crops and Stock (livestock) are goods you sell at a market. A number flashes when it changes.',sels:['.hud']},
   {id:'day',kind:'tour',t:'Day and event night',x:'This is the day counter. The three dots show the 3-day cycle, and the red square is event night, when Blight spreads and Raiders may come. The tutorial holds events back until its last practice step, so you can learn the actions first.',sels:['.strip .cell:nth-child(1)']},
   {id:'act',kind:'tour',t:'Actions',x:'Each diamond is one action. <em>Clear forest</em>, <em>Plant field</em>, any build, <em>Tend fields</em>, <em>Sell</em>, <em>Sell wood</em> and <em>Scout</em> each cost 1. When they run out, the day ends by itself and they refill.',sels:['.strip .cell:nth-child(2)']},
@@ -1191,6 +1282,32 @@ const TUT=[
   {id:'end',kind:'do',t:'End the day',why:s=>'<em>End day</em> uses up your remaining actions and moves on. Tonight is the first event night, held back until now: Blight takes a hex, then Raiders may come for your goods.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
     view:s=>({lines:['Press <em>End day</em> at the very bottom.'],ph:0,hexes:[],sels:['.endday']})}
 ];
+const RB=s=>s.hex.map((h,i)=>Reclaim.frontier(s,i)?i:-1).filter(i=>i>=0);
+const TUT_REST=[
+  {id:'rs1',kind:'tour',t:'Restoration',x:'You arrive on land already covered in blight, the dark hexes. You do not move the tower here. You win the land back with fire. A site is restored when no blight is left, and then a worse site follows.',sels:['.mapwrap']},
+  {id:'rs2',kind:'tour',t:'Burn, then tend',x:'<em>Burn out the blight</em> costs 1 action and 1 wood and sets a hex on fire. <em>Tend the fire</em> costs 1 action and puts it out, leaving cleared land. You get 3 actions a day.',sels:['.ctx']},
+  {id:'rs3',kind:'tour',t:'Fire spreads',x:'A fire never goes out by itself. Every night it scorches the healthy land it stands on, even a whole building, and spreads to a neighbouring hex of any kind. Each fire needs its own tending, so keep actions in hand for every fire you light.',sels:['.mapwrap']},
+  {id:'rs4',kind:'tour',t:'What is different',x:'There is no scouting here. Gold has one job: a hired fire watch (3 gold) tends a fire without spending an action. Fields, markets and the rest work as usual.',sels:['.acts']},
+  {id:'rclear',kind:'do',t:'Gather fuel',why:s=>'Burning costs 1 wood. <em>Clear forest</em> gives 1 wood for 1 action.',done:s=>(RUN(s).ch||0)>=1,
+    view:s=>{const onF=tutSelT()==='F';return{lines:['Select any forest hex. The outlined ones are good picks.','Press <em>Clear forest</em> in the panel under the map.'],ph:onF?1:0,hexes:onF?[]:nearCentre(tutHexes(s,'F'),4),sels:onF?['[data-act="clear"]']:[]};}},
+  {id:'rburn',kind:'do',t:'Burn out the blight',why:s=>'<em>Burn out the blight</em> costs 1 action and 1 wood. It works on blighted hexes that touch healthy land, the outlined ones.',done:s=>(RUN(s).burns||0)>=1,
+    need:s=>({wood:1}),view:s=>{const onB=tutSelT()==='B';return{lines:['Select an outlined blighted hex.','Press <em>Burn out the blight</em>.'],ph:onB?1:0,hexes:onB?[]:RB(s),sels:onB?['[data-act="burn"]']:[]};}},
+  {id:'rtend',kind:'do',t:'Tend the fire',why:s=>'The hex is on fire. <em>Tend the fire</em> costs 1 action and leaves clean, cleared land. Do it before the day ends.',done:s=>(RUN(s).tends||0)>=1||(RUN(s).burned||0)>=1,
+    view:s=>({lines:['Press <em>Tend fire</em> in the row under the panel.'],ph:0,hexes:[],sels:['[data-act="tendFire"]']})},
+  {id:'rwatch',kind:'do',t:'Hire a fire watch',why:s=>'A fire watch costs 3 gold and tends a fire without using an action. Burn another hex, then hire one.',done:s=>(RUN(s).watches||0)>=1,
+    need:s=>({wood:1,gold:3}),view:s=>{const f=(s.fire||[])[0],onB=tutSelT()==='B',onF=f&&sel===f.i;
+      if(!f)return{lines:['Select an outlined blighted hex and press <em>Burn out the blight</em>.','Then select the burning hex and press <em>Hire a fire watch</em>.'],ph:0,hexes:onB?[]:RB(s),sels:onB?['[data-act="burn"]']:[]};
+      return{lines:['Select an outlined blighted hex and press <em>Burn out the blight</em>.','Select the burning hex and press <em>Hire a fire watch</em>.'],ph:1,hexes:onF?[]:[f.i],sels:onF?['[data-act="watch"]']:[]};}},
+  {id:'rspread',kind:'do',t:'See a fire spread',why:s=>'Now let one burn. Light a hex, then end the day without tending it, and watch the fire spread to a neighbour. The first one keeps burning too.',done:s=>(RUN(s).spread||0)>=1,
+    need:s=>({wood:1}),view:s=>{const f=(s.fire||[])[0],onB=tutSelT()==='B';
+      if(f)return{lines:['Select an outlined blighted hex and press <em>Burn out the blight</em>.','Do not tend it. Press <em>End day</em> at the very bottom.'],ph:1,hexes:[],sels:['.endday']};
+      return{lines:['Select an outlined blighted hex and press <em>Burn out the blight</em>.','Do not tend it. Press <em>End day</em> at the very bottom.'],ph:0,hexes:onB?[]:RB(s),sels:onB?['[data-act="burn"]']:[]};}},
+  {id:'rsave',kind:'do',t:'Put out every fire',why:s=>'The fire spread, and the first one is still burning. Each fire needs its own tending, 1 action each. Healthy land can still be saved if you are quick.',done:s=>(RUN(s).spread||0)>=1&&!(s.fire||[]).length,
+    view:s=>({lines:['Press <em>Tend fire</em> until nothing is burning.'],ph:0,hexes:[],sels:['[data-act="tendFire"]']})},
+  {id:'end',kind:'do',t:'End the day',why:s=>'Tonight is the first event night, held back until now: Blight takes another hex, then Raiders may come for your goods. Blight keeps coming, so restoring a site is a race.',done:s=>s.tutEndFrom!=null&&s.day>s.tutEndFrom,
+    view:s=>({lines:['Press <em>End day</em> at the very bottom.'],ph:0,hexes:[],sels:['.endday']})}
+];
+let TUT=TUT_MAIN;
 const tutIdx=s=>{for(let i=0;i<TUT.length;i++){const x=TUT[i];if(!(x.kind==='tour'?tutAcks.includes(x.id):x.done(s)))return i;}return TUT.length;};
 const tutN=tutIdx;
 // Keep every practice step possible: top up wood or gold when a step needs it, and say so.
@@ -1214,9 +1331,13 @@ function tutPrepare(s){
   if(n.gold&&s.gold<n.gold){add.push(`+${n.gold-s.gold} gold`);s.gold=n.gold;}
   if(add.length)tutNotes[x.id]=`Practice supplies added: ${add.join(', ')}.`;
 }
-function startTutorial(save){
-  if(save&&!tutorialMode)tutorialSaved={st:JSON.parse(JSON.stringify(st)),evSeen};
-  tutorialMode=true;st=Core.newGame('tower-tutorial-1');st.intro=false;evSeen=0;
+function startTutorial(save,kind){
+  if(save&&!tutorialMode)tutorialSaved={st:JSON.parse(JSON.stringify(st)),evSeen,rm:reclaimMode,cm:campaignMode,chm:challengeMode};
+  if(kind)tutKind=kind;else if(!tutorialMode)tutKind='main';
+  TUT=tutKind==='rest'?TUT_REST:TUT_MAIN;
+  tutorialMode=true;
+  if(tutKind==='rest'){reclaimMode=true;campaignMode=false;challengeMode=false;let q=7;const rnd=()=>{q=(q*16807)%2147483647;return q/2147483647;};st=Reclaim.newGame(rnd,'tower-tutorial-r',6);st.intro=false;evSeen=0;}
+  else{reclaimMode=false;campaignMode=false;challengeMode=false;st=Core.newGame('tower-tutorial-1');st.intro=false;evSeen=0;}
   tutIntroSeen=false;tutOutroSeen=false;tutAcks=[];tutNotes={};undoStack=[];sel=null;graze=null;upgradePost=null;buildFootprint=null;copyMsg='';copyBox=false;
 }
 function tutBarHTML(s){
@@ -1235,7 +1356,9 @@ function tutBarHTML(s){
 }
 function coachOverlay(){
   if(!tutorialMode||st.over||(st.ev&&st.ev.id>evSeen))return '';
+  if(!tutIntroSeen&&tutKind==='rest')return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Restoration tutorial · about 3 minutes</span><h2 id="coach-t">Burn it back</h2><p id="coach-p">Blight has taken this land. Here you do not move the tower: you burn the blight out and tend the fire. First a short tour, then you will practice each action. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>4 quick steps, then practice</small></button></div></div></div>`;
   if(!tutIntroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-intro"><div class="card"><span class="coach-step">Tutorial · about 5 minutes</span><h2 id="coach-t">Move the tower</h2><p id="coach-p">The tower stands on land the blight is eating. Earn 60 gold, spent as six 10-gold scouts (one a day), to move it to new ground. First a short tour of every part of the screen: press <em>Next</em> after each. Then you will practice every action, one step at a time. Steps check themselves off, and I will top up wood or gold if you run short.</p><div class="coach-actions"><button class="btn prim" data-act="coachDismiss"><b>Start the tour</b><small>9 quick steps, then practice</small></button></div></div></div>`;
+  if(tutN(st)>=TUT.length&&!tutOutroSeen&&tutKind==='rest')return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You can handle fire</h2><div id="coach-p"><p>You have now used every Restoration action:</p><ul class="alist"><li><em>Clear forest</em></li><li><em>Burn out the blight</em></li><li><em>Tend the fire</em></li><li><em>Hire a fire watch</em></li><li><em>End day</em></li></ul><p>You also watched an untended fire spread, and put every fire out. In a real run, keep an action free for every fire you light. A site is restored when no blight or fire is left.</p></div><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="tutHome"><b>Go to Home</b><small>pick a mode to play</small></button></div></div></div>`;
   if(tutN(st)>=TUT.length&&!tutOutroSeen)return `<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-p" tabindex="-1" data-key="coach-outro"><div class="card"><span class="coach-step">Tutorial complete</span><h2 id="coach-t">You moved a die!</h2><div id="coach-p"><p>You have now used every action:</p><ul class="alist"><li><em>Clear forest</em></li><li><em>Plant field</em></li><li><em>Trading Post</em></li><li><em>Tend fields</em></li><li><em>Sell</em></li><li><em>Undo</em></li><li><em>Sell wood</em></li><li><em>Upgrade to Full Market</em></li><li><em>Stable</em></li><li><em>Tend this stable</em></li><li><em>Homestead</em></li><li><em>Scout</em></li><li><em>End day</em></li></ul><p>You also survived your first event night. A real game needs six scouts, so look for the fastest income and protect your goods on event nights.</p></div><div class="coach-actions"><button class="btn" data-act="coachDismiss"><b>Keep exploring</b><small>stay in the tutorial</small></button><button class="btn prim" data-act="tutHome"><b>Go to Home</b><small>pick a mode to play</small></button></div></div></div>`;
   return '';
 }
@@ -1291,7 +1414,7 @@ function menuOverlay(){
   if(!menuOpen)return '';
   const s=st;
   const rs=tutorialMode?'Restart tutorial':(campaignMode||s.seed)?'Restart':'New game';
-  const rsub=tutorialMode?'start the guided run again':reclaimMode?'start a new Reclamation run':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
+  const rsub=tutorialMode?'start the guided run again':reclaimMode?'start a new Restoration run':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
     <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, your village, install</small></button></div>
@@ -1299,13 +1422,13 @@ function menuOverlay(){
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
     <section class="msec">${statsMenu()}</section>
-    ${campaignMode?`<section class="msec"><h3>${reclaimMode?'Reclamation':'Campaign'} leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
+    ${campaignMode?`<section class="msec"><h3>${reclaimMode?'Restoration':'Campaign'} leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
     <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and trophies'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v8</p>
+    <p class="lab ver">Small Numbers Playtest · v8.1</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1357,7 +1480,7 @@ function render(){
   let bestD=parseInt(LS.get(bestKey(s))||'0',10);
   if(s.over&&s.over.kind==='won'&&(!bestD||s.totalDays<bestD)&&(!(challengeMode&&s.ch)||Challenges.status(s,s.ch).state==='complete')){bestD=s.totalDays;LS.set(bestKey(s),String(bestD));}
   awardBadges();
-  const pips=[];for(let k=0;k<2+s.homesActive;k++)pips.push(`<span class="pip ${k<s.actions?'on':''} ${k>=2?'home':''}"></span>`);
+  const pips=[];for(let k=0;k<2+s.homesActive+(s.reclaim?Reclaim.CFG.bonusActions:0);k++)pips.push(`<span class="pip ${k<s.actions?'on':''} ${k>=2?'home':''}"></span>`);
   const evt=Core.nextEventIn(s),held=tutHeld(s),evtTxt=held?'Blight held back':evt===0?'Blight tonight':`Blight in ${evt} day${evt>1?'s':''}`;
   const noAct=s.actions<=0||!!s.over,sw=Core.woodValue(s);
   const chs=!tutorialMode&&challengeMode&&s.ch?Challenges.status(s,s.ch):null;
@@ -1365,9 +1488,9 @@ function render(){
   const chLab={active:'On track',failed:'Failed',complete:'Complete',missed:'Missed'};
   const chBar=chs?`<div class="chbar ${chs.state}" role="status"><span class="cht">${Challenges.text(s.ch)}</span><span class="chs"><b>${chLab[chs.state]}</b>${chs.note?' · '+chs.note:''}</span></div>`:'';
   const prFor=!tutorialMode&&!campaignMode&&s.seed?parFor(s.seed.slice(6)):null,subTail=tutorialMode?'':prFor?`Par ${prFor.days}`:'Outrun the blight';
-  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:reclaimMode?`Reclamation · ${s.score||0} sites cleared`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
+  const modeLab=tutorialMode?(tutN(s)>=TUT.length?'Tutorial · complete':`Tutorial · step ${tutN(s)+1} of ${TUT.length}`):chs?`Challenge #${dayNo(s.seed.slice(6))}`:reclaimMode?`Restoration · ${s.score||0} sites restored`:campaignMode?`Campaign · ${s.score||0} sites cleared`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))}`:'Practice';
   const evShort=held?'Events held back':evt===0?'Blight tonight':evt===1?'Blight tomorrow':'Blight in '+evt+' days';
-  const maxAct=2+s.homesActive,mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
+  const maxAct=2+s.homesActive+(s.reclaim?Reclaim.CFG.bonusActions:0),mName=Core.hasFullMarket(s)?'Full Market':Core.hasTradingPost(s)?'Trading Post':'No market',
     mRule=Core.hasFullMarket(s)?'full prices':Core.hasTradingPost(s)?'1 less per item':'build one to sell';
   const cp=Core.priceForKind(mk,Core.CROP[t]),lp=Core.priceForKind(mk,Core.LIVE[t]);
   const unused=s.hex.filter(h=>h.t==='F'||h.t==='C').length,bl=s.hex.filter(h=>h.t==='B').length;
@@ -1386,7 +1509,7 @@ function render(){
       ${s.actions<=0&&!s.over?'<span class="hint alert">End the day</span>':`<div class="pips" role="img" aria-label="${s.actions} of ${maxAct} actions left">${pips.join('')}</div>`}</div>
   </div>
   <div class="mapzone">
-    <div class="card mapwrap"><div class="maplab"><span class="lab">Village</span><span class="lab">${unused} free · <span class="${bl?'blt':''}">${bl} ${reclaimMode?'to reclaim':'lost'}</span></span></div>
+    <div class="card mapwrap"><div class="maplab"><span class="lab">Village</span><span class="lab">${unused} free · <span class="${bl?'blt':''}">${bl} ${reclaimMode?'to restore':'lost'}</span></span></div>
       <div class="blbar" role="img" aria-label="${bl} of 19 hexes lost to blight">${Array.from({length:19},(_,k)=>`<i class="${k<bl?'on':''}"></i>`).join('')}</div>
       <svg viewBox="10 9 260 282" role="group" aria-label="Village map. Arrow keys move between hexes; Enter selects."><defs>
         <linearGradient id="blightFog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111b22"/><stop offset=".5" stop-color="#202b31"/><stop offset="1" stop-color="#080d13"/></linearGradient>
@@ -1397,9 +1520,9 @@ function render(){
       <div class="card"><div class="mk-top">${dieFace(s.die,34)}<div class="mk-name"><b>${mName}</b><span>${mRule}</span></div></div>
         <div class="prices${Core.hasMarket(s)?'':' dim'}"><div>Crop<b>${cp}<span class="sr"> gold</span></b></div><div>Stock<b>${lp}<span class="sr"> gold</span></b></div><div>Wood<b>${cp}<span class="sr"> gold</span></b></div></div>
         <div class="costs"><span class="lab">Wood to build</span>${Core.hasMarket(s)?'':`<span>Post <b>${Core.MKT[t]}</b></span><span>Market <b>${2*Core.MKT[t]}</b></span>`}<span>Stable <b>${Core.STB[t]}</b></span><span>Home <b>${Core.cost(s,'H')}</b></span></div></div>
-      <div class="card"><div class="tower-progress"><span class="lab">Moved</span><b>${s.scouts}/6</b><div class="prog" role="img" aria-label="${s.scouts} of 6 dice moved">${[0,1,2,3,4,5].map(k=>`<i class="${k<s.scouts?'on':''}"></i>`).join('')}</div></div><div class="tw-row">
+      <div class="card"><div class="tower-progress"${s.reclaim?' hidden':''}><span class="lab">Moved</span><b>${s.scouts}/6</b><div class="prog" role="img" aria-label="${s.scouts} of 6 dice moved">${[0,1,2,3,4,5].map(k=>`<i class="${k<s.scouts?'on':''}"></i>`).join('')}</div></div><div class="tw-row">
         <div class="tcol">${miniTower(dice,`Old tower, ${dice} dice`)}<span class="lab">Old ${dice}</span></div>
-        <div class="tcol">${miniTower(s.scouts,`New tower, ${s.scouts} dice`)}<span class="lab">New ${s.scouts}</span></div>
+        <div class="tcol"${s.reclaim?' hidden':''}>${miniTower(s.scouts,`New tower, ${s.scouts} dice`)}<span class="lab">New ${s.scouts}</span></div>
         <div class="w"><span class="lab">Watch</span><b>${w}</b><small>−${w} raider${w===1?'':'s'}</small></div></div></div>
     </div>
   </div>
@@ -1408,7 +1531,7 @@ function render(){
     ${btn('tendF','Tend fields',fields?`${fields} field${fields>1?'s':''} · +${fields} crop${fields>1?'s':''}`:'no fields',{dis:noAct||!fields})}
     ${btn('sell','Sell',Core.hasMarket(s)?`crops + stock · ${Core.sellValue(s)}g`:'needs a market',{dis:noAct||!Core.sellValue(s)})}
     ${btn('sellW','Sell wood',Core.hasMarket(s)?`${s.wood} wood · ${sw}g`:'needs a market',{dis:noAct||!sw})}
-    ${btn('scout','Scout',Reclaim.gateMsg(s)||(s.scoutedToday?'once per day':'10 gold · move a die'),{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)||!!Reclaim.gateMsg(s)})}
+    ${reclaimMode?btn('tendFire','Tend fire',(st.fire||[]).length?`${st.fire.length} burning · 1 action`:'no fire',{cls:'prim',dis:noAct||!(st.fire||[]).length}):btn('scout','Scout',s.scoutedToday?'once per day':'10 gold · move a die',{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)})}
   </div>
   <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}</small></button>
   ${menuOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}`;
@@ -1537,7 +1660,7 @@ function doAct(a,i,el){
     try{navigator.clipboard.writeText(t).then(()=>{copyMsg='Copied!';render();},fb);}catch(e){fb();}return;}
   if(a==='go'){menuOpen=false;go(el.dataset.s,el.dataset.h==='install');return;}
   if(a==='home'){menuOpen=false;go('home');return;}
-  if(a==='tutHome'){if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}menuOpen=false;go('home');return;}
+  if(a==='tutHome'){if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;reclaimMode=!!tutorialSaved.rm;campaignMode=!!tutorialSaved.cm;challengeMode=!!tutorialSaved.chm;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}menuOpen=false;go('home');return;}
   if(a==='back'){screen=(screenFrom===screen)?'home':screenFrom;armed='';friendMsg='';pendingFriend=null;render();return;}
   if(a==='continue'){screen=null;render();return;}
   if(a==='playDaily'){LS.set(dvKey(),'plain');doAct('mode',null,{dataset:{m:'daily'}});return;}
@@ -1566,13 +1689,13 @@ function doAct(a,i,el){
     if(armed!==key){armed=key;render();setTimeout(()=>{if(armed===key){armed='';if(screen)render();}},5000);return;}
     armed='';const m=friendsMap();delete m[id];LS.set('wmtp.friends',JSON.stringify(m));friendMsg='Removed.';render();return;}
   if(a==='mode'){menuOpen=false;screen=null;const m=el.dataset.m;
-    if(m==='tutorial'){
-      if(!tutorialMode){startTutorial(true);}
+    if(m==='tutorial'||m==='tutorialR'){
+      const k=m==='tutorialR'?'rest':'main';if(!tutorialMode||tutKind!==k){startTutorial(!tutorialMode,k);tutIntroSeen=false;}
       sel=null;graze=null;upgradePost=null;buildFootprint=null;copyMsg='';copyBox=false;render();return;
     }
     if(m==='reclaim'&&!reclamationUnlocked()){screen='home';render();return;}
     const wasTut=tutorialMode;
-    if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}
+    if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;reclaimMode=!!tutorialSaved.rm;campaignMode=!!tutorialSaved.cm;challengeMode=!!tutorialSaved.chm;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}
     const cur=reclaimMode?'reclaim':campaignMode?'campaign':challengeMode?'challenge':st.seed?'daily':'practice';
     if(m===cur&&!wasTut){render();return;}
     if(m==='daily'){const c=todayChallenge(),v=LS.get(dvKey());loadMode(v==='ch'&&c?'challenge':'daily');render();return;}
@@ -1584,7 +1707,10 @@ function doAct(a,i,el){
   if(a==='upgrade'){upgradePost=i;render();return;}
   if(a==='cancelUpgrade'){upgradePost=null;render();return;}
   if(a==='clear')r=Core.clear(st,i);
-  else if(a==='reclaim')r=Reclaim.reclaim(st,i);
+  else if(a==='burn')r=Reclaim.burn(st,i);
+  else if(a==='tend')r=Reclaim.tend(st,i);
+  else if(a==='watch')r=Reclaim.tend(st,i,true);
+  else if(a==='tendFire'){const f=(st.fire||[])[0];r=f?Reclaim.tend(st,f.i):{ok:false,msg:'No fire to tend.'};}
   else if(a==='field')r=Core.field(st,i);
   else if(a==='P')r=Core.build(st,i,'P');
   else if(a==='M'||a==='S'||a==='H'){buildFootprint={i,t:a};render();return;}
@@ -1592,7 +1718,7 @@ function doAct(a,i,el){
   else if(a==='tendS'){r=Core.tendStable(st,i);if(r.need){graze=i;render();return;}}
   else if(a==='sell')r=Core.sell(st);
   else if(a==='sellW')r=Core.sellWood(st);
-  else if(a==='scout')r=reclaimMode?Reclaim.scout(st):Core.scout(st);
+  else if(a==='scout')r=Core.scout(st);
   else if(a==='end')r=Core.endDay(st);
   result(r);
   if(r&&r.ok){const tm={clear:'clear',field:'field',S:'stable',P:'post',M:'market',tendF:'harvest',tendS:'graze',sell:'sell',sellW:'sellWood',scout:'scout'}[a];if(tm)tutorialAdvance(tm);}
@@ -1620,7 +1746,7 @@ function start(data){
 }
 // ======================= v7: profiles, home screen, screens, trophies, friends, overview =======================
 const HERO='data:image/webp;base64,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';
-const MODE_NAME={daily:'Daily Village',challenge:'Daily Village challenge',practice:'Practice',campaign:'Campaign',reclaim:'Reclamation',tutorial:'Tutorial'};
+const MODE_NAME={daily:'Daily Village',challenge:'Daily Village challenge',practice:'Practice',campaign:'Campaign',reclaim:'Restoration',tutorial:'Tutorial'};
 function curMode(){return tutorialMode?'tutorial':reclaimMode?'reclaim':campaignMode?'campaign':challengeMode?'challenge':(st&&st.seed)?'daily':'practice';}
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
 // ---------- profiles ----------
@@ -1722,7 +1848,7 @@ function homeHTML(){
     <div class="tfacts">${pr?`<span>Par <b>${pr.days}</b> days</span>`:''}${t.ds.cur?`<span>Streak <b>${t.ds.cur}</b></span>`:''}${won?`<span>Won in <b>${t.today}</b> days</span>`:''}<span>Next in <b id="nextpuz">${nextPuzzleText()}</b></span></div>
     <div class="row2b"><button class="btn prim" data-act="playDaily"><b>${won?'Play it again':'Play Daily Village'}</b><small>a new map every day</small></button>${c?`<button class="btn" data-act="playChallenge"><b>Challenge${dn?' ✓':''}</b><small>${esc(Challenges.text(c).replace(/^Move the tower /,''))}</small></button>`:''}</div>`,'tcard');
   const tile=(attrs,name,sub,o)=>`<button class="tile${o&&o.wide?' wide':''}" ${attrs} ${o&&o.dis?'disabled':''}><b>${name}</b><small>${sub}</small></button>`;
-  const modes=`<div class="tiles">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${tile('data-act="mode" data-m="reclaim"','Reclamation',lock?'Finish one Campaign to unlock':'Reclaim blighted sites',{dis:lock,wide:newbie})}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
+  const modes=`<div class="tiles">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${tile('data-act="mode" data-m="reclaim"','Restoration',lock?'Finish one Campaign to unlock':'Burn the blight out of a site',{dis:lock,wide:newbie})}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}${tile('data-act="mode" data-m="tutorialR"','Restoration tutorial','Learn fire in about 3 minutes',{wide:newbie})}</div>`;
   const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Trophies',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
   const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
   return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8</p></div>`;
@@ -1749,12 +1875,12 @@ function friendsHTML(){
   const msg=friendMsg?`<p class="menunote" role="status">${esc(friendMsg)}</p>`:'';
   const pend=pendingFriend?card('Add this friend?',`<div class="pcard">${Meta.avatarSVG(Meta.AVATARS[pendingFriend.a],Meta.COLORS[pendingFriend.c][1],56)}<div><b class="pn">${esc(pendingFriend.n)}</b><small>Streak ${pendingFriend.s.st} · ${pendingFriend.s.w} wins</small></div></div><div class="row2b"><button class="btn prim" data-act="frConfirm"><b>Add</b></button><button class="btn" data-act="frDismiss"><b>No thanks</b></button></div>`,'tcard'):'';
   const M=boardMetric,rows=boardRows();
-  const metrics=[['today','Today'],['streak','Streak'],['wins','Wins'],['campaign','Campaign'],['reclaim','Reclamation']];
+  const metrics=[['today','Today'],['streak','Streak'],['wins','Wins'],['campaign','Campaign'],['reclaim','Restoration']];
   const board=card('Friend board',`<div class="chips" role="group" aria-label="Board">${metrics.map(([k,l])=>`<button class="chip" data-act="frMetric" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>
     <ol class="board">${rows.map((r,i)=>`<li class="${r.me?'me':''}">${r.v==null?'<span class="rk">–</span>':`<span class="rk">${i+1}</span>`}${Meta.avatarSVG(Meta.AVATARS[r.a]||'pine',Meta.COLORS[r.c][1],34)}<span class="nm"><b>${esc(r.n)}${r.me?' (you)':''}</b><small>${r.me?'live':'sent '+Meta.ageText(r.u)}</small></span><span class="val">${unitFor(M,r.v)}</span>${r.me?'':`<button class="chip sm" data-act="frRemove" data-v="${esc(r.i)}" aria-label="Remove ${esc(r.n)}">${armed==='fr:'+r.i?'Sure?':'Remove'}</button>`}</li>`).join('')}</ol>
     <p class="mute">${nf?'Scores update when a friend sends you a fresh code.':'Add a friend below to start your board.'} ${M==='today'?'Today shows each person’s result for today’s Daily Village (fewest days first).':''}</p>`);
   const my=myStats();
-  const share=card('Your friend code',`<p class="mute">Send this to a friend. It holds only what is listed here: your player name, look, streak, wins, best Campaign and Reclamation sites, badge count and today’s result. Nothing is sent anywhere unless you send it.</p>
+  const share=card('Your friend code',`<p class="mute">Send this to a friend. It holds only what is listed here: your player name, look, streak, wins, best Campaign and Restoration sites, badge count and today’s result. Nothing is sent anywhere unless you send it.</p>
     <div class="chips"><span class="pill easy">${esc(p.name)}</span><span class="pill medium">Streak ${my.streak}</span><span class="pill medium">${my.wins} wins</span></div>
     <textarea class="copybox" readonly rows="3" aria-label="Your friend code" id="fr-mine">${code}</textarea>
     <div class="row2b"><button class="btn prim" data-act="frCopy"><b>Copy code</b></button><button class="btn" data-act="frLink"><b>Copy link</b></button>${navigator.share?'<button class="btn" data-act="frShare"><b>Share…</b></button>':''}</div>`);
@@ -1774,7 +1900,7 @@ function villageNow(){
   add('var(--clear)','Stable',cnt('S'),`Each <em>Tend this stable</em> grazes a neighbor for ${Core.STABLE_YIELD} livestock.`,'S');
   add('var(--clear)','Homestead',cnt('H'),'Gives +1 action every day. Takes 2 hexes.','H');
   add('var(--spent)','Used land',cnt('X'),'Spent land, or the second hex of a two-hex building.');
-  add('var(--blight)','Blight',cnt('B'),reclaimMode?'Lost for now. Select one at the edge and press <em>Reclaim hex</em> to win it back.':'Lost for good. Event nights can add more.');
+  add('var(--blight)','Blight',cnt('B'),reclaimMode?'Lost for now. Select one at the edge and press <em>Burn out the blight</em>. Then tend the fire.':'Lost for good. Event nights can add more.');
   const ctx=tutorialMode?'the tutorial village':`${MODE_NAME[curMode()]}${st.seed?` #${dayNo(st.seed.slice(6))}`:''}, day ${s.day}`;
   return card('Your village right now',`<p class="mute">This is the game you are playing: ${esc(ctx)}.</p><ul class="vlist">${rows.join('')}</ul>`);
 }
@@ -1785,14 +1911,14 @@ function overviewHTML(){
   const modes=card('Ways to play',`<ul class="vlist plain"><li><span><b>Daily Village</b><small>A new map every day at your local midnight, the same for everyone. Par is the fewest days a solver has found, so it can be beaten. Most days also offer an optional challenge on the same map.</small></span></li>
     <li><span><b>Practice</b><small>A random map with nothing at stake.</small></span></li>
     <li><span><b>Campaign</b><small>Move the tower, then do it again on a fresh map with your gold carried forward, until you are stranded. Ranked by sites cleared, then fewest days.</small></span></li>
-    <li><span><b>Reclamation</b><small>The flip side: you arrive on land already covered in blight. Select a blighted hex at the edge and press <em>Reclaim hex</em> (1 action, +1 wood). You cannot make the sixth scout until every blighted hex is reclaimed. Unlocked by finishing one Campaign.</small></span></li></ul>`);
+    <li><span><b>Restoration</b><small>The flip side: you arrive on land already covered in blight and win it back with fire. Select a blighted hex at the edge and press <em>Burn out the blight</em>, then <em>Tend the fire</em> before the day ends. A site is restored when no blight is left, and the next one is worse. Unlocked by finishing one Campaign. This mode is a prototype.</small></span></li></ul>`);
   const rules=`<section class="mcard rules"><h3>Rules</h3>`+
     R('Daily actions',['You get <b>2 actions each day</b>. Each homestead adds 1 action from the following day, up to 2 bonus actions. The day ends when your actions run out, or when you press <em>End day</em>.','You may <b>scout once per day</b>. Scouting moves the top die from the old tower, rolls it, and places it on the new tower. The new top die sets the market number, so prices reset after every scout.'])+
     R('Markets and prices',['The market number is the top die on the new tower (4 at the start). Crops sell for <b>3 / 2 / 1 gold</b>; livestock for <b>2 / 3 / 5 gold</b> (low, middle, high market number). Wood sells at the crop price.','A <b>Trading Post</b> takes 1 hex and pays 1 less per item (minimum 1). A <b>Full Market</b> takes 2 hexes and pays full prices.','Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You can also build a Full Market directly.'])+
     R('Fields, stables and homesteads',['<em>Tend fields</em> harvests every field for 1 crop each. After 4 harvests a field is spent.',`A <b>stable</b> takes 2 hexes: itself and an adjacent cleared hex. Each graze uses one other cleared neighbor and produces ${Core.STABLE_YIELD} livestock.`,'Full Markets and homesteads also need an adjacent cleared hex and take both hexes.'])+
     R('Blight and raids',['Every 3rd day ends with an event. Blight takes a random forest, cleared hex or active field. A field lost this way loses its crops.','Then 3 coins are flipped. Heads minus <b>Tower Watch</b> (old-tower dice divided by 3, rounded down) is how many Raiders get through.','1 Raider takes all crops and livestock. 2 take all your gold. 3 take all three. If every coin is tails, Famine adds 1 more blight hex.'])+
-    R('Reclamation',['The site starts with a patch of blight (6 hexes at site 1, one more at each later site, up to 11).','<em>Reclaim hex</em> works on a blighted hex that touches land which is not blighted. It costs 1 action and returns 1 wood, and the hex becomes cleared land.','Event nights still add blight. The sixth scout, which moves the tower to the next site, is blocked until no blighted hex remains.'])+
-    R('Winning and getting stranded',['Move the <b>sixth die</b> to win a standard game. In Campaign and Reclamation, moving it clears the site, rolls a fresh map and carries your gold forward.','Starting blight in normal games is 1d6 − 2 hexes (0 to 4).','You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.'])+`</section>`;
+    R('Restoration',['The first site starts with 4 blighted hexes, and each later site adds one (up to 10). You get 3 actions a day, plus 1 for each homestead.','<em>Burn out the blight</em> costs 1 action and 1 wood, on a blighted hex that touches land which is not blighted. The hex catches fire.','<em>Tend the fire</em> costs 1 action. Burning blight becomes cleared land; burning healthy land is saved. A hired fire watch (3 gold) tends a fire without using an action.','A fire <b>never goes out by itself</b>. Every night each untended fire scorches the healthy land it stands on for good (a whole building at once) and spreads to the lowest-numbered neighbouring hex of any kind, which catches fire too. Every fire needs its own tending.','Event nights still add blight. There is no scouting here: a site is restored when no blight or fire is left. Then the next, more blighted site begins and your gold carries forward. You are stranded when no blight can be burned.'])+
+    R('Winning and getting stranded',['Move the <b>sixth die</b> to win a standard game. In Campaign, moving it clears the site, rolls a fresh map and carries your gold forward.','Starting blight in normal games is 1d6 − 2 hexes (0 to 4).','You are stranded only when you have <b>under 10 gold</b>, no usable land, and nothing left to sell.'])+`</section>`;
   const plat=Meta.platform(navigator.userAgent||'',navigator.maxTouchPoints||0);
   const order=[plat].concat(['ios','android','desktop'].filter(x=>x!==plat));
   const inst=`<section class="mcard" id="install"><h3>Add to your home screen</h3>${standalone()?'<p class="mute"><b>You are already using the installed app.</b> It opens full screen and keeps working offline.</p>':`<p class="mute">Install the game and it opens full screen from its own icon, works offline after the first visit, and keeps your progress on this device. It is not an app store download.</p>${installEvt?'<button class="btn prim" data-act="installNow"><b>Install now</b><small>your browser can do this in one tap</small></button>':''}`}
