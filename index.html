@@ -1699,31 +1699,15 @@ function friendsHTML(){
   const how=card('',`<details class="acc"><summary>How friend boards work</summary><ul><li>There are no accounts, no server and no sign-in. The game never uploads anything.</li><li>A friend code is plain text. You choose whether and with whom to share it.</li><li>Codes are not checked, so a board is for fun, not for proof.</li><li>Nothing about you is needed beyond a nickname. Pick any name you like.</li></ul></details>`);
   return scrFrame('friends',msg+pend+board+share+add+how);
 }
-function villageNow(){
-  const s=st,h=s.hex,cnt=t=>h.filter(x=>x.t===t).length,rows=[];
-  const add=(sw,name,n,hint,lt)=>{if(n>0)rows.push(`<li><i class="sw" style="background:${sw}">${lt||''}</i><span><b>${name} <em class="cnt">${n}</em></b><small>${hint}</small></span></li>`);};
-  const left=h.filter(x=>x.t==='f').reduce((a,x)=>a+(4-x.h),0);
-  add('var(--forest)','Forest',cnt('F'),'Select one and press <em>Clear forest</em> for 1 wood.');
-  add('var(--clear)','Cleared land',cnt('C'),'Ready for a field, a market, a stable or a homestead. Stables also graze it.');
-  add('var(--field)','Fields',cnt('f'),`${left} harvest${left===1?'':'s'} left in total. <em>Tend fields</em> collects 1 crop from each.`);
-  add('var(--clear)','Trading Post',cnt('P'),'Your market. Pays 1 less per item. Can be upgraded.','P');
-  add('var(--clear)','Full Market',cnt('M'),'Your market at full prices. Takes 2 hexes.','M');
-  add('var(--clear)','Stable',cnt('S'),`Each <em>Tend this stable</em> grazes a neighbor for ${Core.STABLE_YIELD} livestock.`,'S');
-  add('var(--clear)','Homestead',cnt('H'),'Gives +1 action every day. Takes 2 hexes.','H');
-  add('var(--spent)','Used land',cnt('X'),'Spent land, or the second hex of a two-hex building.');
-  add('var(--blight)','Blight',cnt('B'),'Lost for good. Event nights can add more.');
-  const ctx=tutorialMode?'the tutorial village':`${MODE_NAME[curMode()]}${st.seed?` #${dayNo(st.seed.slice(6))}`:''}, day ${s.day}`;
-  return `<details class="acc"><summary>Map key</summary><p class="mute">This is the game you are playing: ${esc(ctx)}.</p><ul class="vlist">${rows.join('')}</ul></details>`;
-}
 function overviewHTML(){
   const acc=(t,b)=>`<details class="acc"><summary>${t}</summary>${b}</details>`;
   const R=(t,items,open)=>`<details class="acc"${open?' open':''}><summary>${t}</summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`;
-  const goal=card('The goal',`<div class="goal"><b>60</b><span>gold, spent as <b>6 scouts</b> at 10 each, one a day, to move the tower.</span></div><p class="mute">Win in as few days as you can. Clear forest for wood, plant fields or build stables, add a market, then sell. Each scout moves one die from the old tower to the new one, and the new tower’s top die sets today’s prices.</p><p class="mute story">The land is being swallowed by a living blight. Keep the village fed and move the tower to new ground before the creeping dark consumes everything.</p>`);
+  const goal=card('The goal',`<p class="mute">Clear forest, grow food, raise livestock, sell it, and scout once a day to find a new site for the Tower. Work the land, but leave before you’re stranded by the Blight.</p>`);
   const turn=acc('How a turn works',`<ol class="steps"><li>Select a hex on the map. The panel under it shows what you can do there.</li><li>Press an action. Each costs 1 action. When none are left the day ends by itself.</li><li>The buttons under the panel (<em>Tend fields</em>, <em>Sell</em>, <em>Sell wood</em>, <em>Scout</em>) act on the whole village.</li><li>Press <em>End day</em> when nothing useful is left. Watch the event chip: every 3rd night is an event.</li></ol>`);
   const modes=acc('Ways to play',`<ul class="vlist plain"><li><span><b>Daily Village</b><small>A new map every day at your local midnight, the same for everyone. Par is the fewest days a solver has found, so it can be beaten. Most days also offer an optional challenge on the same map.</small></span></li>
     <li><span><b>Practice</b><small>A random map with nothing at stake.</small></span></li>
     <li><span><b>Campaign</b><small>Move the tower, then do it again on a fresh map with your gold carried forward, until you are stranded. Ranked by sites cleared, then fewest days.</small></span></li></ul>`);
-  const rules=`<section class="mcard rules"><h3>The guide</h3>${turn}${villageNow()}${modes}`+
+  const rules=`<section class="mcard rules"><h3>The guide</h3>${turn}${modes}`+
     R('Daily actions',['You get <b>2 actions each day</b>. Each homestead adds 1 action from the following day, up to 2 bonus actions. The day ends when your actions run out, or when you press <em>End day</em>.','You may <b>scout once per day</b>. Scouting moves the top die from the old tower, rolls it, and places it on the new tower. The new top die sets the market number, so prices reset after every scout.'])+
     R('Markets and prices',['The market number is the top die on the new tower (4 at the start). Crops sell for <b>3 / 2 / 1 gold</b>; livestock for <b>2 / 3 / 5 gold</b> (low, middle, high market number). Wood sells at the crop price.','A <b>Trading Post</b> takes 1 hex and pays 1 less per item (minimum 1). A <b>Full Market</b> takes 2 hexes and pays full prices.','Upgrade a Trading Post by paying its original wood cost again and claiming an adjacent cleared hex. You can also build a Full Market directly.'])+
     R('Fields, stables and homesteads',['<em>Tend fields</em> harvests every field for 1 crop each. After 4 harvests a field is spent.',`A <b>stable</b> takes 2 hexes: itself and an adjacent cleared hex. Each graze uses one other cleared neighbor and produces ${Core.STABLE_YIELD} livestock.`,'Full Markets and homesteads also need an adjacent cleared hex and take both hexes.'])+
