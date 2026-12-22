@@ -1238,11 +1238,11 @@ function menuOverlay(){
   const rsub=tutorialMode?'start the guided run again':campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight';
   return `<div class="over menu" role="dialog" aria-modal="true" aria-labelledby="dlg-menu-t" tabindex="-1" data-key="menu"><div class="card">
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
+    ${pheadHTML()}
     <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, install help</small></button></div>
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
-    <button class="btn slim" data-act="go" data-s="profile"><b>Player profile</b><small>your stats, name and look</small></button>
     ${campaignMode?`<section class="msec"><h3>Campaign leaderboard</h3><p>Most sites cleared ranks first; fewest total days breaks ties.</p>${campaignRanks()}</section>`:''}
     <div class="w">${solMenu()}</div>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
@@ -1578,6 +1578,7 @@ function loadProfiles(){
   let act=LS.get('wmtp.active');if(!profiles.some(p=>p.id===act))act=profiles[0].id;setActive(act);
 }
 const avatar=(p,sz)=>Meta.avatarSVG(p.icon,Meta.COLORS[p.color][1],sz);
+function pheadHTML(){fixTitle();const p=me(),nb=Object.keys(badgesHave()).length;return `<button class="phead" data-act="go" data-s="profile" aria-label="Players. Playing as ${esc(p.name)}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>${esc(p.title)} · ${nb} badge${nb===1?'':'s'}</small></span><em class="chev" aria-hidden="true">›</em></button>`;}
 function fixTitle(){const p=me();if(!Meta.titlesFor(badgesHave()).includes(p.title)){p.title='Settler';saveProfiles();}}
 const badgesHave=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
 const friendsMap=()=>{try{return JSON.parse(LS.get('wmtp.friends')||'{}')||{};}catch(e){return{};}};
@@ -1657,7 +1658,7 @@ function homeHTML(){
   const p=me(),t=readStats(),c=todayChallenge(),pr=parFor(today()),have=badgesHave(),nb=Object.keys(have).length,res=resumeInfo();
   const newbie=!t.wins&&!t.chn&&!t.camp&&!startedG(st)&&!have.graduate&&!tutorialMode;
   const won=t.today>0,dn=LS.get('wmtp.chdone.'+today())==='1',nf=Object.keys(friendsMap()).length;
-  const phead=`<button class="phead" data-act="go" data-s="profile" aria-label="Players. Playing as ${esc(p.name)}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>${esc(p.title)} · ${nb} badge${nb===1?'':'s'}</small></span><em class="chev" aria-hidden="true">›</em></button>`;
+  const phead=pheadHTML();
   const hero=`<div class="hero"><img src="${HERO}" alt="" width="132" height="132"><div><h1 id="scr-t" tabindex="-1"><span class="tl">We Must</span> <span class="tl">Move</span> <span class="tl">The Tower</span></h1><p>Clear the land. Earn 60 gold. Move the tower before the blight takes everything.</p></div></div>`;
   const cont=res?`<button class="bigplay cont" data-act="continue"><span class="k">Continue</span><b>${esc(res.label)}</b><small>${esc(res.sub)}</small></button>`:'';
   const learn=newbie?`<button class="bigplay learn" data-act="mode" data-m="tutorial"><span class="k">New here?</span><b>Learn to play</b><small>A guided tour, then practice every action. About 5 minutes.</small></button>`:'';
