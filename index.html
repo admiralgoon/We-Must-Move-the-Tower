@@ -497,6 +497,12 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 @keyframes settle{0%{transform:scale(1.35) rotate(8deg)}60%{transform:scale(.94)}100%{transform:none}}
 .mk-top{position:relative}.rollnote{position:absolute;left:0;top:-9px;z-index:3;pointer-events:none;background:var(--accent);color:#14100a;font-weight:800;font-size:11px;letter-spacing:.03em;line-height:1;padding:3px 7px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.roll,.settle{animation:none}}
+@media (min-width:361px){
+.rail>.card:last-child{flex:1;display:flex;flex-direction:column;min-height:0}
+.rail .tw-row{flex:1;min-height:0;align-items:center}
+.rail .tw-row .tcol{height:100%;min-height:0;justify-content:flex-end}
+.rail .tw-row .tcol svg{flex:0 0 auto;width:24px;height:51px}
+}
 @media (min-width:361px) and (min-height:830px){
 .rail>.card:last-child{flex:1;display:flex;flex-direction:column;min-height:0}
 .rail .tw-row{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"w w" "o n";gap:2px 6px;align-items:end;justify-content:stretch;margin-top:4px}
