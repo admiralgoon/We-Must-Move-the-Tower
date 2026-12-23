@@ -530,6 +530,8 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 .endday{min-height:36px}
 }
 .btn.chdone{border:2px solid var(--good);border-radius:10px}.btn.chdone b,.btn.chdone .ck{color:var(--good)}
+.stats.sg5{grid-template-columns:repeat(6,1fr)}.stats.sg5 .stat2{grid-column:span 2}.stats.sg5 .stat2:nth-child(n+4){grid-column:span 3}.mcard .stats+.lab,.mcard h3+.lab{margin:10px 0 6px;display:block}.mcard .stats+.lab+.stats{margin-bottom:8px}
+.medals{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.medals .off{opacity:.3}.medals svg{display:block}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
 :root[data-theme="light"] .hero h1,.hero h1{--stone:#cfc6b0}
@@ -868,25 +870,25 @@ const Meta=(()=>{
   const ACH=[
     ['tutorial','','Learned the ropes','Finish the tutorial.','Apprentice',c=>!!c.tutorialDone],
     ['win1','','Tower moved','Win Daily Village.','Tower Mover',c=>c.T.wins>=1],
-    ['win10','','Regular','Win Daily Village 10 times.',0,c=>c.T.wins>=10],
+    ['win10','','Regular','Win Daily Village 10 times.','Farmer',c=>c.T.wins>=10],
     ['win30','','Veteran','Win Daily Village 30 times.','Tower Keeper',c=>c.T.wins>=30],
-    ['st3','','Three in a row','Win Daily Village 3 days running.',0,c=>c.T.ds.best>=3],
+    ['st3','','Three in a row','Win Daily Village 3 days running.','Steady Hand',c=>c.T.ds.best>=3],
     ['st7','','Week of towers','Win Daily Village 7 days running.','Warden',c=>c.T.ds.best>=7],
-    ['st30','','Unbroken','Win Daily Village 30 days running.',0,c=>c.T.ds.best>=30],
-    ['par1','','Par for the course','Win Daily Village at or under par.',0,c=>c.T.atPar>=1],
-    ['par10','','Sharpshooter','Win Daily Village at or under par 10 times.',0,c=>c.T.atPar>=10],
+    ['st30','','Unbroken','Win Daily Village 30 days running.','Evergreen',c=>c.T.ds.best>=30],
+    ['par1','','Par for the course','Win Daily Village at or under par.','Surveyor',c=>c.T.atPar>=1],
+    ['par10','','Sharpshooter','Win Daily Village at or under par 10 times.','Marksman',c=>c.T.atPar>=10],
     ['under','','Better than par','Win Daily Village in fewer days than par.','Pathfinder',c=>real(c)&&c.won&&c.par!=null&&c.days<c.par],
     ['ch1','','Challenger','Complete a daily challenge.','Scout',c=>c.T.chn>=1],
-    ['ch10','','Challenge seeker','Complete 10 daily challenges.',0,c=>c.T.chn>=10],
-    ['camp2','','Second site','Clear 2 sites in one Campaign.',0,c=>c.T.camp>=2],
+    ['ch10','','Challenge seeker','Complete 10 daily challenges.','Trailblazer',c=>c.T.chn>=10],
+    ['camp2','','Second site','Clear 2 sites in one Campaign.','Pioneer',c=>c.T.camp>=2],
     ['camp5','','Wanderer','Clear 5 sites in one Campaign.','Wanderer',c=>c.T.camp>=5],
-    ['prac','','Practice makes progress','Win a Practice game.',0,c=>c.T.bestPractice>0],
-    ['clean','','Untouched','Win without Raiders taking anything.',0,c=>real(c)&&c.won&&!c.lost],
-    ['home2','','Full house','Win with 2 homesteads built.',0,c=>real(c)&&c.won&&(c.built.H||0)>=2],
-    ['famine','','Famine survivor','Win after a Famine night.',0,c=>real(c)&&c.won&&c.famine>=1],
-    ['raids','','Hard knocks','Win after 2 or more Raids got through.',0,c=>real(c)&&c.won&&c.raids>=2],
+    ['prac','','Practice makes progress','Win a Practice game.','Practiced Hand',c=>c.T.bestPractice>0],
+    ['clean','','Untouched','Win without Raiders taking anything.','Untouchable',c=>real(c)&&c.won&&!c.lost],
+    ['home2','','Full house','Win with 2 homesteads built.','Householder',c=>real(c)&&c.won&&(c.built.H||0)>=2],
+    ['famine','','Famine survivor','Win after a Famine night.','Gleaner',c=>real(c)&&c.won&&c.famine>=1],
+    ['raids','','Hard knocks','Win after 2 or more Raids got through.','Hardy',c=>real(c)&&c.won&&c.raids>=2],
     // New in v7, for the features added in this version
-    ['good_company','','Good Company','Add your first friend.',0,c=>c.friends>=1],
+    ['good_company','','Good Company','Add your first friend.','Companion',c=>c.friends>=1],
     // New in v8.8
     ['close','','Close call','Win with the blight due tonight or tomorrow.','Last Light',c=>real(c)&&c.won&&c.evt!=null&&c.evt<=1],
     ['bare','','Bare hands','Win without building a market.','Hermit',c=>real(c)&&c.won&&!(c.built.M||0)&&!c.fm],
@@ -976,6 +978,7 @@ const Meta=(()=>{
     {v:'v8.8',date:'Dec 23, 2026',by:'built',title:'Six new badges',notes:[
       'New badges, each with its own title: Close call (Last Light), Bare hands (Hermit), Hoarder (Steward), Long haul (Elder), Comeback (Survivor) and Fair play (Honest Hand).',
       'Par is one day higher on every Daily Village, so playing the best known line now finishes one day under par. Badges you already earned stay.',
+      'Every badge now unlocks a title (the 13 that had none are Farmer, Steady Hand, Evergreen, Surveyor, Marksman, Trailblazer, Pioneer, Practiced Hand, Untouchable, Householder, Gleaner, Hardy and Companion). Badges can be opened from your profile, and the stats there are grouped.',
       'The Daily Village card on Home shows a green outline and check when today’s challenge is complete.',
     ]},
     {v:'v8.7',date:'Dec 23, 2026',by:'built',title:'Tips, pictures and sharing',notes:[
@@ -1104,7 +1107,7 @@ function statsMenu(){
   const t=readStats();
   if(!t.wins&&!t.chn&&!t.camp&&!t.bestPractice)return `<h3>Your stats</h3><p>Win a daily puzzle to start your streak. Stats stay on this device.</p>`;
   const c=(v,l)=>`<div class="stat2"><b>${v}</b><span>${l}</span></div>`;
-  return `<h3>Your stats</h3><div class="stats">${c(t.ds.cur,'daily streak')}${c(t.ds.best,'best streak')}${c(t.wins,'daily wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}${c(t.chn,'challenges done')}${t.camp?c(t.camp,'best campaign (sites)'):''}${t.bestPractice?c(t.bestPractice,'best practice (days)'):''}</div><p class="lab" style="margin:0">Streaks count days you won the daily puzzle or challenge, by your local date.</p>`;
+  return `<h3>Your stats</h3><span class="lab">Daily Village</span><div class="stats sg5">${c(t.ds.cur,'daily streak')}${c(t.ds.best,'best streak')}${c(t.wins,'daily wins')}${c(t.wins?t.avg.toFixed(1):'–','average days')}${c(t.atPar,'at or under par')}</div><span class="lab">Other modes</span><div class="stats">${c(t.chn,'challenges done')}${c(t.camp||'–','best campaign (sites)')}${c(t.bestPractice||'–','best practice (days)')}</div><p class="lab" style="margin:0">Streaks count days you won the daily puzzle or challenge, by your local date.</p>`;
 }
 const startedG=s=>!!s&&(s.totalDays>0||s.day>1||!!s.run);
 const dvKey=()=>'wmtp.dv.'+today();
@@ -1905,7 +1908,8 @@ function profileHTML(){
     <div class="row2b"><button class="btn" data-act="pfAdd" ${profiles.length>=6?'disabled':''}><b>Add a player</b><small>own saves, streaks and badges</small></button></div>`);
   const danger=card('Manage this player',`<p class="mute">Each player has separate progress. These cannot be undone.</p><div class="row2b"><button class="btn danger" data-act="pfWipe"><b>${armed==='wipe'?'Press again to erase':'Erase progress'}</b><small>keeps the name and look</small></button>${profiles.length>1?`<button class="btn danger" data-act="pfDel"><b>${armed==='del'?'Press again to delete':'Delete player'}</b><small>removes this player</small></button>`:''}</div>`);
   const fxc=card('Sound, haptics and tips',fxRowHTML()+tipsRowHTML()+'<p class="mute">Sounds are made on your device and play only after you tap. Haptics are small vibrations, and not every browser supports them. Both are off until you turn them on.</p>');
-  return scrFrame('profile',prev+`<section class="mcard">${statsMenu()}</section>`+edit+list+fxc+moveHTML()+histHTML()+danger);
+  const bd=card('Badges',`<div class="medals" role="img" aria-label="${Object.keys(have).length} of ${Meta.BADGES.length} badges earned">${Meta.BADGES.map(b=>`<span class="${have[b.id]?'on':'off'}">${Meta.badgeSVG(b.id,30)}</span>`).join('')}</div><div class="row2b"><button class="btn" data-act="go" data-s="trophies"><b>All badges</b><small>${Object.keys(have).length} of ${Meta.BADGES.length} earned</small></button></div>`);
+  return scrFrame('profile',prev+`<section class="mcard">${statsMenu()}</section>`+bd+edit+list+fxc+moveHTML()+histHTML()+danger);
 }
 function trophiesHTML(){
   const have=badgesHave(),n=Object.keys(have).length;
