@@ -530,6 +530,7 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 .endday{min-height:36px}
 }
 .btn.chdone{border:2px solid var(--good);border-radius:10px}.btn.chdone b,.btn.chdone .ck{color:var(--good)}
+select#pf-title{font:600 16px var(--body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box;min-height:44px}
 .stats.sg5{grid-template-columns:repeat(6,1fr)}.stats.sg5 .stat2{grid-column:span 2}.stats.sg5 .stat2:nth-child(n+4){grid-column:span 3}.mcard .stats+.lab,.mcard h3+.lab{margin:10px 0 6px;display:block}.mcard .stats+.lab+.stats{margin-bottom:8px}
 .medals{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.medals .off{opacity:.3}.medals svg{display:block}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
@@ -1903,7 +1904,8 @@ function profileHTML(){
   const edit=card('Customize',`<label class="fld"><span class="lab">Name</span><input id="pf-name" type="text" maxlength="16" value="${esc(p.name)}" autocomplete="off" autocapitalize="words" spellcheck="false"></label><p class="mute">Use a nickname. Friends see this name.</p>
     <span class="lab">Avatar</span><div class="pick" role="group" aria-label="Avatar">${p.img?`<button class="pk" data-act="pfPic" aria-pressed="${!!p.pic}" aria-label="Your picture">${Meta.imgAvatar(p.img,Meta.COLORS[p.color][1],40)}</button>`:''}${Meta.AVATARS.map(a=>`<button class="pk" data-act="pfIcon" data-v="${a}" aria-pressed="${p.icon===a&&!p.pic}" aria-label="${a}">${Meta.avatarSVG(a,Meta.COLORS[p.color][1],40)}</button>`).join('')}</div>${picControls(p)}
     <span class="lab">Color</span><div class="pick" role="group" aria-label="Color">${Meta.COLORS.map(([n,c],i)=>`<button class="pk sw2" data-act="pfColor" data-v="${i}" aria-pressed="${p.color===i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
-    <span class="lab">Title</span><ul class="tlist">${Meta.titleList(have).map(x=>`<li class="${x.on?'on':'off'}"><button class="chip" data-act="pfTitle" data-v="${esc(x.t)}" aria-pressed="${p.title===x.t}" ${x.on?'':'disabled'}>${esc(x.t)}</button><small>${x.base?'':(x.on?'Earned: ':'Locked: ')}${esc(x.how)}</small></li>`).join('')}</ul>`);
+    <label class="fld"><span class="lab">Title</span><select id="pf-title">${Meta.titleList(have).map(x=>`<option value="${esc(x.t)}" ${p.title===x.t?'selected':''} ${x.on?'':'disabled'}>${esc(x.t)}${x.on?'':' (locked)'}</option>`).join('')}</select></label>
+    <p class="mute">${(()=>{const x=Meta.titleList(have).find(y=>y.t===p.title);return x&&!x.base?esc(x.how)+'.':'';})()}</p>`);
   const list=card('Players on this device',`<ul class="plist">${profiles.map(q=>`<li>${avatar(q,34)}<span><b>${esc(q.name)}</b><small>${esc(q.title)}</small></span>${q.id===activeId?'<span class="pill easy">Playing</span>':`<button class="chip" data-act="pfSwitch" data-v="${q.id}">Switch</button>`}</li>`).join('')}</ul>
     <div class="row2b"><button class="btn" data-act="pfAdd" ${profiles.length>=6?'disabled':''}><b>Add a player</b><small>own saves, streaks and badges</small></button></div>`);
   const danger=card('Manage this player',`<p class="mute">Each player has separate progress. These cannot be undone.</p><div class="row2b"><button class="btn danger" data-act="pfWipe"><b>${armed==='wipe'?'Press again to erase':'Erase progress'}</b><small>keeps the name and look</small></button>${profiles.length>1?`<button class="btn danger" data-act="pfDel"><b>${armed==='del'?'Press again to delete':'Delete player'}</b><small>removes this player</small></button>`:''}</div>`);
@@ -2195,6 +2197,8 @@ async function shareImage(){
   }catch(e){imgMsg='Could not make the picture.';}
   render();setTimeout(()=>{if(imgMsg){imgMsg='';render();}},4000);
 }
+
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pf-title'){const ok=Meta.titlesFor(badgesHave());if(ok.includes(t.value)){me().title=t.value;saveProfiles();render();const n=document.getElementById('pf-title');if(n)n.focus();}}});
 
 // Undo: snapshots are kept for the current day only (the night event reveals new information, so a finished day is final).
 (function(){const d0=doAct,p0=pickHex;
