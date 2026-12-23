@@ -475,7 +475,6 @@ html{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org
 /* Reduce texture: no distressed lettering, paper grain or hatching */
 html.flat *,html.flat *::before,html.flat *::after{filter:none!important;text-shadow:none!important}
 html.flat,html.flat body{background-image:none!important}
-@media (prefers-contrast:more){html:not(.tex) *,html:not(.tex) *::before,html:not(.tex) *::after{filter:none!important;text-shadow:none!important}html:not(.tex),html:not(.tex) body{background-image:none!important}}
 
 
 @media (forced-colors:active){g[data-i]>g[pointer-events="none"]{filter:none}}
@@ -1723,7 +1722,7 @@ function doAct(a,i,el){
   if(a==='mvConfirm'){const m=pendingMove;pendingMove=null;if(m)importMove(m);render();return;}
   if(a==='histClear'){LS.del('wmtp.hist');render();return;}
   if(a==='fxS'){const c=Fx.cfg;c.s=c.s?0:1;Fx.save();Fx.play('on');render();return;}
-  if(a==='flatT'){const on=Flat.on()||(!Flat.tex()&&matchMedia('(prefers-contrast: more)').matches);Flat.set(!on);render();return;}
+  if(a==='flatT'){Flat.set(!Flat.on());render();return;}
   if(a==='tipsT'){Tips.setOn(!Tips.on());if(!Tips.on())Tips.hide();render();return;}
   if(a==='tipsReset'){Tips.reset();note='Tips will show again.';render();return;}
   if(a==='fxH'){const c=Fx.cfg;c.h=c.h?0:1;Fx.save();Fx.play('on');render();return;}
@@ -2129,7 +2128,7 @@ const Tips=(()=>{
 })();
 function tipsRowHTML(){
   const o=Tips.on();
-  const fl=Flat.on()||(!Flat.tex()&&matchMedia('(prefers-contrast: more)').matches);
+  const fl=Flat.on();
   return `<div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${fl}" data-act="flatT"><b>Reduce texture</b><small>${fl?'On · plain lettering':'Off'}</small></button></div><div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${o}" data-act="tipsT"><b>Tips</b><small>${o?'On':'Off'}</small></button><button class="btn" data-act="tipsReset"><b>Show tips again</b></button></div>`;
 }
 
