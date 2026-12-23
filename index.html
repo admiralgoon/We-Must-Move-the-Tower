@@ -472,6 +472,10 @@ html{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org
 @media (forced-colors:active){.over.menu h3,details.card summary,.over.menu details summary,.scr .acc summary,.rule-group h3,.chbox .chh b,.tcard .tp-h b,.tutbar .tt,.goal>b,.bn-txt b,.vh,.infocell b,.tuth b{filter:none}}
 @media (forced-colors:active){svg g[data-i]{filter:none}svg polygon.hex{filter:none}.hh{display:none}}
 @media (prefers-reduced-motion:reduce){}
+/* Reduce texture: no distressed lettering, paper grain or hatching */
+html.flat *,html.flat *::before,html.flat *::after{filter:none!important;text-shadow:none!important}
+html.flat,html.flat body{background-image:none!important}
+@media (prefers-contrast:more){html:not(.tex) *,html:not(.tex) *::before,html:not(.tex) *::after{filter:none!important;text-shadow:none!important}html:not(.tex),html:not(.tex) body{background-image:none!important}}
 
 
 @media (forced-colors:active){g[data-i]>g[pointer-events="none"]{filter:none}}
@@ -1064,6 +1068,7 @@ let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=fa
 // Player keys are namespaced per profile; the first profile keeps the original key names so existing progress carries over.
 const GLOBAL_KEYS=new Set(['wmtp.profiles','wmtp.active','wmtp.installDismissed','wmtp.fx','wmtp.tips']);
 const pk=k=>(GLOBAL_KEYS.has(k)||!PFX)?k:'wmtp.'+PFX+k.slice(5);
+const Flat={on(){try{return localStorage.getItem('wmtp.flat')==='1';}catch(e){return false;}},tex(){try{return localStorage.getItem('wmtp.flat')==='0';}catch(e){return false;}},set(v){try{localStorage.setItem('wmtp.flat',v?'1':'0');}catch(e){}this.apply();},apply(){const h=document.documentElement;h.classList.toggle('flat',this.on());h.classList.toggle('tex',this.tex());}};Flat.apply();
 const LS={get(k){try{return localStorage.getItem(pk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(pk(k),v)}catch(e){}},del(k){try{localStorage.removeItem(pk(k))}catch(e){}}};
 const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const esc=Meta.esc;
@@ -1479,6 +1484,7 @@ const morph=(dst,html)=>{const t=document.createElement('template');t.innerHTML=
 const live=document.getElementById('live');
 let lastDlg='',lastLog,lastNote='',zw=false;
 function afterRender(){
+  if(document.body.classList.contains('onscreen')){document.querySelectorAll('#app h3').forEach(h=>{if(!h.closest('.over,.coach,.sheet'))h.setAttribute('aria-level','2');});}
   const dlgs=Array.from(app.querySelectorAll('[role="dialog"]')),dlg=dlgs[dlgs.length-1]||null,key=dlg?dlg.dataset.key||'':'';
   // While a dialog is open, everything behind it is inert: no Tab stops, no clicks, hidden from screen readers.
   Array.from(app.children).forEach(c=>{if(dlg&&c!==dlg)c.setAttribute('inert','');else c.removeAttribute('inert');});
@@ -1717,6 +1723,7 @@ function doAct(a,i,el){
   if(a==='mvConfirm'){const m=pendingMove;pendingMove=null;if(m)importMove(m);render();return;}
   if(a==='histClear'){LS.del('wmtp.hist');render();return;}
   if(a==='fxS'){const c=Fx.cfg;c.s=c.s?0:1;Fx.save();Fx.play('on');render();return;}
+  if(a==='flatT'){const on=Flat.on()||(!Flat.tex()&&matchMedia('(prefers-contrast: more)').matches);Flat.set(!on);render();return;}
   if(a==='tipsT'){Tips.setOn(!Tips.on());if(!Tips.on())Tips.hide();render();return;}
   if(a==='tipsReset'){Tips.reset();note='Tips will show again.';render();return;}
   if(a==='fxH'){const c=Fx.cfg;c.h=c.h?0:1;Fx.save();Fx.play('on');render();return;}
@@ -1910,7 +1917,7 @@ function profileHTML(){
   const list=card('Players on this device',`<ul class="plist">${profiles.map(q=>`<li>${avatar(q,34)}<span><b>${esc(q.name)}</b><small>${esc(q.title)}</small></span>${q.id===activeId?'<span class="pill easy">Playing</span>':`<button class="chip" data-act="pfSwitch" data-v="${q.id}">Switch</button>`}</li>`).join('')}</ul>
     <div class="row2b"><button class="btn" data-act="pfAdd" ${profiles.length>=6?'disabled':''}><b>Add a player</b><small>own saves, streaks and badges</small></button></div>`);
   const danger=card('Manage this player',`<p class="mute">Each player has separate progress. These cannot be undone.</p><div class="row2b"><button class="btn danger" data-act="pfWipe"><b>${armed==='wipe'?'Press again to erase':'Erase progress'}</b><small>keeps the name and look</small></button>${profiles.length>1?`<button class="btn danger" data-act="pfDel"><b>${armed==='del'?'Press again to delete':'Delete player'}</b><small>removes this player</small></button>`:''}</div>`);
-  const fxc=card('Sound, haptics and tips',fxRowHTML()+tipsRowHTML()+'<p class="mute">Sounds are made on your device and play only after you tap. Haptics are small vibrations, and not every browser supports them. Both are off until you turn them on.</p>');
+  const fxc=card('Sound, haptics, texture and tips',fxRowHTML()+tipsRowHTML()+'<p class="mute">Sounds are made on your device and play only after you tap. Haptics are small vibrations, and not every browser supports them. Both are off until you turn them on.</p>');
   const bd=card('Badges',`<div class="medals" role="img" aria-label="${Object.keys(have).length} of ${Meta.BADGES.length} badges earned">${Meta.BADGES.map(b=>`<span class="${have[b.id]?'on':'off'}">${Meta.badgeSVG(b.id,30)}</span>`).join('')}</div><div class="row2b"><button class="btn" data-act="go" data-s="trophies"><b>All badges</b><small>${Object.keys(have).length} of ${Meta.BADGES.length} earned</small></button></div>`);
   return scrFrame('profile',prev+`<section class="mcard">${statsMenu()}</section>`+bd+edit+list+fxc+moveHTML()+histHTML()+danger);
 }
@@ -1965,6 +1972,7 @@ function renderScreen(){
   document.body.classList.remove('tutorial');document.body.classList.add('onscreen');
   morph(app,screenHTML());
   Array.from(app.children).forEach(c=>c.removeAttribute('inert'));
+  app.querySelectorAll('h3').forEach(h=>h.setAttribute('aria-level','2'));
   if(lastScreen!==screen){lastScreen=screen;lastDlg='';window.scrollTo(0,0);const h=document.getElementById('scr-t');if(h)try{h.focus({preventScroll:true});}catch(e){}
     live.textContent=(SCREEN_T[screen]||'Home')+' screen'+((zw=!zw)?'\u200b':'');}
   if(screen==='overview'&&homeJump){homeJump=false;const e=document.getElementById('install');if(e){try{e.scrollIntoView({block:'start'});}catch(x){}}}
@@ -2121,7 +2129,8 @@ const Tips=(()=>{
 })();
 function tipsRowHTML(){
   const o=Tips.on();
-  return `<div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${o}" data-act="tipsT"><b>Tips</b><small>${o?'On':'Off'}</small></button><button class="btn" data-act="tipsReset"><b>Show tips again</b></button></div>`;
+  const fl=Flat.on()||(!Flat.tex()&&matchMedia('(prefers-contrast: more)').matches);
+  return `<div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${fl}" data-act="flatT"><b>Reduce texture</b><small>${fl?'On · plain lettering':'Off'}</small></button></div><div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${o}" data-act="tipsT"><b>Tips</b><small>${o?'On':'Off'}</small></button><button class="btn" data-act="tipsReset"><b>Show tips again</b></button></div>`;
 }
 
 // ---------- runs where the solution was shown (v8.7) ----------
