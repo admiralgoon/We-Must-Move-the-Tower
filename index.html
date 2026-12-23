@@ -529,6 +529,7 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 .ctx{min-height:66px;padding:5px 8px}.ctx h2{font-size:17px}.ctx p{font-size:11px}.ctx .lastlog{display:none}
 .endday{min-height:36px}
 }
+.btn.chdone{border:2px solid var(--good);border-radius:10px}.btn.chdone b,.btn.chdone .ck{color:var(--good)}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
 :root[data-theme="light"] .hero h1,.hero h1{--stone:#cfc6b0}
@@ -959,12 +960,23 @@ const Meta=(()=>{
     desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
   };
   const CHANGELOG=[
+    {v:'v8.7',date:'Dec 23, 2026',by:'built',title:'Tips, pictures and sharing',notes:[
+      'New: Move progress code (Profile): carry a player’s badges, streaks and results to another device with a text code.',
+      'New: sound and haptics, each with its own toggle (both off by default).',
+      'New: every finished game has a Field log on the end screen, and the last 10 games with their logs are on your Profile.',
+      'New: the market die has a worn-bone look and visibly rolls when you scout, with a note when it lands on the same number again.',
+      'New: Tips, short captions that appear once, the first time a situation comes up. Turn them off, or show them again, in the menu or on your Profile.',
+      'The Old and New towers on the play screen now look like towers: the Old one is taken apart as you scout, and the New one goes up with a battlemented top.',
+      'Opening the solution on a daily or challenge now marks that run: it does not count toward streaks, wins, averages or badges, and friends see <em>Solution shown</em> on the board.',
+      'New: upload your own avatar picture on the Profile screen. It is cropped to a small square and kept on this device, and it is included in your friend code unless you turn off Share picture with friends.',
+      'New: Share as picture on the end screen makes a result card you can send in any app. If the solution was shown, the card says so.',
+      'The Moved card now fills the space under the map, with wider battlemented towers, and the screen fits on shorter phones without scrolling.',
+    ]},
     {v:'v8.5',date:'Dec 22, 2026',by:'built',title:'Restoration removed',notes:[
       'The Restoration (burn and tend) prototype is gone: its mode, tutorial, rules, home tiles, friend-board column, and the First Light and Clean Slate badges. The game is back to the rules you designed.',
       'The locked Reclamation button from the v6 test build, and the Reclamation mode added in v7, are removed too. Nothing else about the rules changed.',
       'Any old Restoration save on a device is ignored and cleared with the other saved data.',
       'Titles: Warden was unlocked for everyone from the start instead of by the Week of towers badge. Now only Settler is free. Each title on your profile shows how it is earned, and locked ones are greyed out. Scout (Challenger), Wanderer (Wanderer) and Tower Keeper (Veteran) now come from badges too. A title you have not earned reverts to Settler.',
-      'New: Move progress code (Profile): carry a player’s badges, streaks and results to another device with a text code. New: sound and haptics, each with its own toggle (both off by default). New: every finished game has a Field log on the end screen, and the last 10 games with their logs are on your Profile. New: the market die has a worn-bone look and visibly rolls when you scout, with a note when it lands on the same number again. New: Tips, short captions that appear once, the first time a situation comes up. Turn them off, or show them again, in the menu or on your Profile. The Old and New towers on the play screen now look like towers: the Old one is taken apart as you scout, and the New one goes up with a battlemented top. Opening the solution on a daily or challenge now marks that run: it does not count toward streaks, wins, averages or badges, and friends see <em>Solution shown</em> on the board. New: upload your own avatar picture on the Profile screen. It is cropped to a small square and kept on this device, and it is included in your friend code unless you turn off Share picture with friends. New: Share as picture on the end screen makes a result card you can send in any app. If the solution was shown, the card says so.',
       'Trophies are now called Badges everywhere. Badge medals and player avatars are redrawn as line art to match the new look, and the app icon is now the Home Screen woodcut.',
       'New look: ink-and-parchment palette with pen-style borders, stone lettering on headings, and a woodcut-style map with line icons that echo the inventory icons.',
       'Par re-checked on all 380 dates with a solver. Par is lowered by one day on 44 dates where a faster winning line was found and replayed on the real rules engine. No line under 11 days exists anywhere, so 11 is the floor. Par is the best line found, not a proof. All 380 challenge solutions still replay as wins.'
@@ -1420,7 +1432,7 @@ function menuOverlay(){
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
     <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and badges'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v8.5</p>
+    <p class="lab ver">Small Numbers Playtest · v8.7</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1855,12 +1867,12 @@ function homeHTML(){
   const learn=newbie?`<button class="bigplay learn" data-act="mode" data-m="tutorial"><span class="k">New here?</span><b>Learn to play</b><small>A guided tour, then practice every action. About 5 minutes.</small></button>`:'';
   const today_=card('Today',`<div class="tp-h"><b>Daily Village #${dayNo(today())}</b></div>
     <div class="tfacts">${pr?`<span>Par <b>${pr.days}</b> days</span>`:''}${t.ds.cur?`<span>Streak <b>${t.ds.cur}</b></span>`:''}${won?`<span>Won in <b>${t.today}</b> days</span>`:''}<span>Next in <b id="nextpuz">${nextPuzzleText()}</b></span></div>
-    <div class="row2b"><button class="btn prim" data-act="playDaily"><b>${won?'Play it again':'Play Daily Village'}</b><small>a new map every day</small></button>${c?`<button class="btn" data-act="playChallenge"><b>Challenge${dn?' ✓':''}</b><small>${esc(Challenges.text(c).replace(/^Move the tower /,''))}</small></button>`:''}</div>`,'tcard');
+    <div class="row2b"><button class="btn prim" data-act="playDaily"><b>${won?'Play it again':'Play Daily Village'}</b><small>a new map every day</small></button>${c?`<button class="btn${dn?' chdone':''}" data-act="playChallenge"><b>Challenge${dn?' <span class="ck" aria-hidden="true">✓</span><span class="sr">complete</span>':''}</b><small>${esc(Challenges.text(c).replace(/^Move the tower /,''))}</small></button>`:''}</div>`,'tcard');
   const tile=(attrs,name,sub,o)=>`<button class="tile${o&&o.wide?' wide':''}" ${attrs} ${o&&o.dis?'disabled':''}><b>${name}</b><small>${sub}</small></button>`;
   const modes=`<div class="tiles${newbie?'':' three'}">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
   const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Badges',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
   const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
-  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.5</p></div>`;
+  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.7</p></div>`;
 }
 function profileHTML(){
   const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
