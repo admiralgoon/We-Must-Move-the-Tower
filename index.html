@@ -482,7 +482,7 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a09;--grid:#14120f;--panel:#16130f;--ink:#e9dfc6;--mute:#a39a82;--line:#4a4030;--accent:#eba43c;--accent-ink:#1b1204;--danger:#ec7d68;--good:#7dbb8e;}}
 :root[data-theme="dark"]{--bg:#0b0a09;--grid:#14120f;--panel:#16130f;--ink:#e9dfc6;--mute:#a39a82;--line:#4a4030;--accent:#eba43c;--accent-ink:#1b1204;--danger:#ec7d68;--good:#7dbb8e;}
 .tog[aria-checked="true"]{border-color:var(--good)}.tog[aria-checked="true"] small{color:var(--good)}
-.fxrow{margin:4px 0}
+.fxrow{margin:4px 0}.filebtn{position:relative;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}.filebtn input{pointer-events:none}
 .over .log{max-height:30vh;overflow:auto}
 .pend{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .tipcard{pointer-events:none;display:flex;align-items:center;gap:12px;max-width:470px;width:100%;padding:10px 12px;border-radius:14px;background:var(--panel);color:var(--ink);border:2px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.4);animation:bnIn .35s ease-out both}
@@ -495,8 +495,17 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 @keyframes tumble{0%{transform:translateY(-9px) rotate(-28deg)}50%{transform:translateY(2px) rotate(22deg)}100%{transform:none}}
 .settle{animation:settle .35s ease-out}
 @keyframes settle{0%{transform:scale(1.35) rotate(8deg)}60%{transform:scale(.94)}100%{transform:none}}
-.rollnote{display:block;color:var(--accent);font-weight:800;font-size:12px;letter-spacing:.03em;margin-top:2px}
+.mk-top{position:relative}.rollnote{position:absolute;left:0;top:-9px;z-index:3;pointer-events:none;background:var(--accent);color:#14100a;font-weight:800;font-size:11px;letter-spacing:.03em;line-height:1;padding:3px 7px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.roll,.settle{animation:none}}
+@media (min-width:361px){
+.rail>.card:last-child{flex:1;display:flex;flex-direction:column;min-height:0}
+.rail .tw-row{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"w w" "o n";gap:2px 6px;align-items:end;justify-content:stretch;margin-top:4px}
+.rail .tw-row .tcol:nth-child(1){grid-area:o}.rail .tw-row .tcol:nth-child(2){grid-area:n}
+.rail .tw-row .tcol{height:100%;min-height:0;justify-content:center;align-items:center;min-width:0}
+.rail .tw-row .tcol svg{flex:0 1 auto;min-height:40px;max-height:150px;width:100%;height:auto;max-width:64px}
+.rail .tw-row .w{grid-area:w;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l l" "b s";align-items:end;text-align:left;gap:0 4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rail .tw-row .w .lab{grid-area:l}.rail .tw-row .w b{grid-area:b;font-size:34px}.rail .tw-row .w small{grid-area:s;text-align:right;align-self:end;padding-bottom:3px}
+}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
 :root[data-theme="light"] .hero h1,.hero h1{--stone:#cfc6b0}
@@ -826,6 +835,11 @@ const Meta=(()=>{
   const cleanName=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
   const newId=()=>{try{const a=new Uint8Array(6);crypto.getRandomValues(a);return Array.from(a,x=>(x%36).toString(36)).join('');}catch(e){return Math.random().toString(36).slice(2,8);}};
   const avatarSVG=(icon,color,size)=>`<svg class="avatar" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="${esc(color)}"/><circle cx="22" cy="22" r="21" fill="url(#hatch)" opacity=".3"/><circle cx="22" cy="22" r="18.500" fill="none" stroke="#efe6cc" stroke-opacity=".4" stroke-width="1"/><g transform="translate(10 10)" fill="none" stroke="#efe6cc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]||ICONS.pine}</g></svg>`;
+  // Custom pictures: a small square JPEG stored as a data URL. Only jpeg/webp/png data URLs of limited size are ever accepted, from any source.
+  const IMG_RE=/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/]{20,8000}={0,2}$/;
+  const cleanImg=s=>(typeof s==='string'&&s.length<=8100&&IMG_RE.test(s))?s:'';
+  let imgN=0;
+  const imgAvatar=(src,color,size)=>{const id='ia'+(++imgN);return `<svg class="avatar" width="${size||44}" height="${size||44}" viewBox="0 0 44 44" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="22" cy="22" r="19"/></clipPath></defs><circle cx="22" cy="22" r="21" fill="${esc(color)}"/><image href="${src}" x="3" y="3" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle cx="22" cy="22" r="19" fill="none" stroke="#efe6cc" stroke-opacity=".45" stroke-width="1"/></svg>`;};
   const real=c=>c.mode!=='tutorial';
   const ACH=[
     ['tutorial','','Learned the ropes','Finish the tutorial.','Apprentice',c=>!!c.tutorialDone],
@@ -884,9 +898,9 @@ const Meta=(()=>{
   const fnv=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
   const toB64u=s=>{const bytes=new TextEncoder().encode(s);let b='';bytes.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
   const fromB64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);};
-  const snapshot=(p,s,day)=>({v:1,i:p.id,n:cleanName(p.name),a:clampInt(AVATARS.indexOf(p.icon),0,7),c:clampInt(p.color,0,COLORS.length-1),u:day,
+  const snapshot=(p,s,day)=>({v:1,i:p.id,n:cleanName(p.name),a:clampInt(AVATARS.indexOf(p.icon),0,7),c:clampInt(p.color,0,COLORS.length-1),u:day,im:cleanImg(p.img||''),
     s:{st:clampInt(s.streak,0,9999),bs:clampInt(s.bestStreak,0,9999),w:clampInt(s.wins,0,99999),av:clampInt((s.avg||0)*10,0,9999),cs:clampInt(s.campSites,0,999),b:clampInt(s.badges,0,99),
-       td:s.todayDays?clampInt(s.todayDays,1,999):0,tdd:s.todayDate||''}});
+       td:s.todayDays?clampInt(s.todayDays,1,999):0,as:s.todayAssisted?1:0,tdd:s.todayDate||''}});
   const MOVE_SKIP=['save','daily','challenge','campaign','hist'];
   const encodeMove=o=>{const j=JSON.stringify(o);return 'WMTTM1.'+toB64u(j)+'.'+fnv(j);};
   function decodeMove(code){
@@ -898,7 +912,7 @@ const Meta=(()=>{
     if(!o||o.v!==1||!o.p||typeof o.p!=='object'||!o.k||typeof o.k!=='object')return{ok:false,err:'That code is from a different version.'};
     const keys=Object.keys(o.k);if(keys.length>1200)return{ok:false,err:'That code has too much data.'};
     const k={};for(const key of keys){const v=o.k[key];if(!/^[A-Za-z0-9._-]{1,60}$/.test(key)||MOVE_SKIP.includes(key)||typeof v!=='string'||v.length>30000)continue;k[key]=v;}
-    const p={n:cleanName(o.p.n)||'Player',a:AVATARS.includes(o.p.a)?o.p.a:'pine',c:clampInt(o.p.c,0,COLORS.length-1),t:typeof o.p.t==='string'?o.p.t.slice(0,24):'Settler',i:/^[a-z0-9]{4,16}$/.test(o.p.i||'')?o.p.i:''};
+    const p={n:cleanName(o.p.n)||'Player',a:AVATARS.includes(o.p.a)?o.p.a:'pine',c:clampInt(o.p.c,0,COLORS.length-1),t:typeof o.p.t==='string'?o.p.t.slice(0,24):'Settler',i:/^[a-z0-9]{4,16}$/.test(o.p.i||'')?o.p.i:'',m:cleanImg(o.p.m)};
     return{ok:true,m:{p,k}};
   }
   const encodeFriend=o=>{const j=JSON.stringify(o);return 'WMTT1.'+toB64u(j)+'.'+fnv(j);};
@@ -909,8 +923,8 @@ const Meta=(()=>{
       const j=fromB64u(m[1]);if(fnv(j)!==m[2])return{ok:false,err:'The code looks damaged. Ask your friend to copy it again.'};
       const o=JSON.parse(j);if(!o||o.v!==1||!/^[a-z0-9]{4,16}$/.test(String(o.i)))return{ok:false,err:'This code is not from a version I understand.'};
       const s=o.s||{};
-      return{ok:true,f:{i:String(o.i),n:cleanName(o.n)||'Friend',a:clampInt(o.a,0,7),c:clampInt(o.c,0,COLORS.length-1),u:clampInt(o.u,0,99999),
-        s:{st:clampInt(s.st,0,9999),bs:clampInt(s.bs,0,9999),w:clampInt(s.w,0,99999),av:clampInt(s.av,0,9999),cs:clampInt(s.cs,0,999),b:clampInt(s.b,0,99),td:clampInt(s.td,0,999),tdd:/^\d{4}-\d{2}-\d{2}$/.test(s.tdd||'')?s.tdd:''}}};
+      return{ok:true,f:{i:String(o.i),n:cleanName(o.n)||'Friend',a:clampInt(o.a,0,7),c:clampInt(o.c,0,COLORS.length-1),u:clampInt(o.u,0,99999),im:cleanImg(o.im),
+        s:{st:clampInt(s.st,0,9999),bs:clampInt(s.bs,0,9999),w:clampInt(s.w,0,99999),av:clampInt(s.av,0,9999),cs:clampInt(s.cs,0,999),b:clampInt(s.b,0,99),td:clampInt(s.td,0,999),as:clampInt(s.as,0,1),tdd:/^\d{4}-\d{2}-\d{2}$/.test(s.tdd||'')?s.tdd:''}}};
     }catch(e){return{ok:false,err:'That code could not be read.'};}
   }
   const epochDay=d=>Math.floor((d||new Date()).getTime()/864e5);
@@ -927,7 +941,7 @@ const Meta=(()=>{
       'The locked Reclamation button from the v6 test build, and the Reclamation mode added in v7, are removed too. Nothing else about the rules changed.',
       'Any old Restoration save on a device is ignored and cleared with the other saved data.',
       'Titles: Warden was unlocked for everyone from the start instead of by the Week of towers badge. Now only Settler is free. Each title on your profile shows how it is earned, and locked ones are greyed out. Scout (Challenger), Wanderer (Wanderer) and Tower Keeper (Veteran) now come from badges too. A title you have not earned reverts to Settler.',
-      'New: Move progress code (Profile): carry a player’s badges, streaks and results to another device with a text code. New: sound and haptics, each with its own toggle (both off by default). New: every finished game has a Field log on the end screen, and the last 10 games with their logs are on your Profile. New: the market die has a worn-bone look and visibly rolls when you scout, with a note when it lands on the same number again. New: Tips, short captions that appear once, the first time a situation comes up. Turn them off, or show them again, in the menu or on your Profile.',
+      'New: Move progress code (Profile): carry a player’s badges, streaks and results to another device with a text code. New: sound and haptics, each with its own toggle (both off by default). New: every finished game has a Field log on the end screen, and the last 10 games with their logs are on your Profile. New: the market die has a worn-bone look and visibly rolls when you scout, with a note when it lands on the same number again. New: Tips, short captions that appear once, the first time a situation comes up. Turn them off, or show them again, in the menu or on your Profile. The Old and New towers on the play screen now look like towers: the Old one is taken apart as you scout, and the New one goes up with a battlemented top. Opening the solution on a daily or challenge now marks that run: it does not count toward streaks, wins, averages or badges, and friends see <em>Solution shown</em> on the board. New: upload your own avatar picture on the Profile screen. It is cropped to a small square and kept on this device, and it is included in your friend code unless you turn off Share picture with friends. New: Share as picture on the end screen makes a result card you can send in any app. If the solution was shown, the card says so.',
       'Trophies are now called Badges everywhere. Badge medals and player avatars are redrawn as line art to match the new look, and the app icon is now the Home Screen woodcut.',
       'New look: ink-and-parchment palette with pen-style borders, stone lettering on headings, and a woodcut-style map with line icons that echo the inventory icons.',
       'Par re-checked on all 380 dates with a solver. Par is lowered by one day on 44 dates where a faster winning line was found and replayed on the real rules engine. No line under 11 days exists anywhere, so 11 is the floor. Par is the best line found, not a proof. All 380 challenge solutions still replay as wins.'
@@ -976,7 +990,7 @@ const Meta=(()=>{
       'Original build: Daily (UTC), Practice and an 8-step tutorial in one scrolling column.',
       'Hex map with terrain art, market die and prices, Old and New towers with Tower Watch, event nights, field log, rules, run summary, share text and best days.']}
   ];
-  return{esc,ICONS,AVATARS,COLORS,BASE_TITLES,cleanName,newId,avatarSVG,BADGES,BADGE,badgeSVG,newlyEarned,titlesFor,titleList,snapshot,encodeFriend,decodeFriend,encodeMove,decodeMove,MOVE_SKIP,epochDay,ageText,platform,INSTALL,CHANGELOG};
+  return{esc,ICONS,AVATARS,COLORS,BASE_TITLES,cleanName,newId,avatarSVG,cleanImg,imgAvatar,BADGES,BADGE,badgeSVG,newlyEarned,titlesFor,titleList,snapshot,encodeFriend,decodeFriend,encodeMove,decodeMove,MOVE_SKIP,epochDay,ageText,platform,INSTALL,CHANGELOG};
 })();
 </script>
 <script id="ui">
@@ -1021,12 +1035,17 @@ function readStats(){
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';let m;
     if((m=k.match(reW)))wins[m[1]]=parseInt(localStorage.getItem(k),10)||0;
     else if((m=k.match(reC)))chd[m[1]]=1;}}catch(e){}
+  const as1={},as2={};
+  try{const reS=new RegExp('^'+base+'sol\\.(\\d{4}-\\d{2}-\\d{2})$'),reSC=new RegExp('^'+base+'solc\\.(\\d{4}-\\d{2}-\\d{2})$');
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';let m;if((m=k.match(reS)))as1[m[1]]=1;else if((m=k.match(reSC)))as2[m[1]]=1;}}catch(e){}
+  const rawToday=wins[today()]||0;let nAs=0;
+  Object.keys(as1).forEach(d=>{if(wins[d]){delete wins[d];nAs++;}});Object.keys(as2).forEach(d=>{if(chd[d]){delete chd[d];nAs++;}});
   camp=campaignBoard().reduce((a,x)=>Math.max(a,x.sites),0);
   const streak=set=>{let t=today(),cur=0;if(!set[t])t=dayBefore(t);while(set[t]){cur++;t=dayBefore(t);}
     const ds=Object.keys(set).sort();let best=0,run=0,prev=null;for(const d of ds){run=(prev&&dayBefore(d)===prev)?run+1:1;best=Math.max(best,run);prev=d;}return{cur,best};};
   const dv=Object.values(wins).filter(x=>x>0);
   let atPar=0;for(const [d,x] of Object.entries(wins)){const p=parFor(d);if(p&&x>0&&x<=p.days)atPar++;}
-  return{wins:dv.length,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,atPar,today:wins[today()]||0,bestPractice:parseInt(LS.get('wmtp.bestd')||'0',10)||0};
+  return{wins:dv.length,avg:dv.length?(dv.reduce((a,b)=>a+b,0)/dv.length):0,ds:streak(wins),chn:Object.keys(chd).length,cs:streak(chd),camp,atPar,today:wins[today()]||0,assisted:nAs,todayAssisted:!!(as1[today()]&&rawToday>0),bestPractice:parseInt(LS.get('wmtp.bestd')||'0',10)||0};
 }
 function statsMenu(){
   const t=readStats();
@@ -1074,7 +1093,7 @@ const PIPS={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.28,.28],[.5,.5],[.72,.72]],
 let rollInfo=null;
 function runRoll(info){
   const calm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
-  const mkn=document.querySelector('.mk-top .mk-name');
+  const mkn=document.querySelector('.mk-top');
   if(mkn){const old=mkn.querySelector('.rollnote');if(old)old.remove();const note=document.createElement('span');note.className='rollnote';note.textContent=info.same?'Rolled '+info.n+' again':'Rolled '+info.n;mkn.appendChild(note);setTimeout(()=>{try{note.remove();}catch(e){}},2400);}
   try{zw=!zw;live.textContent='Market die rolled '+info.n+(info.same?' again':'')+(zw?'\u200b':'');}catch(e){}
   if(calm)return;
@@ -1099,11 +1118,22 @@ function dieFace(n,sz,extra=''){
     <path d="M${sz*.86} ${sz*.1}l${sz*.05} ${sz*.05}M${sz*.06} ${sz*.86}l${sz*.04} ${-sz*.03}" stroke="#3b2d1a" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>
     ${pips}</svg>`;
 }
-function miniTower(n,lab){
-  const w=20,dh=6,cg=2,H=6*(dh+cg)+3;let g=`<line x1="0" y1="${H-1}" x2="${w}" y2="${H-1}" stroke="var(--line)" stroke-width="2"/>`;
-  for(let k=0;k<n;k++){const y=H-3-(k+1)*dh-k*cg;
-    g+=`<rect x="2" y="${y}" width="${w-4}" height="${dh}" rx="1.5" fill="var(--die)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.2"/>`;
+function miniTower(n,lab,kind){
+  // Same footprint as before. Dice are the blocks. The Old tower is being taken down: ragged top, rubble, ghost outlines where dice were.
+  // The New tower is going up: crenellated cap, scaffold marks and ghost outlines where dice are still to come.
+  const w=24,dh=5.5,cg=2,H=51,x0=3,bw=w-6,old=kind==='old';
+  const top=k=>H-3-(k+1)*dh-k*cg;
+  let g=`<line x1="0" y1="${H-1}" x2="${w}" y2="${H-1}" stroke="var(--line)" stroke-width="2"/>`;
+  for(let k=n;k<6;k++)g+=`<rect x="${x0}" y="${top(k)}" width="${bw}" height="${dh}" rx="1" fill="none" stroke="var(--ink)" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 2"/>`;
+  for(let k=0;k<n;k++){
+    const y=top(k),last=k===n-1;
+    if(old&&last&&n<6){const t=y;g+=`<path d="M${x0} ${y+dh} L${x0} ${t+1.5} L${x0+3} ${t-.5} L${x0+5} ${t+1.5} L${x0+8} ${t-1} L${x0+11} ${t+1} L${x0+14} ${t-.5} L${x0+bw} ${t+1.5} L${x0+bw} ${y+dh} Z" fill="var(--die)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>`;}
+    else g+=`<rect x="${x0}" y="${y}" width="${bw}" height="${dh}" rx="1" fill="var(--die)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.2"/>`;
+    g+=`<rect x="${w/2-.7}" y="${y+1.4}" width="1.4" height="${dh-2.8}" fill="var(--ink)" fill-opacity=".55"/>`;
+    if(last&&(!old||n===6)){for(const mx of [x0,x0+bw/2-2,x0+bw-4])g+=`<rect x="${mx}" y="${y-3}" width="4" height="3.4" fill="var(--die)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.1"/>`;}
   }
+  if(old&&n<6){for(const [rx,rw] of [[0,3],[w-4,3.4],[w-9,2.4]])g+=`<rect x="${rx}" y="${H-3.6}" width="${rw}" height="2.4" rx=".6" fill="var(--die)" stroke="var(--ink)" stroke-opacity=".55" stroke-width=".9"/>`;}
+  if(!old&&n<6){g+=`<line x1="1.2" y1="${top(Math.min(n,5))+dh}" x2="1.2" y2="${H-1}" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1" stroke-dasharray="1.5 2"/><line x1="${w-1.2}" y1="${top(Math.min(n,5))+dh}" x2="${w-1.2}" y2="${H-1}" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1" stroke-dasharray="1.5 2"/>`;}
   return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${lab}">${g}</svg>`;
 }
 
@@ -1461,8 +1491,8 @@ function render(){
         <div class="prices${Core.hasMarket(s)?'':' dim'}"><div>Crop<b>${cp}<span class="sr"> gold</span></b></div><div>Stock<b>${lp}<span class="sr"> gold</span></b></div><div>Wood<b>${cp}<span class="sr"> gold</span></b></div></div>
         <div class="costs"><span class="lab">Wood to build</span>${Core.hasMarket(s)?'':`<span>Post <b>${Core.MKT[t]}</b></span><span>Market <b>${2*Core.MKT[t]}</b></span>`}<span>Stable <b>${Core.STB[t]}</b></span><span>Home <b>${Core.cost(s,'H')}</b></span></div></div>
       <div class="card"><div class="tower-progress"><span class="lab">Moved</span><b>${s.scouts}/6</b><div class="prog" role="img" aria-label="${s.scouts} of 6 dice moved">${[0,1,2,3,4,5].map(k=>`<i class="${k<s.scouts?'on':''}"></i>`).join('')}</div></div><div class="tw-row">
-        <div class="tcol">${miniTower(dice,`Old tower, ${dice} dice`)}<span class="lab">Old ${dice}</span></div>
-        <div class="tcol">${miniTower(s.scouts,`New tower, ${s.scouts} dice`)}<span class="lab">New ${s.scouts}</span></div>
+        <div class="tcol">${miniTower(dice,`Old tower, ${dice} dice`,'old')}<span class="lab">Old ${dice}</span></div>
+        <div class="tcol">${miniTower(s.scouts,`New tower, ${s.scouts} dice`,'new')}<span class="lab">New ${s.scouts}</span></div>
         <div class="w"><span class="lab">Watch</span><b>${w}</b><small>−${w} raider${w===1?'':'s'}</small></div></div></div>
     </div>
   </div>
@@ -1510,14 +1540,15 @@ function overlay(){
   const chs2=challengeMode&&s.ch?Challenges.status(s,s.ch):null;
   const campaignRes=campaignMode?`<div class="big">${s.score||0}</div><p>sites cleared · ${s.totalDays||0} total days</p><h3>Campaign ranking</h3><p>Ranked by most sites cleared, then fewest days.</p>${campaignRanks()}`:'';
   const chRes=chs2?`<p class="chres ${chs2.state==='complete'?'good':'bad'}"><b>${chs2.state==='complete'?'Challenge complete':'Challenge missed'}</b><br>${Challenges.text(s.ch)}${chs2.state==='complete'||!chs2.note?'':'<br>'+chs2.note}</p>`:'';
-  const prX=won&&!campaignMode&&!tutorialMode&&!challengeMode&&s.seed?parFor(s.seed.slice(6)):null;
+  const prX=won&&!campaignMode&&!tutorialMode&&!challengeMode&&s.seed&&!solUsed(s)?parFor(s.seed.slice(6)):null;
   const parRec=!prX?'':s.totalDays<prX.days?`<p class="parrec good"><b>Under par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} beats par of ${prX.days}. That is faster than the best line a solver found.</p>`
     :s.totalDays===prX.days?`<p class="parrec good"><b>Par!</b><br>${s.totalDays} ${s.totalDays===1?'day':'days'} matches the best known solution for this map.</p>`
     :'';
   return `<div class="over" role="dialog" aria-modal="true" aria-labelledby="res-t" aria-describedby="res-p" tabindex="-1" data-key="end"><div class="card"><img class="art" alt="" src="${ART[won?'won':'lost']}" width="${won?361:640}" height="${won?317:197}"><h2 id="res-t">${won?'The tower moved!':'Stranded'}</h2>
     <p id="res-p">${won?'The village lives on, far from the blight.':'The blight took the land and left no way to earn 10 gold.'}</p>
-    ${won?`<div class="big">${s.totalDays}</div><p>days${parSuffix(s)} · best ${bestD||s.totalDays}</p>${parRec}`:''}${chRes}${summary(s)}${endLog(s)}
+    ${won?`<div class="big">${s.totalDays}</div><p>days${parSuffix(s)} · best ${bestD||s.totalDays}</p>${parRec}${solNote(s)}`:''}${chRes}${summary(s)}${endLog(s)}
     <button class="btn full" data-act="share"><b>Copy result</b><small>${copyMsg||'paste it to friends'}</small></button>${copyBox?`<textarea class="copybox" readonly rows="6" aria-label="Result text">${shareText(s)}</textarea>`:''}
+    <button class="btn full" data-act="shareImg"><b>Share as picture</b><small>${imgMsg||'a card to send in any app'}</small></button>
     <button class="btn prim full" data-act="new"><b>${won?'Play again':'Try again'}</b><small>${campaignMode?'start a new campaign':s.seed?(stale(s)?'today’s new puzzle':'same puzzle, new attempt'):'fresh map, new Blight'}</small></button></div></div>`;
 }
 
@@ -1590,7 +1621,7 @@ function doAct(a,i,el){
   const before=snap();
   if(a==='new'){if(tutorialMode){menuOpen=false;startTutorial(false);}else if(st.over||(!st.score&&st.totalDays===0&&st.day===1)||confirm_()){menuOpen=false;solOpen=false;campaignRecorded=false;challengeMode=challengeMode&&!!todayChallenge();st=Core.newGame(campaignMode?null:(st.seed?'tower-'+today():null));if(campaignMode)st.campaign=true;if(challengeMode)st.ch=todayChallenge();copyMsg='';copyBox=false;sel=null;graze=null;upgradePost=null;buildFootprint=null;evSeen=0;}render();return;}
   if(a==='menu'){menuOpen=!menuOpen;render();return;}
-  if(a==='sol'){solOpen=!solOpen;render();return;}
+  if(a==='sol'){if(!solOpen)markSol();solOpen=!solOpen;render();return;}
   if(a==='deselect'){sel=null;render();return;}
   if(a==='coachDismiss'){if(tutorialMode){if(!tutIntroSeen)tutIntroSeen=true;else tutOutroSeen=true;}render();return;}
   if(a==='coachShow'){tutorialDismissed=false;render();return;}
@@ -1606,7 +1637,11 @@ function doAct(a,i,el){
   if(a==='playChallenge'){if(!todayChallenge()){render();return;}LS.set(dvKey(),'ch');doAct('mode',null,{dataset:{m:'daily'}});return;}
   if(a==='installNow'){if(installEvt){const e=installEvt;installEvt=null;try{e.prompt();}catch(x){}}render();return;}
   if(a==='installHide'){LS.set('wmtp.installDismissed','1');render();return;}
-  if(a==='pfIcon'){me().icon=el.dataset.v;saveProfiles();render();return;}
+  if(a==='pfIcon'){me().icon=el.dataset.v;me().pic=false;saveProfiles();render();return;}
+  if(a==='shareImg'){shareImage();return;}
+  if(a==='pfPic'){if(me().img){me().pic=true;saveProfiles();}render();return;}
+  if(a==='pfPicDel'){const q=me();q.img='';q.pic=false;saveProfiles();picMsg='Picture removed.';render();return;}
+  if(a==='pfShare'){const q=me();q.shareImg=q.shareImg===false;saveProfiles();render();return;}
   if(a==='pfColor'){me().color=+el.dataset.v;saveProfiles();render();return;}
   if(a==='pfTitle'){me().title=el.dataset.v;saveProfiles();render();return;}
   if(a==='pfSwitch'){reloadFor(el.dataset.v);screen='profile';render();return;}
@@ -1704,11 +1739,13 @@ function loadProfiles(){
   if(!Array.isArray(a))a=[];
   a=a.filter(p=>p&&/^p\d+$/.test(p.id));
   if(!a.length)a=[{id:'p1',name:'Player',icon:'pine',color:0,title:'Settler',code:Meta.newId(),named:false}];
-  a.forEach(p=>{p.name=Meta.cleanName(p.name)||'Player';if(!Meta.AVATARS.includes(p.icon))p.icon='pine';p.color=Math.min(Meta.COLORS.length-1,Math.max(0,p.color|0));if(!/^[a-z0-9]{4,16}$/.test(p.code||''))p.code=Meta.newId();if(!p.title)p.title='Settler';});
+  a.forEach(p=>{p.name=Meta.cleanName(p.name)||'Player';if(!Meta.AVATARS.includes(p.icon))p.icon='pine';p.color=Math.min(Meta.COLORS.length-1,Math.max(0,p.color|0));if(!/^[a-z0-9]{4,16}$/.test(p.code||''))p.code=Meta.newId();if(!p.title)p.title='Settler';p.img=Meta.cleanImg(p.img);p.pic=!!(p.pic&&p.img);});
   profiles=a;saveProfiles();
   let act=LS.get('wmtp.active');if(!profiles.some(p=>p.id===act))act=profiles[0].id;setActive(act);
 }
-const avatar=(p,sz)=>Meta.avatarSVG(p.icon,Meta.COLORS[p.color][1],sz);
+const avatar=(p,sz)=>(p.pic&&p.img)?Meta.imgAvatar(p.img,Meta.COLORS[p.color][1],sz):Meta.avatarSVG(p.icon,Meta.COLORS[p.color][1],sz);
+const rowAv=(r,sz)=>r.im?Meta.imgAvatar(r.im,Meta.COLORS[r.c][1],sz):Meta.avatarSVG(Meta.AVATARS[r.a]||'pine',Meta.COLORS[r.c][1],sz);
+const shareImg=p=>(p.pic&&p.img&&p.shareImg!==false)?p.img:'';
 function pheadHTML(){fixTitle();const p=me(),nb=Object.keys(badgesHave()).length;return `<button class="phead" data-act="go" data-s="profile" aria-label="Players. Playing as ${esc(p.name)}">${avatar(p,44)}<span><b>${esc(p.name)}</b><small>${esc(p.title)} · ${nb} badge${nb===1?'':'s'}</small></span><em class="chev" aria-hidden="true">›</em></button>`;}
 function fixTitle(){const p=me();if(!Meta.titlesFor(badgesHave()).includes(p.title)){p.title='Settler';saveProfiles();}}
 const badgesHave=()=>{try{return JSON.parse(LS.get('wmtp.ach')||'{}')||{};}catch(e){return{};}};
@@ -1748,8 +1785,8 @@ function nextBanner(){
   el.querySelector('.bn-x').addEventListener('click',end);setTimeout(end,4800);
 }
 // ---------- friend codes ----------
-function myStats(){const t=readStats();return{streak:t.ds.cur,bestStreak:t.ds.best,wins:t.wins,avg:t.avg,campSites:t.camp,badges:Object.keys(badgesHave()).length,todayDays:t.today,todayDate:t.today?today():''};}
-const myCode=()=>{const p=me();return Meta.encodeFriend(Meta.snapshot({id:p.code,name:p.name,icon:p.icon,color:p.color},myStats(),Meta.epochDay()));};
+function myStats(){const t=readStats();return{streak:t.ds.cur,bestStreak:t.ds.best,wins:t.wins,avg:t.avg,campSites:t.camp,badges:Object.keys(badgesHave()).length,todayDays:t.today,todayAssisted:t.todayAssisted,todayDate:(t.today||t.todayAssisted)?today():''};}
+const myCode=()=>{const p=me();return Meta.encodeFriend(Meta.snapshot({id:p.code,name:p.name,icon:p.icon,color:p.color,img:shareImg(p)},myStats(),Meta.epochDay()));};
 const myLink=()=>location.href.split('#')[0]+'#friend='+myCode();
 function copyText(t,msg){
   const ok=()=>{friendMsg=msg;render();},fb=()=>{friendMsg='Select the code in the box and copy it.';render();};
@@ -1762,7 +1799,7 @@ function addFriend(f){
   LS.set('wmtp.friends',JSON.stringify(m));friendMsg=had?`Updated ${f.n}’s scores.`:`Added ${f.n}.`;awardBadges();
 }
 function boardRows(){
-  const t=readStats(),p=me(),rows=[{me:true,n:p.name,a:Meta.AVATARS.indexOf(p.icon),c:p.color,u:Meta.epochDay(),s:{st:t.ds.cur,w:t.wins,cs:t.camp,td:t.today,tdd:t.today?today():''}}];
+  const t=readStats(),p=me(),rows=[{me:true,n:p.name,a:Meta.AVATARS.indexOf(p.icon),c:p.color,im:shareImg(p),u:Meta.epochDay(),s:{st:t.ds.cur,w:t.wins,cs:t.camp,td:t.today,as:t.todayAssisted?1:0,tdd:(t.today||t.todayAssisted)?today():''}}];
   Object.values(friendsMap()).forEach(f=>rows.push(Object.assign({me:false},f)));
   const M=boardMetric,td=today();
   const val={today:r=>(r.s.td>0&&r.s.tdd===td)?r.s.td:null,streak:r=>r.s.st,wins:r=>r.s.w,campaign:r=>r.s.cs}[M];
@@ -1807,7 +1844,7 @@ function profileHTML(){
   fixTitle();
   const prev=`<div class="pcard">${avatar(p,72)}<div><b class="pn">${esc(p.name)}</b><span>${esc(p.title)}</span><small>${Object.keys(have).length} badges · ${readStats().wins} daily wins</small></div></div>`;
   const edit=card('Customize',`<label class="fld"><span class="lab">Name</span><input id="pf-name" type="text" maxlength="16" value="${esc(p.name)}" autocomplete="off" autocapitalize="words" spellcheck="false"></label><p class="mute">Use a nickname. Friends see this name.</p>
-    <span class="lab">Avatar</span><div class="pick" role="group" aria-label="Avatar">${Meta.AVATARS.map(a=>`<button class="pk" data-act="pfIcon" data-v="${a}" aria-pressed="${p.icon===a}" aria-label="${a}">${Meta.avatarSVG(a,Meta.COLORS[p.color][1],40)}</button>`).join('')}</div>
+    <span class="lab">Avatar</span><div class="pick" role="group" aria-label="Avatar">${p.img?`<button class="pk" data-act="pfPic" aria-pressed="${!!p.pic}" aria-label="Your picture">${Meta.imgAvatar(p.img,Meta.COLORS[p.color][1],40)}</button>`:''}${Meta.AVATARS.map(a=>`<button class="pk" data-act="pfIcon" data-v="${a}" aria-pressed="${p.icon===a&&!p.pic}" aria-label="${a}">${Meta.avatarSVG(a,Meta.COLORS[p.color][1],40)}</button>`).join('')}</div>${picControls(p)}
     <span class="lab">Color</span><div class="pick" role="group" aria-label="Color">${Meta.COLORS.map(([n,c],i)=>`<button class="pk sw2" data-act="pfColor" data-v="${i}" aria-pressed="${p.color===i}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
     <span class="lab">Title</span><ul class="tlist">${Meta.titleList(have).map(x=>`<li class="${x.on?'on':'off'}"><button class="chip" data-act="pfTitle" data-v="${esc(x.t)}" aria-pressed="${p.title===x.t}" ${x.on?'':'disabled'}>${esc(x.t)}</button><small>${x.base?'':(x.on?'Earned: ':'Locked: ')}${esc(x.how)}</small></li>`).join('')}</ul>`);
   const list=card('Players on this device',`<ul class="plist">${profiles.map(q=>`<li>${avatar(q,34)}<span><b>${esc(q.name)}</b><small>${esc(q.title)}</small></span>${q.id===activeId?'<span class="pill easy">Playing</span>':`<button class="chip" data-act="pfSwitch" data-v="${q.id}">Switch</button>`}</li>`).join('')}</ul>
@@ -1824,11 +1861,11 @@ function trophiesHTML(){
 function friendsHTML(){
   const p=me(),code=myCode(),fm=friendsMap(),nf=Object.keys(fm).length;
   const msg=friendMsg?`<p class="menunote" role="status">${esc(friendMsg)}</p>`:'';
-  const pend=pendingFriend?card('Add this friend?',`<div class="pcard">${Meta.avatarSVG(Meta.AVATARS[pendingFriend.a],Meta.COLORS[pendingFriend.c][1],56)}<div><b class="pn">${esc(pendingFriend.n)}</b><small>Streak ${pendingFriend.s.st} · ${pendingFriend.s.w} wins</small></div></div><div class="row2b"><button class="btn prim" data-act="frConfirm"><b>Add</b></button><button class="btn" data-act="frDismiss"><b>No thanks</b></button></div>`,'tcard'):'';
+  const pend=pendingFriend?card('Add this friend?',`<div class="pcard">${rowAv(pendingFriend,56)}<div><b class="pn">${esc(pendingFriend.n)}</b><small>Streak ${pendingFriend.s.st} · ${pendingFriend.s.w} wins</small></div></div><div class="row2b"><button class="btn prim" data-act="frConfirm"><b>Add</b></button><button class="btn" data-act="frDismiss"><b>No thanks</b></button></div>`,'tcard'):'';
   const M=boardMetric,rows=boardRows();
   const metrics=[['today','Today'],['streak','Streak'],['wins','Wins'],['campaign','Campaign']];
   const board=card('Friend board',`<div class="chips" role="group" aria-label="Board">${metrics.map(([k,l])=>`<button class="chip" data-act="frMetric" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join('')}</div>
-    <ol class="board">${rows.map((r,i)=>`<li class="${r.me?'me':''}">${r.v==null?'<span class="rk">–</span>':`<span class="rk">${i+1}</span>`}${Meta.avatarSVG(Meta.AVATARS[r.a]||'pine',Meta.COLORS[r.c][1],34)}<span class="nm"><b>${esc(r.n)}${r.me?' (you)':''}</b><small>${r.me?'live':'sent '+Meta.ageText(r.u)}</small></span><span class="val">${unitFor(M,r.v)}</span>${r.me?'':`<button class="chip sm" data-act="frRemove" data-v="${esc(r.i)}" aria-label="Remove ${esc(r.n)}">${armed==='fr:'+r.i?'Sure?':'Remove'}</button>`}</li>`).join('')}</ol>
+    <ol class="board">${rows.map((r,i)=>`<li class="${r.me?'me':''}">${r.v==null?'<span class="rk">–</span>':`<span class="rk">${i+1}</span>`}${rowAv(r,34)}<span class="nm"><b>${esc(r.n)}${r.me?' (you)':''}</b><small>${r.me?'live':'sent '+Meta.ageText(r.u)}</small></span><span class="val">${(M==='today'&&r.v==null&&r.s.as&&r.s.tdd===today()?'Solution shown':unitFor(M,r.v))}</span>${r.me?'':`<button class="chip sm" data-act="frRemove" data-v="${esc(r.i)}" aria-label="Remove ${esc(r.n)}">${armed==='fr:'+r.i?'Sure?':'Remove'}</button>`}</li>`).join('')}</ol>
     <p class="mute">${nf?'Scores update when a friend sends you a fresh code.':'Add a friend below to start your board.'} ${M==='today'?'Today shows each person’s result for today’s Daily Village (fewest days first).':''}</p>`);
   const my=myStats();
   const share=card('Your friend code',`<p class="mute">Send this to a friend. It holds only what is listed here: your player name, look, streak, wins, best Campaign sites, badge count and today’s result. Nothing is sent anywhere unless you send it.</p>
@@ -1879,7 +1916,7 @@ function makeMoveCode(){
   const p=me(),test=profileKeyTest(p.id),base='wmtp.'+PFX,k={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(!key.startsWith('wmtp.')||!test(key))continue;
     const suf=key.slice(base.length);if(!suf||Meta.MOVE_SKIP.includes(suf))continue;const v=localStorage.getItem(key);if(v!=null&&v.length<=30000)k[suf]=v;}}catch(e){}
-  return Meta.encodeMove({v:1,p:{n:p.name,a:p.icon,c:p.color,t:p.title,i:p.code},k});
+  return Meta.encodeMove({v:1,p:{n:p.name,a:p.icon,c:p.color,t:p.title,i:p.code,m:p.img||''},k});
 }
 function moveSummary(m){
   let wins=0,chd=0,badges=0;
@@ -1891,7 +1928,7 @@ function importMove(m){
   const n=Math.max(...profiles.map(p=>+p.id.slice(1)))+1,id='p'+n,pre='wmtp.'+id+'.';
   try{for(const [k,v] of Object.entries(m.k))localStorage.setItem(pre+k,v);}catch(e){wipeKeys(profileKeyTest(id));mvMsg='This device ran out of storage, so nothing was imported.';return false;}
   const taken=profiles.some(p=>p.code===m.p.i);
-  profiles.push({id,name:m.p.n,icon:m.p.a,color:m.p.c,title:m.p.t||'Settler',code:(m.p.i&&!taken)?m.p.i:Meta.newId(),named:true});
+  profiles.push({id,name:m.p.n,icon:m.p.a,color:m.p.c,title:m.p.t||'Settler',img:m.p.m||'',pic:!!m.p.m,code:(m.p.i&&!taken)?m.p.i:Meta.newId(),named:true});
   saveProfiles();reloadFor(id);screen='profile';mvMsg=`Moved ${m.p.n} to this device.`;return true;
 }
 function moveHTML(){
@@ -2023,6 +2060,81 @@ const Tips=(()=>{
 function tipsRowHTML(){
   const o=Tips.on();
   return `<div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${o}" data-act="tipsT"><b>Tips</b><small>${o?'On':'Off'}</small></button><button class="btn" data-act="tipsReset"><b>Show tips again</b></button></div>`;
+}
+
+// ---------- runs where the solution was shown (v8.7) ----------
+// Opening the solution on a daily or challenge marks that day. A marked day still shows in your history but does not count toward streaks, wins, averages or badges, and friends see "Solution shown" instead of a day count.
+const solKey=()=>'wmtp.'+(challengeMode?'solc.':'sol.')+st.seed.slice(6);
+function markSol(){try{if(st&&st.seed&&!tutorialMode&&!campaignMode)LS.set(solKey(),'1');}catch(e){}}
+const solUsed=s=>{try{return !!(s&&s.seed&&!tutorialMode&&!campaignMode&&LS.get('wmtp.'+(challengeMode?'solc.':'sol.')+s.seed.slice(6)));}catch(e){return false;}};
+const solNote=s=>solUsed(s)?'<p class="parrec">Solution shown. This run is marked and does not count toward your streak, wins or badges.</p>':'';
+
+// ---------- custom avatar pictures (v8.7) ----------
+let picMsg='';
+const picControls=p=>{const on=p.shareImg!==false;return `<div class="row2b fxrow"><label class="btn filebtn"><b>${p.img?'Replace picture':'Upload picture'}</b><small>cropped to a square</small><input class="sr" type="file" id="pf-file" accept="image/*"></label>${p.img?'<button class="btn" data-act="pfPicDel"><b>Remove picture</b></button>':''}</div>${p.img?`<button class="btn tog" role="switch" aria-checked="${on}" data-act="pfShare"><b>Share picture with friends</b><small>${on?'On':'Off'}</small></button><p class="mute">Friends who get your code see this picture. It is saved on this device and only leaves it inside a code you share.</p>`:''}${picMsg?`<p class="menunote" role="status">${esc(picMsg)}</p>`:''}`;};
+function handlePic(file){
+  const p=me();picMsg='';if(!file)return;
+  if(!/^image\//.test(file.type||'')){picMsg='That file is not a picture.';render();return;}
+  if(file.size>25e6){picMsg='That picture is too large. Try a smaller one.';render();return;}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{
+    const S=64,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);if(!m)throw 0;
+    x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+    let out='';for(const q of [.6,.5,.4,.3]){out=c.toDataURL('image/jpeg',q);if(out.length<=6000)break;}
+    out=Meta.cleanImg(out);if(!out)throw 0;
+    p.img=out;p.pic=true;saveProfiles();picMsg='Picture saved on this device.';
+  }catch(e){picMsg='That picture could not be read.';}
+  try{URL.revokeObjectURL(url);}catch(e){}render();};
+  img.onerror=()=>{try{URL.revokeObjectURL(url);}catch(e){}picMsg='That picture could not be read.';render();};
+  img.src=url;
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pf-file')handlePic(e.target.files&&e.target.files[0]);});
+// ---------- share result as a picture (v8.7) ----------
+let imgMsg='';
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
+function wrapText(x,str,maxW,font){x.font=font;const out=[];let line='';for(const w of String(str).split(/\s+/)){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}if(line)out.push(line);return out;}
+async function resultImage(s){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.ready;}catch(e){}
+  const cs=getComputedStyle(document.documentElement),disp=(cs.getPropertyValue('--display')||'').trim()||'Impact, Arial Narrow, sans-serif',body=(cs.getPropertyValue('--body')||'').trim()||'system-ui, sans-serif';
+  const won=!!(s.over&&s.over.kind==='won'),assisted=solUsed(s),p=me(),col=Meta.COLORS[p.color][1];
+  x.fillStyle='#0b0a09';x.fillRect(0,0,W,H);
+  x.strokeStyle='#4a4030';x.lineWidth=6;x.strokeRect(24,24,W-48,H-48);x.strokeStyle='#eba43c';x.lineWidth=2;x.strokeRect(40,40,W-80,H-80);
+  x.textAlign='center';x.fillStyle='#eba43c';x.font=`800 74px ${disp}`;x.fillText('WE MUST MOVE THE TOWER',W/2,150);
+  const head=campaignMode?'Tower Campaign':s.ch?`Challenge #${dayNo(s.seed.slice(6))} · ${s.seed.slice(6)}`:s.seed?`Daily Village #${dayNo(s.seed.slice(6))} · ${s.seed.slice(6)}`:'Practice';
+  x.fillStyle='#a39a82';x.font=`600 36px ${body}`;x.fillText(head,W/2,208);
+  try{const art=await loadImg(ART[won?'won':'lost']);const aw=won?360:700,ah=aw*art.naturalHeight/art.naturalWidth;x.drawImage(art,(W-aw)/2,250,aw,ah);var ay=250+ah;}catch(e){var ay=250;}
+  let y=ay+(won?170:120);
+  x.fillStyle='#e9dfc6';
+  if(won){x.font=`800 200px ${disp}`;x.fillText(String(s.totalDays),W/2,y+30);x.font=`700 44px ${body}`;x.fillStyle='#a39a82';x.fillText(s.totalDays===1?'day to move the tower':'days to move the tower',W/2,y+90);y+=120;}
+  else{x.font=`800 120px ${disp}`;x.fillText('STRANDED',W/2,y+20);x.font=`700 44px ${body}`;x.fillStyle='#a39a82';x.fillText('on day '+s.day,W/2,y+80);y+=120;}
+  const pr=(!campaignMode&&!s.ch&&s.seed&&won)?parFor(s.seed.slice(6)):null;
+  if(pr&&!assisted){const t=s.totalDays<pr.days?`Under par (${pr.days})`:s.totalDays===pr.days?`Par (${pr.days})`:`Par ${pr.days}`;x.fillStyle=s.totalDays<=pr.days?'#7dbb8e':'#a39a82';x.font=`800 46px ${body}`;x.fillText(t,W/2,y+20);y+=70;}
+  if(s.ch){try{const cst=Challenges.status(s,s.ch);x.fillStyle=cst.state==='complete'?'#7dbb8e':'#ec7d68';x.font=`800 40px ${body}`;x.fillText(cst.state==='complete'?'Challenge complete':'Challenge missed',W/2,y+20);y+=64;}catch(e){}}
+  if(assisted){x.save();x.translate(W/2,y+66);x.rotate(-.04);x.strokeStyle='#ec7d68';x.lineWidth=7;x.fillStyle='#ec7d68';x.font=`800 64px ${disp}`;const tw=x.measureText('SOLUTION SHOWN').width;x.strokeRect(-tw/2-28,-56,tw+56,100);x.fillText('SOLUTION SHOWN',0,-4);x.restore();x.fillStyle='#a39a82';x.font=`600 30px ${body}`;x.fillText('Does not count toward streaks or wins',W/2,y+138);y+=160;}
+  const Rn=s.run||{built:{}},b=Rn.built||{};
+  const stats=[['Stables',b.S||0],['Fields',Rn.fp||0],['Homesteads',b.H||0],['Raids',Rn.raids||0],['Blight',Rn.blight||0]];
+  const top=Math.max(y+30,1010),cw=(W-160)/stats.length;
+  x.strokeStyle='#4a4030';x.lineWidth=2;x.beginPath();x.moveTo(80,top-30);x.lineTo(W-80,top-30);x.stroke();
+  stats.forEach(([k,v],i)=>{const cx=80+cw*i+cw/2;x.fillStyle='#e9dfc6';x.font=`800 70px ${disp}`;x.fillText(String(v),cx,top+50);x.fillStyle='#a39a82';x.font=`600 26px ${body}`;x.fillText(k.toUpperCase(),cx,top+96);});
+  // player
+  const py=H-150;let av=null;
+  try{av=(p.pic&&p.img)?await loadImg(p.img):await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(Meta.avatarSVG(p.icon,col,88).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')));}catch(e){}
+  x.font=`800 44px ${body}`;const nm=p.name,nw=x.measureText(nm).width,ax=W/2-(nw+100)/2;
+  if(av){x.save();x.beginPath();x.arc(ax+44,py,44,0,Math.PI*2);x.clip();x.drawImage(av,ax,py-44,88,88);x.restore();x.strokeStyle='#efe6cc';x.globalAlpha=.5;x.lineWidth=3;x.beginPath();x.arc(ax+44,py,44,0,Math.PI*2);x.stroke();x.globalAlpha=1;}
+  x.textAlign='left';x.fillStyle='#e9dfc6';x.fillText(nm,ax+104,py+10);
+  x.textAlign='center';x.fillStyle='#a39a82';x.font=`600 28px ${body}`;x.fillText(p.title,W/2,py+78);
+  return new Promise((ok,no)=>c.toBlob(bl=>bl?ok(bl):no(new Error('blob')),'image/png'));
+}
+async function shareImage(){
+  imgMsg='Making the picture…';render();
+  try{
+    const bl=await resultImage(st),file=new File([bl],'tower-result.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'We Must Move the Tower'});imgMsg='';}catch(e){imgMsg=(e&&e.name==='AbortError')?'':'Could not share. Try again.';}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='tower-result.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);imgMsg='Picture saved to your downloads';}
+  }catch(e){imgMsg='Could not make the picture.';}
+  render();setTimeout(()=>{if(imgMsg){imgMsg='';render();}},4000);
 }
 
 // Undo: snapshots are kept for the current day only (the night event reveals new information, so a finished day is final).
