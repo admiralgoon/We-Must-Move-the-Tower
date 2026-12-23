@@ -506,6 +506,12 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 .rail .tw-row .w{grid-area:w;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l l" "b s";align-items:end;text-align:left;gap:0 4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .rail .tw-row .w .lab{grid-area:l}.rail .tw-row .w b{grid-area:b;font-size:34px}.rail .tw-row .w small{grid-area:s;text-align:right;align-self:end;padding-bottom:3px}
 }
+@media (max-height:700px){
+#app{min-height:0;grid-template-rows:auto auto auto minmax(240px,1fr) auto auto auto}
+.rail .tw-row .tcol .lab{display:none}
+.ctx{min-height:66px;padding:5px 8px}.ctx h2{font-size:17px}.ctx p{font-size:11px}.ctx .lastlog{display:none}
+.endday{min-height:36px}
+}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
 :root[data-theme="light"] .hero h1,.hero h1{--stone:#cfc6b0}
