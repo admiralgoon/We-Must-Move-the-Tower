@@ -472,9 +472,6 @@ html{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org
 @media (forced-colors:active){.over.menu h3,details.card summary,.over.menu details summary,.scr .acc summary,.rule-group h3,.chbox .chh b,.tcard .tp-h b,.tutbar .tt,.goal>b,.bn-txt b,.vh,.infocell b,.tuth b{filter:none}}
 @media (forced-colors:active){svg g[data-i]{filter:none}svg polygon.hex{filter:none}.hh{display:none}}
 @media (prefers-reduced-motion:reduce){}
-/* Reduce texture: no distressed lettering, paper grain or hatching */
-html.flat *,html.flat *::before,html.flat *::after{filter:none!important;text-shadow:none!important}
-html.flat,html.flat body{background-image:none!important}
 
 
 @media (forced-colors:active){g[data-i]>g[pointer-events="none"]{filter:none}}
@@ -537,8 +534,11 @@ body{background-image:repeating-linear-gradient(40deg,color-mix(in srgb,var(--in
 select#pf-title{font:600 16px var(--body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box;min-height:44px}
 .stats.sg5{grid-template-columns:repeat(6,1fr)}.stats.sg5 .stat2{grid-column:span 2}.stats.sg5 .stat2:nth-child(n+4){grid-column:span 3}.mcard .stats+.lab,.mcard h3+.lab{margin:10px 0 6px;display:block}.mcard .stats+.lab+.stats{margin-bottom:8px}
 .medals{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.medals .off{opacity:.3}.medals svg{display:block}
-.art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .art.artwin{height:auto;aspect-ratio:880/387;object-fit:fill}
+/* Reduce texture: no distressed lettering, paper grain or hatching */
+html.flat *,html.flat *::before,html.flat *::after{filter:none!important;text-shadow:none!important}
+html.flat,html.flat body,html.flat .card,html.flat .tile,html.flat .mcard,html.flat .phead,html.flat .pcard,html.flat .stat2,html.flat .chbar,html.flat .tutbar,html.flat .evwarn{background-image:none!important}
+.art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
 :root[data-theme="light"] .hero h1,.hero h1{--stone:#cfc6b0}
 @media (prefers-color-scheme:light){.hero h1{color:#6f6757;text-shadow:1px 2px 0 rgba(255,255,255,.55),-1px -1px 0 rgba(0,0,0,.35)}}
@@ -981,6 +981,10 @@ const Meta=(()=>{
     desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
   };
   const CHANGELOG=[
+    {v:'v8.9',date:'Dec 23, 2026',by:'built',title:'Settings and texture',notes:[
+      'Sound, haptics, Reduce texture and tips now sit in a Settings section of the play menu instead of at the top.',
+      'Reduce texture also removes the faint hatching on cards and tiles, not only the distressed lettering.',
+    ]},
     {v:'v8.8',date:'Dec 23, 2026',by:'built',title:'Six new badges',notes:[
       'New badges, each with its own title: Close call (Last Light), Bare hands (Hermit), Hoarder (Steward), Long haul (Elder), Comeback (Survivor) and Fair play (Honest Hand).',
       'Par is one day higher on every Daily Village, so playing the best known line now finishes one day under par. Badges you already earned stay.',
@@ -1066,9 +1070,9 @@ let menuOpen=false,challengeMode=false,campaignMode=false,campaignRecorded=false
 let screen='home',screenFrom='home',profiles=[],activeId='p1',PFX='',badgeQ=[],bannerOn=false,installEvt=null,friendMsg='',pendingFriend=null,boardMetric='today',armed='',lastScreen='',mvMsg='',mvShow=false,pendingMove=null,histKey='';
 let tutorialMode=false, tutorialSaved=null, tutorialStep=0, tutorialDismissed=false, tutorialPath='';
 // Player keys are namespaced per profile; the first profile keeps the original key names so existing progress carries over.
-const GLOBAL_KEYS=new Set(['wmtp.profiles','wmtp.active','wmtp.installDismissed','wmtp.fx','wmtp.tips']);
+const Flat={on(){try{return localStorage.getItem('wmtp.flat')==='1';}catch(e){return false;}},set(v){try{localStorage.setItem('wmtp.flat',v?'1':'0');}catch(e){}this.apply();},apply(){document.documentElement.classList.toggle('flat',this.on());}};Flat.apply();
+const GLOBAL_KEYS=new Set(['wmtp.profiles','wmtp.active','wmtp.installDismissed','wmtp.fx','wmtp.tips','wmtp.flat']);
 const pk=k=>(GLOBAL_KEYS.has(k)||!PFX)?k:'wmtp.'+PFX+k.slice(5);
-const Flat={on(){try{return localStorage.getItem('wmtp.flat')==='1';}catch(e){return false;}},tex(){try{return localStorage.getItem('wmtp.flat')==='0';}catch(e){return false;}},set(v){try{localStorage.setItem('wmtp.flat',v?'1':'0');}catch(e){}this.apply();},apply(){const h=document.documentElement;h.classList.toggle('flat',this.on());h.classList.toggle('tex',this.tex());}};Flat.apply();
 const LS={get(k){try{return localStorage.getItem(pk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(pk(k),v)}catch(e){}},del(k){try{localStorage.removeItem(pk(k))}catch(e){}}};
 const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const esc=Meta.esc;
@@ -1449,8 +1453,6 @@ function menuOverlay(){
     <div class="ctx-h"><h2 id="dlg-menu-t">Menu</h2><button class="chip" data-act="menu">Close</button></div>
     ${pheadHTML()}
     <div class="row2b menutop"><button class="btn" data-act="home"><b>Home</b><small>modes, players, friends</small></button><button class="btn" data-act="go" data-s="overview"><b>Overview</b><small>rules, install help</small></button></div>
-    ${fxRowHTML()}
-    ${tipsRowHTML()}
     <div class="w">${note?`<p class="menunote">${note}</p>`:''}</div>
     <div class="w">${puzzleMenu()}</div>
     <button class="btn slim" data-act="new"><b>${rs}</b><small>${rsub}</small></button>
@@ -1458,9 +1460,10 @@ function menuOverlay(){
     <div class="w">${solMenu()}</div>
     <details class="acc"><summary>Field log</summary><ul class="log">${s.log.slice(0,8).map(l=>`<li class="${l.k}"><time>${l.t!=null?`S${l.t}·D${l.d}`:''}</time><span>${l.m}</span></li>`).join('')}</ul></details>
     <details class="acc"><summary>Run so far</summary><div>${summary(s)}</div></details>
+    <details class="acc"><summary>Settings</summary>${fxRowHTML()}${tipsRowHTML()}</details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
     <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and badges'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v8.8</p>
+    <p class="lab ver">Small Numbers Playtest · v8.9</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1903,7 +1906,7 @@ function homeHTML(){
   const modes=`<div class="tiles${newbie?'':' three'}">${tile('data-act="mode" data-m="practice"','Practice','Random map, no pressure')}${tile('data-act="mode" data-m="campaign"','Campaign','Chain sites until stranded')}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
   const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Badges',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
   const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
-  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.8</p></div>`;
+  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.9</p></div>`;
 }
 function profileHTML(){
   const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
@@ -2128,8 +2131,7 @@ const Tips=(()=>{
   return{on,setOn,reset,soon,hide,tick,LIST};
 })();
 function tipsRowHTML(){
-  const o=Tips.on();
-  const fl=Flat.on();
+  const o=Tips.on(),fl=Flat.on();
   return `<div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${fl}" data-act="flatT"><b>Reduce texture</b><small>${fl?'On · plain lettering':'Off'}</small></button></div><div class="row2b fxrow"><button class="btn tog" role="switch" aria-checked="${o}" data-act="tipsT"><b>Tips</b><small>${o?'On':'Off'}</small></button><button class="btn" data-act="tipsReset"><b>Show tips again</b></button></div>`;
 }
 
