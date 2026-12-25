@@ -538,7 +538,13 @@ select#pf-title{font:600 16px var(--body);padding:10px 12px;border:1.5px solid v
 /* Reduce texture: no distressed lettering, paper grain or hatching */
 html.flat *,html.flat *::before,html.flat *::after{filter:none!important;text-shadow:none!important}
 html.flat,html.flat body,html.flat .card,html.flat .tile,html.flat .mcard,html.flat .phead,html.flat .pcard,html.flat .stat2,html.flat .chbar,html.flat .tutbar,html.flat .evwarn{background-image:none!important}
-.roads{display:grid;gap:8px;margin:10px 0}.crows{list-style:none;margin:8px 0;padding:0;text-align:left;font-size:13px}.crows li{display:flex;justify-content:space-between;gap:10px;padding:4px 2px;border-top:1px solid var(--line,#3a3128)}.crows li span:last-child{text-align:right;color:var(--mut,#a99b7e)}.chbar.one{padding:3px 8px}
+.roads{display:grid;gap:8px;margin:10px 0}
+/* v8.14 fixed layout: nothing resizes during play */
+.ctx{height:146px;min-height:0;box-sizing:border-box;overflow-y:auto}.rail .costs{display:none}.ctx .grid3{grid-auto-rows:1fr;align-content:stretch}.ctx .infocell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px}.ctx .infocell .chip{padding:2px 8px;min-height:0}.ctx .grid3>*{min-height:0}.acts{height:76px}.acts .btn{height:100%;min-height:0;overflow:hidden}#app{grid-template-rows:auto auto auto minmax(284px,1fr) auto auto auto}.endday{height:44px;min-height:0!important}.endday small{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.15}.endday .evrisk{color:var(--danger);font-weight:700}
+@media (max-height:779px){.ctx{height:108px;padding:4px 7px}.endday{height:42px}.ctx .grid3{gap:4px}.ctx .grid3 .btn,.ctx .grid3 .infocell{min-height:0;padding:3px 6px}.ctx .grid3 .btn small{font-size:10px;line-height:1.1}.ctx .btn b{font-size:14px}.ctx .infocell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px}.ctx .infocell .chip{padding:2px 8px;min-height:0}}
+#app:has(.chbar) .ctx{height:108px;padding:4px 7px}#app:has(.chbar) .endday{height:42px}#app:has(.chbar) .ctx .grid3{gap:4px}#app:has(.chbar) .ctx .grid3 .btn,#app:has(.chbar) .ctx .grid3 .infocell{min-height:0;padding:3px 6px}#app:has(.chbar) .ctx .grid3 .btn small{font-size:10px;line-height:1.1}#app:has(.chbar) .ctx .btn b{font-size:14px}#app:has(.chbar) .ctx .infocell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px}#app:has(.chbar) .ctx .infocell .chip{padding:2px 8px;min-height:0}
+@media (max-height:700px){.acts{height:68px}.acts .btn{padding-top:2px;padding-bottom:2px}.ctx{height:108px}.endday{height:38px}.endday small{font-size:10px}
+@media (max-height:680px){.acts{height:66px}#app{gap:3px}.endday{height:33px}.ctx{height:98px!important}.hud .card,.strip .card{padding-top:3px;padding-bottom:3px}}}.crows{list-style:none;margin:8px 0;padding:0;text-align:left;font-size:13px}.crows li{display:flex;justify-content:space-between;gap:10px;padding:4px 2px;border-top:1px solid var(--line,#3a3128)}.crows li span:last-child{text-align:right;color:var(--mut,#a99b7e)}.chbar.one{padding:3px 8px}
 @media (max-height:779px){body:has(.chbar.one) #app{min-height:0;grid-template-rows:auto auto auto minmax(240px,1fr) auto auto auto}.chbar.one~.ctx{min-height:66px;padding:5px 8px}.chbar.one~.ctx h2{font-size:17px}.chbar.one~.ctx p{font-size:11px}.chbar.one~.ctx .lastlog{display:none}.chbar.one~.endday{min-height:36px}}.chbar.one .chs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.over.story .card{max-width:420px}
 .art{display:block;width:100%;height:auto;height:120px;object-fit:cover;object-position:50% 18%;border-radius:12px;margin:0 0 12px;background:#e9e1cc;border:1px solid var(--line)}
 .hero h1 .tl{display:block}.hero h1{font-size:36px;letter-spacing:.02em;color:#cfc6b0;filter:url(#crumble);text-shadow:1px 2px 0 #1b1812,-1px -1px 0 rgba(255,250,235,.28),0 0 1px #0007}
@@ -993,6 +999,9 @@ const Meta=(()=>{
     desktop:{name:'Computer (Chrome or Edge)',steps:['Look for the install icon at the right end of the address bar (a small screen with a down arrow).','Click it, then click <em>Install</em>.','Or open the browser menu and choose <em>Install We Must Move the Tower</em>.']}
   };
   const CHANGELOG=[
+    {v:'v8.14',date:'Dec 24, 2026',by:'built',title:'Steady layout',notes:[
+      'Cards no longer move or change size during play. The selection card has a fixed height, and the event warning now sits in the End day bar instead of pushing everything down.',
+    ]},
     {v:'v8.13',date:'Dec 24, 2026',by:'built',title:'Campaign and Practice',notes:[
       'The fixed-dice road is now called Campaign: fixed sites, forks, hidden roads and a par for each site.',
       'Practice is the random survival chain that used to be Campaign: win a site and carry on until you are stranded.',
@@ -1493,7 +1502,7 @@ function menuOverlay(){
     <details class="acc"><summary>Settings</summary>${fxRowHTML()}${tipsRowHTML()}</details>
     <details class="acc"><summary>Saved data</summary><p>Progress and stats live in this browser only, kept separately for each player. If the game ever misbehaves, resetting erases everything for every player on this device.</p>
     <button class="btn" data-act="reset"><b>Reset all saved data</b><small>${resetArmed?'tap again to erase everything':'erases all players, saves, streaks and badges'}</small></button></details>
-    <p class="lab ver">Small Numbers Playtest · v8.13</p>
+    <p class="lab ver">Small Numbers Playtest · v8.14</p>
   </div></div>`;
 }
 // Patch the live DOM to match the new markup, so focus, scroll, open <details> and running animations survive each action.
@@ -1564,7 +1573,7 @@ function render(){
   document.documentElement.style.setProperty('--creep',(bl/19).toFixed(2));
   const html=`
   <div class="top"><header class="hdr"><div class="ttl"><h1>We Must Move the Tower</h1><div class="sub">${modeLab}${subTail?' · '+subTail:''}</div></div>
-    <div class="hdr-r"><button class="chip" data-act="undo" aria-label="Undo last action" ${undoStack.length&&!s.over?'':'disabled'}>Undo</button><button class="chip" data-act="menu" aria-haspopup="dialog">Menu</button></div></header>${tutorialMode?tutBarHTML(s):''}${chBar}${held?'':evWarnHTML(s,w,evt)}${stale(s)&&!tutorialMode?'<div class="chbar missed" role="status"><span class="cht">A new puzzle is live.</span><span class="chs">Finish this run, or choose Restart in the Menu to play today’s.</span></div>':''}</div>
+    <div class="hdr-r"><button class="chip" data-act="undo" aria-label="Undo last action" ${undoStack.length&&!s.over?'':'disabled'}>Undo</button><button class="chip" data-act="menu" aria-haspopup="dialog">Menu</button></div></header>${tutorialMode?tutBarHTML(s):''}${chBar}${stale(s)&&!tutorialMode?'<div class="chbar missed" role="status"><span class="cht">A new puzzle is live.</span><span class="chs">Finish this run, or choose Restart in the Menu to play today’s.</span></div>':''}</div>
   <div class="hud">
     ${[['gold','gold','Gold'],['wood','wood','Wood'],['crop','crops','Crops'],['live','live','Stock']].map(([ic,k,lb])=>{const d=deltas&&deltas[k];return `<div class="card stat res ${d?(d>0?'up':'down'):''}"${d?' data-fresh="1"':''}>${icon(ic,20)}<b>${s[k]}</b><span class="lab">${lb}</span>${d?`<i class="delta">${d>0?'+':'−'}${Math.abs(d)}</i>`:''}</div>`;}).join('')}
   </div>
@@ -1600,7 +1609,7 @@ function render(){
     ${btn('sellW','Sell wood',Core.hasMarket(s)?`${s.wood} wood · ${sw}g`:'needs a market',{dis:noAct||!sw})}
     ${btn('scout','Scout',s.scoutedToday?'once per day':'10 gold · move a die',{cls:'prim',dis:noAct||s.scoutedToday||s.gold<Core.scoutCost(s)})}
   </div>
-  <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}</small></button>
+  <button class="btn endday${s.actions<=0&&!s.over?' prim':''}" data-act="end" ${s.over?'disabled':''}><b>End day</b><small>${s.actions} action${s.actions===1?'':'s'} unused · ${evtTxt.toLowerCase()}${held?'':evRisk(s,w,evt)}</small></button>
   ${menuOverlay()}${storyOverlay()}${roadOverlay()}${evOverlay()}${s.over&&!evOverlay()?overlay():''}${coachOverlay()}`;
   morph(app,html);afterRender();
   deltas=null;
@@ -1782,7 +1791,7 @@ function doAct(a,i,el){
     const wasTut=tutorialMode;
     if(tutorialMode){if(tutorialSaved){st=tutorialSaved.st;evSeen=tutorialSaved.evSeen;}tutorialSaved=null;tutorialMode=false;tutorialStep=0;tutorialPath='';tutorialDismissed=false;}
     const cur=campaignMode?(chronMode?'chronicle':'campaign'):challengeMode?'challenge':st.seed?'daily':'practice';
-    if(m===cur&&!wasTut){render();return;}
+    if(m===cur&&!wasTut&&!(m==='daily'&&LS.get(dvKey())==='ch'&&todayChallenge())){render();return;}
     if(m==='daily'){const c=todayChallenge(),v=LS.get(dvKey());loadMode(v==='ch'&&c?'challenge':'daily');render();return;}
     loadMode(m);render();return;}
   if(a==='dvar'){const v=el.dataset.v;if(v==='ch'&&!todayChallenge()){render();return;}LS.set(dvKey(),v==='ch'?'ch':'plain');menuOpen=false;loadMode(v==='ch'?'challenge':'daily');render();return;}
@@ -2082,7 +2091,7 @@ function homeHTML(){
   const modes=`<div class="tiles${newbie?'':' three'}">${tile('data-act="mode" data-m="campaign"','Practice',(()=>{const k=peekCampaign();return k?`Continue · ${esc(siteName(k.site))}, day ${k.day}`:'Random sites, win to carry on';})())}${tile('data-act="mode" data-m="chronicle"','Campaign',(()=>{const k=peekCampaign('wmtp.chronicle');return k?`Continue · ${esc(k.name)}, day ${k.day}`:'Branching roads, fixed dice';})())}${newbie?'':tile('data-act="mode" data-m="tutorial"','Tutorial','Replay the guided tour')}</div>`;
   const social=`<div class="tiles three">${tile('data-act="go" data-s="friends"','Friends',nf?`${nf} on your board`:'Compare scores')}${tile('data-act="go" data-s="trophies"','Badges',`${nb} of ${Meta.BADGES.length}`)}${tile('data-act="go" data-s="overview"','Overview','Rules, install help')}</div>`;
   const inst=(!standalone()&&!LS.get('wmtp.installDismissed'))?card('Play it like an app',`<p class="mute">Add the game to your home screen: it opens full screen, works offline and keeps your progress on this device.</p><div class="row2b">${installEvt?'<button class="btn prim" data-act="installNow"><b>Install</b><small>one tap</small></button>':''}<button class="btn" data-act="go" data-s="overview" data-h="install"><b>Show me how</b><small>step by step</small></button><button class="chip" data-act="installHide">Not now</button></div>`,'inst'):'';
-  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.13</p></div>`;
+  return `<div class="scr" data-screen="home">${phead}${hero}${learn||cont}${learn?cont:''}${today_}${modes}${social}${inst}<p class="lab ver">Small Numbers Playtest · v8.14</p></div>`;
 }
 function profileHTML(){
   const p=me(),have=badgesHave(),titles=Meta.titlesFor(have);
@@ -2423,6 +2432,15 @@ function roadOverlay(){
 const chronRes=s=>{const sm=Chron.summary(s),rows=(s.res||[]).map(r=>{const x=Chron.BY[r.id];return `<li><span>${esc(x?x.name:r.id)}</span><span>${r.d} day${r.d===1?'':'s'}${r.p?` (par ${r.p})`:''}${r.c?' · <span aria-label="challenge complete">✓ challenge</span>':''}</span></li>`;}).join('');
   if(s.chronDone)return `<div class="big">${sm.days}</div><p>days to finish the Campaign${sm.par?` (par ${sm.par})`:''}</p><p>${esc(Chron.endingFor(s.path))}</p><ul class="crows">${rows}</ul>`;
   return `<div class="big">${(s.res||[]).length}</div><p>of ${Chron.N} sites cleared · ${s.totalDays||0} total days</p><p>Stranded at ${esc(Chron.nameOf(s))}.</p><ul class="crows">${rows}</ul>`;};
+
+function evRisk(s,w,evt){
+  if(evt!==0||s.over)return '';
+  const k=riskInfo(s,w),pc=p=>+(p*100).toFixed(1)+'%',parts=[];
+  if(s.gold>0&&k.pG>0)parts.push(`${s.gold} gold`);
+  if(s.crops+s.live>0&&k.pCL>0)parts.push(`${s.crops+s.live} crops and stock`);
+  const full=evWarnHTML(s,w,evt).replace(/<[^>]+>/g,'');
+  return `<span class="evrisk" aria-hidden="true">Raiders ${pc(k.pR)} · ${parts.length?'at risk: '+parts.join(', '):'nothing to take'}</span><span class="sr">. ${esc(full)}</span>`;
+}
 
 // Undo: snapshots are kept for the current day only (the night event reveals new information, so a finished day is final).
 (function(){const d0=doAct,p0=pickHex;
